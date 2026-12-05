@@ -21,6 +21,8 @@ export interface Room extends Entity {
     location_id?: number;
 }
 
+// `label` isn't redeclared here -- LocationSerializer sends `attributes :id, :label` and `label`
+// is already inherited as `label?: string` from `Entity` above.
 export interface Location extends Entity {}
 
 export interface EvaluationLevelRef extends Entity {
@@ -179,6 +181,9 @@ export interface Activity extends Entity {
     teacher?: Teacher;
     // Real `has_one :room` association (app/serializers/activity_serializer.rb).
     room?: Room;
+    // Real `belongs_to :location` association (app/serializers/activity_serializer.rb) -- same
+    // optionality rationale as `room` above.
+    location?: Location;
 }
 
 export interface Season extends Entity {

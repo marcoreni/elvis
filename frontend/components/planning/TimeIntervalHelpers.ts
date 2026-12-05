@@ -22,14 +22,11 @@ import type {
 type PartialUserWithId = Partial<User> & { id: number };
 
 // The "activity" shape as read by formatIntervalsForSchedule below -- a partial view of the real
-// `Activity` entity (activity_ref/teacher narrowed to partial too, since not every producer sends
-// a full nested record), plus `location`, which activities_list_json sends but entities.ts's
-// `Activity` doesn't model (see RawPlanning.tsx's `evaluation_level_ref_id` comment for the same
-// kind of endpoint-specific gap).
+// `Activity` entity, with activity_ref/teacher narrowed to partial since not every producer sends
+// a full nested record.
 type ScheduleActivity = Omit<Partial<Activity>, "activity_ref" | "teacher"> & {
     activity_ref?: Partial<ActivityRef>;
     teacher?: PartialUserWithId;
-    location?: { label?: string };
 };
 
 interface ActivityInstanceLike {
