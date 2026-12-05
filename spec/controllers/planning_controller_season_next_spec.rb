@@ -50,9 +50,9 @@ RSpec.describe PlanningController, type: :controller do
       # validation) regardless of the :date param -- unrelated to Season.next, so give it a real
       # current season to isolate what this example is actually testing.
       Season.create!(label: "2026-2027", start: Date.current, end: Date.current + 10.months,
-                      is_current: true, opening_date_for_applications: Date.current - 2.months,
-                      opening_date_for_new_applications: Date.current - 1.month,
-                      closing_date_for_applications: Date.current + 2.months)
+                     is_current: true, opening_date_for_applications: Date.current - 2.months,
+                     opening_date_for_new_applications: Date.current - 1.month,
+                     closing_date_for_applications: Date.current + 2.months)
 
       get :show_availabilities_for_date, params: { id: planning.id, date: Date.current.to_s }
 
