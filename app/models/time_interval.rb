@@ -127,9 +127,9 @@ class TimeInterval < ApplicationRecord
             }
           },
           room: {},
-          cover_teacher: { only: PLANNING_SAFE_USER_FIELDS }
-        },
-        methods: :inactive_students
+          cover_teacher: { only: PLANNING_SAFE_USER_FIELDS },
+          inactive_students: { only: PLANNING_SAFE_USER_FIELDS }
+        }
       },
       evaluation_appointment: {
         include: {
