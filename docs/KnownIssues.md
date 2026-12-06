@@ -623,18 +623,3 @@ fix, and not actually about `Season.next`):
 - `frontend/components/planning/Planning.jsx`'s constructor still assumes a non-null `season`
   prop (`this.props.season.holidays.length`) -- a frontend-side guard for "no current season" is
   still open if any caller ever passes a nil season through.
-
-## `TimeInterval::PLANNING_INCLUDE`'s `methods: :inactive_students` leaks full `User` records, including `authentication_token`
-
-`PLANNING_SAFE_USER_FIELDS`'s own comment (`app/models/time_interval.rb:94`, "Every nested `User`
-node is scoped to `PLANNING_SAFE_USER_FIELDS`") is inaccurate: `methods: :inactive_students`
-(`:132`) sits outside the `include:` tree that comment and constant actually scope. `only:` only
-constrains associations serialized via `include:`; a `methods:` entry just calls
-`ActivityInstance#inactive_students` (`app/models/activity_instance.rb:72`, a plain `User`
-`ActiveRecord::Relation`, no field scoping) and serializes whatever it returns with its own
-default `as_json` -- every column, `authentication_token` included. Reachable wherever
-`TimeInterval`'s planning serialization includes `activity_instance` (the room/multi-planning
-views). Security-sensitive, needs its own review -- not fixed here (found during the
-`TimeIntervalHelpers` TS migration, PR #169, out of scope for that diff). Fix: scope
-`inactive_students`'s output the same way (`.select(*PLANNING_SAFE_USER_FIELDS)` or an explicit
-serializer) before it reaches `methods:`.
