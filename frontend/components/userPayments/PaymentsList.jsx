@@ -460,7 +460,7 @@ class PaymentsList extends React.Component {
                     columns={columns}
                     defaultSorted={[{ id: "due_payment_number", desc: true }]}
                     minRows={1}
-                    showPagination={false}
+                    pageSizeOptions={[5, 10, 20, 25, 50, 100]}
                     filterable={false}
                     style={{ backgroundColor: "white" }}
                 />

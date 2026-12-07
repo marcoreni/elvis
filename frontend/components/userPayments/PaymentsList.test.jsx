@@ -98,4 +98,47 @@ describe("PaymentsList", () => {
         expect(selectAllAfter).toBeChecked();
         expect(rowCheckboxAfter).toBeChecked();
     });
+
+    // docs/KnownIssues.md used to flag this table as capped at 20 visible rows with no pager
+    // (showPagination={false}, no page-size override). Now fixed via pageSizeOptions + the
+    // pagination footer -- a payer with >20 payments can reach row 21+ by paging.
+    test("a payer with more than 20 payments can reach row 21+ via the pagination footer", async () => {
+        const manyDuePayments = Array.from({ length: 25 }, (_, i) => ({
+            id: 100 + i + 1,
+            number: i + 1,
+        }));
+        const manyPayments = Array.from({ length: 25 }, (_, i) => ({
+            id: 10 + i + 1,
+            due_payment_id: 100 + i + 1,
+            payment_method_id: 1,
+            payment_status_id: null,
+            reception_date: null,
+            cashing_date: null,
+            check_number: `P${String(i + 1).padStart(3, "0")}`,
+            check_issuer_name: null,
+            operation: "+",
+            amount: 50,
+        }));
+
+        render(
+            <PaymentsList
+                {...baseProps}
+                payments={manyPayments}
+                duePayments={manyDuePayments}
+            />
+        );
+
+        const table = screen.getByTestId("payments-list");
+        // Default sort is due_payment_number desc -> page 1 holds numbers 25..6 (check_number
+        // P025..P006), row 21+ (numbers 5..1, P005..P001) is only reachable via a second page.
+        expect(within(table).getByText("P025")).toBeInTheDocument();
+        expect(within(table).queryByText("P001")).not.toBeInTheDocument();
+
+        await userEvent.click(
+            within(table).getByRole("button", { name: "Suivant" })
+        );
+
+        expect(within(table).getByText("P001")).toBeInTheDocument();
+        expect(within(table).queryByText("P025")).not.toBeInTheDocument();
+    });
 });

@@ -96,4 +96,34 @@ describe("DuePaymentsList", () => {
         expect(selectAllAfter).toBeChecked();
         expect(rowCheckboxAfter).toBeChecked();
     });
+
+    // docs/KnownIssues.md used to flag this table as capped at 20 visible rows with no pager
+    // (showPagination={false}, no page-size override). Now fixed via pageSizeOptions + the
+    // pagination footer -- a payer with >20 due payments can reach row 21+ by paging.
+    test("a payer with more than 20 due payments can reach row 21+ via the pagination footer", async () => {
+        const manyData = Array.from({ length: 25 }, (_, i) => ({
+            id: 100 + i + 1,
+            number: i + 1,
+            due_payment_status_id: null,
+            previsional_date: null,
+            payment_method_id: 1,
+            operation: "+",
+            amount: i + 1,
+        }));
+
+        render(<DuePaymentsList {...baseProps} data={manyData} />);
+
+        const table = screen.getByTestId("due-payments-list");
+        // Default sort is number desc -> page 1 holds numbers 25..6, row 21+ (numbers 5..1) is
+        // only reachable via a second page.
+        expect(within(table).getByText("(+) 25 €")).toBeInTheDocument();
+        expect(within(table).queryByText("(+) 1 €")).not.toBeInTheDocument();
+
+        await userEvent.click(
+            within(table).getByRole("button", { name: "Suivant" })
+        );
+
+        expect(within(table).getByText("(+) 1 €")).toBeInTheDocument();
+        expect(within(table).queryByText("(+) 25 €")).not.toBeInTheDocument();
+    });
 });
