@@ -638,6 +638,8 @@ en:
       success_message: "%{subject} was successfully deleted%{suffix}"
       undeletable_instruction:
         default: delete (if possible) the linked "%{class_name}"
+    pack:
+      label: "%{name}'s pack for %{activity} (%{kind})"
     payment:
       undeletable_instruction:
         has_payments: They have already made payments

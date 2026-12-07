@@ -102,6 +102,114 @@ RSpec.describe "Hardcoded French strings from manual QA now respect the active l
     end
   end
 
+  describe "pack label (models.pack.label)" do
+    let(:activity_ref) do
+      FactoryBot.create(:activity_ref, activity_ref_kind: FactoryBot.create(:activity_ref_kind), label: "Piano")
+    end
+    let(:pricing_category) { PricingCategory.create!(name: "Pack piano QA", is_a_pack: true) }
+    let(:activity_ref_pricing) do
+      ActivityRefPricing.create!(
+        activity_ref: activity_ref, price: 250.0, pricing_category: pricing_category, from_season: season
+      )
+    end
+    let!(:pack) do
+      Pack.create!(user: user, activity_ref_pricing: activity_ref_pricing, season: season, lessons_remaining: 10)
+    end
+    let(:en_label) { "Ada Lovelace's pack for Piano (#{activity_ref.kind})" }
+    let(:fr_label) { "Pack de Ada Lovelace pour Piano (#{activity_ref.kind})" }
+
+    it "has genuinely distinct fr/en copy" do
+      args = { name: "X", activity: "Y", kind: "Z" }
+      expect(I18n.t("models.pack.label", **args, locale: :fr))
+        .not_to eq(I18n.t("models.pack.label", **args, locale: :en))
+    end
+
+    describe "PaymentsController#generate_data_for_payment_summary_table" do
+      def pack_labels
+        controller = PaymentsController.new
+        controller.instance_variable_set(:@desired_activities, { season.id.to_s => [] })
+        controller.instance_variable_set(:@activities_json, [{ "user" => { "id" => user.id } }])
+        controller.instance_variable_set(:@options, [])
+        controller.instance_variable_set(:@adhesions, [])
+        controller.send(:generate_data_for_payment_summary_table, season.id)
+                  .select { |d| d[:packId] == pack.id }.pluck(:activity)
+      end
+
+      it "labels the pack in English" do
+        I18n.with_locale(:en) { expect(pack_labels).to eq([en_label]) }
+      end
+
+      it "labels the pack in French" do
+        I18n.with_locale(:fr) { expect(pack_labels).to eq([fr_label]) }
+      end
+    end
+
+    describe "PaymentHelper.generate_payer_payment_summary_data" do
+      before do
+        location = Location.create!(label: "Batiment QA i18n pack")
+        room = Room.create!(label: "Salle QA i18n pack", location: location)
+        start_time = (season.start + 1.day).change(hour: 10, min: 0)
+        ti = TimeInterval.create!(start: start_time, end: start_time + 1.hour, kind: "c", is_validated: true)
+        activity = Activity.create!(time_interval: ti, activity_ref: activity_ref, room: room, location: location)
+        Student.create!(user: user, activity: activity)
+      end
+
+      def pack_labels
+        PaymentHelper.generate_payer_payment_summary_data(user, season)
+                     .select { |d| d[:packId] == pack.id }.pluck(:activity)
+      end
+
+      it "labels the pack in English" do
+        I18n.with_locale(:en) { expect(pack_labels).to eq([en_label]) }
+      end
+
+      it "labels the pack in French" do
+        I18n.with_locale(:fr) { expect(pack_labels).to eq([fr_label]) }
+      end
+    end
+  end
+
+  # payments/bill.html.erb is a French-only document, so PaymentsController#show's PDF branch
+  # pins the label builder to :fr whatever the admin's locale. The PDF itself is not rendered
+  # (render is stubbed); only the @data that would feed the template is inspected.
+  describe "bill PDF data stays French under an English request locale" do
+    let(:admin) { FactoryBot.create(:user, email: "qa-i18n-bill-admin@example.com", is_admin: true) }
+    let(:activity_ref) do
+      FactoryBot.create(:activity_ref, activity_ref_kind: FactoryBot.create(:activity_ref_kind), label: "Piano")
+    end
+
+    before do
+      pricing_category = PricingCategory.create!(name: "Pack piano QA bill", is_a_pack: true)
+      pricing = ActivityRefPricing.create!(
+        activity_ref: activity_ref, price: 250.0, pricing_category: pricing_category, from_season: season
+      )
+      Pack.create!(user: user, activity_ref_pricing: pricing, season: season, lessons_remaining: 10)
+      location = Location.create!(label: "Batiment QA i18n bill")
+      room = Room.create!(label: "Salle QA i18n bill", location: location)
+      start_time = (season.start + 1.day).change(hour: 10, min: 0)
+      ti = TimeInterval.create!(start: start_time, end: start_time + 1.hour, kind: "c", is_validated: true)
+      activity = Activity.create!(time_interval: ti, activity_ref: activity_ref, room: room, location: location)
+      Student.create!(user: user, activity: activity)
+      sign_in admin
+    end
+
+    it "builds French pack labels for the PDF even when the request locale is en" do
+      captured = nil
+      allow_any_instance_of(PaymentsController).to receive(:render) do |controller, *|
+        captured = controller.instance_variable_get(:@data)
+        controller.head :ok
+      end
+
+      cookies[:locale] = "en"
+      get "/payments/summary/#{user.id}.pdf", params: { season_id: season.id }
+
+      expect(response).to have_http_status(:ok)
+      labels = captured.pluck(:activity)
+      expect(labels).to include("Pack de Ada Lovelace pour Piano (#{activity_ref.kind})")
+      expect(labels.join).not_to include("'s pack for")
+    end
+  end
+
   describe "default availability message (controllers.activities_applications.default_availability_message)" do
     let(:fr_message) do
       I18n.t("controllers.activities_applications.default_availability_message", locale: :fr)

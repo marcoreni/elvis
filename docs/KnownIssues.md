@@ -636,13 +636,24 @@ page has already painted everything open. Visible on every full page load (this 
 routing, so this happens on every navigation). Fix would be rendering the correct `collapse`/`collapse
 in` classes server-side per the active section up front, instead of relying on post-render JS.
 
-### Hardcoded French pack label in payment summaries
+### Payment summary builder: option activities crash it, and the dedup guard never fires
 
-`"Pack de <first> <last> pour <activity> (<kind>)"` is still built as a literal French string in
-`app/controllers/payments_controller.rb:1210`, `app/helpers/payment_helper.rb:85` and
-`frontend/components/userPayments/PaymentsManagement.jsx:341` (`spec/helpers/payment_helper_spec.rb:62`
-asserts the French text). Same class as the membership label fixed alongside it (`models.adhesion.label`
-/ `payments:userPayments.management.membershipOf`).
+In `PaymentsController#generate_data_for_payment_summary_table`'s `@options` loop,
+`taken_desired.push(des.id)` (`payments_controller.rb:1130`) calls `.id` on a Hash, and
+`const formattedOption = {` (`:1145`) is JS syntax left in Ruby (an undefined `const` method). Both raise
+`NoMethodError` for a payer with option activities whose desired activity is present, which crashes the
+`#show` PDF and `#send_upcoming_payment_mail`. Separately, `taken` / `taken_desired` (`:1119-1120`) read
+`d["activityId"]` / `d["id"]` from hashes built with symbol keys, so both arrays are all `nil` and the
+`next if taken.include?` / `taken_desired.include?` guards never skip anything.
+
+### Remaining hardcoded French labels in the payment summary builder
+
+`"Formule #{formula.name} de <first> <last>"` (`payments_controller.rb:1083`) and
+`"... - Inclus dans formule #{formula.name}"` (`:1102`) are still literal French. No twin in
+`app/helpers/payment_helper.rb` (it has no formula rows), and `PaymentsManagement.jsx` builds the formula
+row label as plain `formula.name` (`:193`); its `"Formule"` literals (`:739`, `:747`) are
+`discountable_type` API values, not labels. Not user-visible today (the bill PDF is pinned to French and
+the upcoming-payment mail only reads `due_total`), but they would leak if the builder gains another consumer.
 
 ### A few smaller items
 
