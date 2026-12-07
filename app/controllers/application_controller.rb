@@ -28,11 +28,17 @@ class ApplicationController < ActionController::Base
 
     error_code = Rack::Utils::HTTP_STATUS_CODES.key?(exception.code) ? exception.code : :internal_server_error
 
-    respond_to do |format|
-      format.json { render json: { message: exception.message, code: exception.code }, status: error_code }
-      format.html do
-        render "errors/base_renderer_error", status: error_code,
-                                             locals: { message: exception.message, code: exception.code }
+    # ActionController::Rescue wraps the whole callback chain, so by the time this handler runs,
+    # switch_locale's I18n.with_locale block (a prepend_around_action) has already unwound -- the
+    # render below would otherwise always use I18n.default_locale regardless of the request's
+    # resolved locale. Re-resolve and re-apply it here with the same cascade.
+    I18n.with_locale(resolve_locale) do
+      respond_to do |format|
+        format.json { render json: { message: exception.message, code: exception.code }, status: error_code }
+        format.html do
+          render "errors/base_renderer_error", status: error_code,
+                                               locals: { message: exception.message, code: exception.code }
+        end
       end
     end
   end

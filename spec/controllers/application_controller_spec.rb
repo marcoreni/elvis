@@ -98,4 +98,49 @@ RSpec.describe ApplicationController, type: :controller do
       expect(filters.index(:switch_locale)).to be < filters.index(:require_logo)
     end
   end
+
+  describe "rescue_from BaseRendererError" do
+    render_views
+
+    # Core app code never raises BaseRendererError (only plugins can); reproduce it directly so
+    # the rescue handler's locale handling is actually exercised. ActionController::Rescue wraps
+    # the whole callback chain, so by the time this handler runs, switch_locale's
+    # I18n.with_locale block (a prepend_around_action) has already unwound -- the handler must
+    # re-resolve and re-apply the request's locale itself before rendering, see
+    # ApplicationController#rescue_from BaseRendererError.
+    #
+    # `layout false` sidesteps the application layout's stylesheet_pack_tag/javascript_pack_tag,
+    # which need a compiled Shakapacker manifest unavailable in a plain test run -- irrelevant to
+    # what's under test here (the rescued template's own locale, not the surrounding chrome).
+    controller do
+      layout false
+
+      def index
+        raise BaseRendererError.new("boom", 500)
+      end
+    end
+
+    before do
+      routes.draw { get "index" => "anonymous#index" }
+      sign_in FactoryBot.create(:user)
+    end
+
+    it "renders the error page in the request's resolved locale, not I18n.default_locale" do
+      request.cookies[:locale] = "en"
+
+      get :index
+
+      expect(I18n.default_locale.to_s).to eq("fr") # sanity: default must differ from "en" below
+      expect(response.body).to include(I18n.t("views.errors.base_renderer_error.heading", code: 500, locale: "en"))
+      expect(response.body).not_to include(I18n.t("views.errors.base_renderer_error.heading", code: 500, locale: "fr"))
+    end
+
+    it "still renders in French when the request resolves to the default locale" do
+      request.cookies[:locale] = "fr"
+
+      get :index
+
+      expect(response.body).to include(I18n.t("views.errors.base_renderer_error.heading", code: 500, locale: "fr"))
+    end
+  end
 end
