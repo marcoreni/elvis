@@ -39,9 +39,9 @@ left:
   `chore/bump-react-loader-spinner` PR #140, `11.1.0` on `chore/bump-react-toastify`). `react-
   autosuggest` was also in this bucket, but turned out to be a dead dependency instead — removed
   outright; see `docs/OrphanedCode.md`.
-- Independent, real API-surface jumps: `sweetalert2` 7→11 (callback API → promises, dozens of call
-  sites to review — see roadmap item 7), `bootstrap` 4→5 (drops jQuery, markup/class changes —
-  watch for the transitive `bootstrap@3` pull-in that bit `feat/bump-shakapacker` once already).
+- Independent, real API-surface jump still pending: `bootstrap` 4→5 (drops jQuery, markup/class
+  changes — watch for the transitive `bootstrap@3` pull-in that bit `feat/bump-shakapacker` once
+  already). `sweetalert2` 7→11 is done (`^11.26.25`, PR #99, see roadmap item 7).
 - Smaller/lower priority: `jquery` 3→4.
 
 ## Devise passwords/edit — reachable but unlinked, not dead
@@ -281,10 +281,9 @@ pre-bump toasts. Not tracked for a fix.
 ## `propTypes` declarations are dead weight under React 19
 
 React 19 removed `propTypes` validation entirely — declarations are now ignored rather than
-erroring, so nothing breaks, but ~20 of them across `frontend/` (e.g.
-`WrappedPayerPaymentTerms.jsx`, `PayerPaymentTerms.jsx`, `RemoveComponent.jsx`,
-`editParameters/TeachersParameters.tsx`, `editParameters/DragAndDrop.tsx`) no longer do anything.
-Not a bug — logged so nobody assumes those declarations are still validating anything. A
+erroring, so nothing breaks. The TSX migration has whittled this down to exactly one remaining
+file, `frontend/components/planning/Planning.jsx`, whose declaration no longer does anything.
+Not a bug — logged so nobody assumes it's still validating anything. A
 grep-for-removed-patterns audit does not surface this, because under 19 `propTypes` is an ignore,
 not an error. Fix, when worth it: drop the declarations, or convert the components to TypeScript.
 Note this will NOT remove `prop-types` from the bundle — `react-dropzone`, `react-modal`,
