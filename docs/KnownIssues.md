@@ -583,20 +583,59 @@ fix, and not actually about `Season.next`):
 
 Found while exploring a freshly built `develop` instance end-to-end. Not yet fixed.
 
-### A newly-added family link can show "No family link" instead of the edit form
+### A newly-added family link can show "No family link" instead of the edit form (investigated, not reproduced)
 
-`/users/:id`'s family tab lets you add a new family member via `userForm/HandleFamilyMember`
-(`app/views/users/_family.html.erb`); right after adding one, its row can render the
-`no_family_link_heading` ("No family link") fallback instead of the expected edit-link form
-(`_family.html.erb`, the `data[:fml].present?` branch around the `lienFamilial` column). `data[:fml]`
-comes from `User#family_link_with` (`app/models/user.rb:351-359`), which depends on the exact
-`(user_id, member_id)` direction `FamilyMemberUsers.addFamilyMemberWithConfirmation`
-(`app/services/family_member_users.rb`) saved the new `FamilyMemberUser` row with — that service swaps
-`user_id`/`member_id` based on `member[:is_inverse]`/`member[:initial_is_inverse]` before the
-`first_or_create!`, and `family_link_with`'s own direction-matching (`fm.related_member.id == id` vs
-`fm.user.id == id`) wasn't checked against that swap while writing this up. Suspect a direction
-mismatch between the two; needs an actual repro (create a link, inspect the resulting row's
-`user_id`/`member_id`/`link` columns directly) before fixing.
+Re-investigated (2026-12-07 follow-up): the direction-swap theory below doesn't hold up and the bug
+could not be reproduced. `User#family_link_with` (`app/models/user.rb:351-359`) matches
+`fm.related_member.id == id` **or** `fm.user.id == id` — an OR across both directions — so it finds
+the `FamilyMemberUser` row regardless of which way
+`FamilyMemberUsers.addFamilyMemberWithConfirmation` (`app/services/family_member_users.rb`) swapped
+`user_id`/`member_id`. Verified directly (request specs in `spec/requests/users_family_link_spec.rb`
+plus ad-hoc `rails runner` checks, not kept) across: a brand-new non-attached member, a brand-new
+`attach_to_user: true` member, linking a pre-existing user, `is_inverse: true` and `false` on
+creation, an edit that toggles `is_inverse` (exercises the `initial_is_inverse != member[:is_inverse]`
+re-swap branch, lines 94-97), and a pair with a stale opposite-direction row left over from a prior
+season — `data[:fml]` was present in every case.
+
+That last case did surface a real but separate smell worth a future look: re-adding the same two
+users in a later season, in the opposite direction from a prior-season row, leaves **both** rows in
+the table (`FamilyMemberUser.for_season_id`'s "latest per `(user_id, member_id)` ordered pair"
+grouping treats `(A, B)` and `(B, A)` as unrelated pairs, so neither row ever gets superseded) — not
+currently causing a visible display bug, but worth cleaning up if it starts to.
+
+Possible remaining explanation, not checked here (out of backend scope): a frontend-only stale
+reload. `HandleFamilyMember.jsx`'s `setTabToFamilyAndReload()` uses
+`document.location.href.replace(/tab=[a-zA-Z]*&+/, "tab=family&")`, which requires a trailing `&`
+after the current `tab=` param to match — on a URL where `tab` is the last/only query param, the
+regex doesn't match and the reload silently lands back on the original tab/URL instead of
+`?tab=family`. Not confirmed to produce this exact symptom; a `frontend-specialist` task if pursued.
+
+See also the newly-logged, confirmed-but-unrelated "`UserListener`'s `break` crashes the async
+`user.create` job outside a request context" entry below, found while chasing this one down.
+
+### `UserListener`'s `break` crashes the async `user.create` job outside a request context
+
+`UserListener.subscribe` (`app/listeners/user_listener.rb:9-10`) registers an **async** subscriber
+(`EventHandler.user.create.subscribe(true) { |sender:, args:| break if args[:controller_params].nil?
+... }`). Async subscribers run via `BaseEventJob#perform` (`app/jobs/base_event_job.rb`), which calls
+the stored block with plain `Proc#call` from inside an ActiveJob job — by then the `subscribe` method
+that originally defined the block has long returned, so `break` raises `LocalJumpError: break from
+proc-closure` instead of short-circuiting. Confirmed via `EventHandler.user.create.trigger(sender:
+nil, args: { model: ..., controller_params: nil, changes: nil })`: the triggering call itself returns
+normally (the job really is asynchronous and doesn't interrupt the caller), but the job then fails
+with that `LocalJumpError`, logged by ActiveJob's instrumentation.
+
+This fires whenever `args[:controller_params]` is `nil`, i.e. whenever a `User` is created outside an
+HTTP request (console/`rails runner`, rake tasks, other background jobs) in an environment where
+`ApplicationRecord`'s `after_commit :commit_callback` is registered (gated on `Rails.env.kubernetes?`
+— the Dockerized instance, not local `development`/`test`). Any such console/background-created user
+silently never runs the rest of the listener (the `notification.user_created` trigger and the
+`Adhesions::CreateAdhesion` call for an `adherent`), with only a log line to show it happened. It does
+**not** affect the normal browser-driven flows (`UsersController#create`, `#update_family`, etc.) —
+those always run inside a request with real `params`, so `controller_params` is never nil and `break`
+is never reached. Found while investigating (and ruling out as the cause of) the family-link display
+bug above. Fix would be replacing `break` with `next`/an explicit early `return` from the block, or
+restructuring so the guard doesn't rely on non-local control flow from a detached `Proc`.
 
 ### School SIRET/RNA validation silently reuses the French pattern for any non-FR/BE country
 
