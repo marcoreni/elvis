@@ -686,17 +686,19 @@ class UsersController < ApplicationController
   end
 
   def new
+    authorize! :manage, current_user.is_admin
+
+    @user ||= User.new
     @errors = params[:errors] || []
     # Utilisation des erreurs via get = façon plus rapide de faire. => Mieux = appel de la creation via react & message dynamique
     @errors = nil if !@errors.is_a?(Array) || @errors.length.zero? || !@errors[0].is_a?(String)
 
-    @users_to_attach = User.where(attached_to_id: nil)
-
-    authorize! :manage, User
-    @activity_refs = ActivityRef.all
+    load_new_form_collections
   end
 
   def create
+    authorize! :manage, current_user.is_admin
+
     user = User.new(user_params)
 
     # ne pas mettre dans "user_params" pour n'authorizer que cette fois l'attribut.
@@ -709,13 +711,13 @@ class UsersController < ApplicationController
       user.activity_refs = ActivityRef.find(params[:user][:activity_refs])
     end
 
-    return redirect_to(new_user_path(errors: user.errors.full_messages)) unless user.errors.empty?
+    return render_new_with_errors(user) unless user.errors.empty?
 
     # user.skip_confirmation_notification!
     begin
       user.save!
     rescue StandardError
-      return redirect_to(new_user_path(errors: user.errors.full_messages))
+      return render_new_with_errors(user)
     end
 
     redirect_to user
@@ -1936,6 +1938,22 @@ class UsersController < ApplicationController
         ]
       end
     end
+  end
+
+  # Re-renders the `new` form with the submitted (invalid) user and its errors, instead of
+  # redirecting (a redirect loses every value the user typed). Mirrors the ivars `new` sets up.
+  def render_new_with_errors(user)
+    @user = user
+    @errors = user.errors.full_messages.presence
+    load_new_form_collections
+    render :new, status: :unprocessable_entity
+  end
+
+  # Shared by `new` and `render_new_with_errors` so the `new` form's supporting collections can't
+  # drift between the two render paths.
+  def load_new_form_collections
+    @users_to_attach = User.where(attached_to_id: nil)
+    @activity_refs = ActivityRef.all
   end
 
   def user_params

@@ -644,14 +644,6 @@ in` classes server-side per the active section up front, instead of relying on p
 asserts the French text). Same class as the membership label fixed alongside it (`models.adhesion.label`
 / `payments:userPayments.management.membershipOf`).
 
-### `/users/new` loses all entered form values when the user already exists
-
-`app/controllers/users_controller.rb#create` (`:712`, `:718`): on a validation failure (e.g. the email
-is already taken), both failure paths `redirect_to(new_user_path(errors: user.errors.full_messages))`
-— a full HTTP redirect to a fresh `new` form, passing only the error messages as a query param, not the
-submitted values. Everything the user typed is lost. Fix would re-render the `new` template directly
-with the already-populated `user` object instead of redirecting.
-
 ### A few smaller items
 
 - `AdhesionList.jsx`'s `endDate` column filter (`:217-236`) renders a permanently red "Expiring soon"
