@@ -654,10 +654,6 @@ with the already-populated `user` object instead of redirecting.
 
 ### A few smaller items
 
-- `AdhesionList.jsx`'s `endDate` column filter (`:217-236`) renders a permanently red "Expiring soon"
-  label next to a click-to-toggle icon, sitting in the same row as the table's other filter inputs —
-  reads as a static warning rather than the toggle-style filter it actually is (toggling only changes
-  the icon's color, not the label's).
 - Civility/title options (`frontend/components/userForm/GeneralInfos.jsx:12`, `genders = [{value:
   "F"}, {value: "M"}, {value: "A"}]` → Mrs/Mr/Other) have no "Ms" option — "Other" isn't the same
   thing. Observed specifically on `/inscriptions/new` showing only Mrs/Mr; worth checking whether the
