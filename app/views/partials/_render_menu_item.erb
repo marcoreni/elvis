@@ -37,7 +37,7 @@
         <span class='pull-right fas <%= is_current ? "fa-angle-down" : "fa-angle-left" %>'></span>
       <% end %>
     </a>
-    <ul class='nav nav-<%= is_third_level ? "third" : "second" %>-level <%= is_current ? "collapse in" : "" %>'>
+    <ul class='nav nav-<%= is_third_level ? "third" : "second" %>-level <%= is_current ? "collapse in" : "collapse" %>'>
       <% links.each do |link| %>
         <li class="m-l-sm m-r-sm img-rounded">
           <%
