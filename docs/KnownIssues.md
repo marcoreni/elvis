@@ -153,6 +153,11 @@ restructuring ad hoc across already-merged domains.
   `PaymentMethod`/`EvaluationLevelRef` remain hardcoded French — deliberately out of scope for the
   i18n rollout. They're DB rows (`find_or_create_by!` at class load) that are admin-editable at
   runtime, closer to `Parameter`/`NotificationTemplate` per-instance content than static UI chrome.
+  Same shape, confirmed during a 2026-12-07 manual QA pass on an EN-locale account: `ConsentDocument.content`
+  (`db/seeds.rb:112-116`, e.g. the GDPR/image-rights/newsletter consent text on `/users/:id/edit`) and
+  `Question.select_values` (`db/seeds.rb:45` etc., e.g. "1 an;2 ans;3 ans..." in the new-student level
+  questionnaire) are both still hardcoded French and still user-visible on an EN account, for the same
+  reason — admin-editable seeded content, not static UI chrome.
 - `frontend/tools/format.jsx`'s `toFullDateFr` always renders `<weekday> <day> <month> <year>`
   (French field order) even in English mode, rather than a US-style "January 12, 2026". Defensible
   given the function name and its one consumer (`planning/CreateActivityModal.jsx`'s date header) —
@@ -578,3 +583,97 @@ fix, and not actually about `Season.next`):
 - `frontend/components/planning/Planning.jsx`'s constructor still assumes a non-null `season`
   prop (`this.props.season.holidays.length`) -- a frontend-side guard for "no current season" is
   still open if any caller ever passes a nil season through.
+
+## Manual QA pass (2026-12-07) on a clean instance: new issues found
+
+Found while exploring a freshly built `develop` instance end-to-end. Not yet fixed.
+
+### A newly-added family link can show "No family link" instead of the edit form
+
+`/users/:id`'s family tab lets you add a new family member via `userForm/HandleFamilyMember`
+(`app/views/users/_family.html.erb`); right after adding one, its row can render the
+`no_family_link_heading` ("No family link") fallback instead of the expected edit-link form
+(`_family.html.erb`, the `data[:fml].present?` branch around the `lienFamilial` column). `data[:fml]`
+comes from `User#family_link_with` (`app/models/user.rb:351-359`), which depends on the exact
+`(user_id, member_id)` direction `FamilyMemberUsers.addFamilyMemberWithConfirmation`
+(`app/services/family_member_users.rb`) saved the new `FamilyMemberUser` row with — that service swaps
+`user_id`/`member_id` based on `member[:is_inverse]`/`member[:initial_is_inverse]` before the
+`first_or_create!`, and `family_link_with`'s own direction-matching (`fm.related_member.id == id` vs
+`fm.user.id == id`) wasn't checked against that swap while writing this up. Suspect a direction
+mismatch between the two; needs an actual repro (create a link, inspect the resulting row's
+`user_id`/`member_id`/`link` columns directly) before fixing.
+
+### School SIRET/RNA validation silently reuses the French pattern for any non-FR/BE country
+
+`frontend/components/editParameters/SchoolParameters.jsx`'s `getSiretOrRnaPatternByCountry`
+(`:132-146`) only has real per-country logic for `FR` (14-digit SIRET) and `BE` (10-digit) — every
+other `countryCode`, e.g. `IT`, hits the `default: // FR by default` branch and gets validated against
+the French 14-digit pattern anyway. The resulting error message (`siretRnaError`, `:148-156`) reads
+"matches neither an RNA nor your country's SIRET (IT)", implying real IT-specific validation exists
+when it's actually just the French rule mislabeled. Needs a product decision on how this field should
+behave for schools outside France (make it optional/freeform outside FR, or add real per-country
+patterns) rather than a quick string fix.
+
+### Holidays zone and SIRET/RNA fields on `/parameters/school` assume a French school
+
+`SchoolParameters.jsx`'s `schoolHolidaysZoneLabel`/`bankHolidaysZoneLabel` selects (`:330-353`) list
+`props.zones`/`props.bankHolidaysZones` — French academic zones (A/B/C) and bank-holiday zones,
+including overseas territories like "Guyane" — regardless of the school's own country. Same page's
+`siretRnaLabel` field (see above) is explicitly French/Belgian business-registration terminology.
+Both assume a French (or Belgian) school; no broader internationalization story exists yet for a
+school configured outside those countries. Worth a dedicated product discussion, not a quick fix.
+
+### Native `<select>` elements render with no spacing around the dropdown arrow
+
+E.g. the `schoolHolidaysZoneLabel` select on `/parameters/school` (`SchoolParameters.jsx:364-381`,
+screenshotted with "guyane" selected): plain `<select className="form-control">` with no Bootstrap
+`custom-select` class, so the native arrow sits flush against the right edge with no padding. Likely
+affects every bare `<select className="form-control">` in the app (several more in this same file:
+`:309`, `:340`, `:458`), not just this one — a global CSS nit tied to the still-pending Bootstrap 4→5
+migration rather than a one-off.
+
+### Sidebar menu flashes fully expanded before collapsing to the active section
+
+`app/views/layouts/application.html.erb:42`'s `<ul class="nav metismenu" id="side-menu">` renders all
+submenus with no `collapse`/`in` classes server-side; `frontend/inspinia/js/inspinia.js:20`'s
+`$('#side-menu').metisMenu()` only collapses non-active sections once it runs client-side, after the
+page has already painted everything open. Visible on every full page load (this app has no client-side
+routing, so this happens on every navigation). Fix would be rendering the correct `collapse`/`collapse
+in` classes server-side per the active section up front, instead of relying on post-render JS.
+
+### Hardcoded French strings found during manual QA (same class as PR #182)
+
+- `app/controllers/payments_controller.rb:1177` and `app/helpers/payment_helper.rb:59`: both build
+  `"Adhésion de #{user.first_name} #{user.last_name}"` as an activity label — shown as-is (untranslated)
+  on `/payments/summary/:id`.
+- `app/controllers/activities_applications_controller.rb:511` and `:692`: `"Sélectionner plusieurs
+  créneaux de disponibilités, vous aurez ainsi plus de possibilités d'inscription."` — shown untranslated
+  on step 4 of `/inscriptions/new`.
+- `frontend/components/userForm/UserForm.jsx:345`: `` `Informations personnelles de
+  ${initialValues.first_name}` `` — the "Informations personnelles de" part renders untranslated on
+  `/users/:id/edit`.
+
+### `/users/new` loses all entered form values when the user already exists
+
+`app/controllers/users_controller.rb#create` (`:712`, `:718`): on a validation failure (e.g. the email
+is already taken), both failure paths `redirect_to(new_user_path(errors: user.errors.full_messages))`
+— a full HTTP redirect to a fresh `new` form, passing only the error messages as a query param, not the
+submitted values. Everything the user typed is lost. Fix would re-render the `new` template directly
+with the already-populated `user` object instead of redirecting.
+
+### A few smaller items
+
+- `AdhesionList.jsx`'s `endDate` column filter (`:217-236`) renders a permanently red "Expiring soon"
+  label next to a click-to-toggle icon, sitting in the same row as the table's other filter inputs —
+  reads as a static warning rather than the toggle-style filter it actually is (toggling only changes
+  the icon's color, not the label's).
+- Civility/title options (`frontend/components/userForm/GeneralInfos.jsx:12`, `genders = [{value:
+  "F"}, {value: "M"}, {value: "A"}]` → Mrs/Mr/Other) have no "Ms" option — "Other" isn't the same
+  thing. Observed specifically on `/inscriptions/new` showing only Mrs/Mr; worth checking whether the
+  "Other" option is being suppressed somewhere on that specific flow, too.
+- `/inscriptions/:id` (`app/views/activities_applications/show.html.erb`): the day, course family,
+  schedule, and status fields render with different styling than the rest of the form's fields — a
+  visual inconsistency, not yet narrowed down to a specific line.
+- The "Help Center" link in the top nav (`app/views/layouts/application.html.erb:166`,
+  `https://elvis.stonly.com/`) leads to a page that doesn't exist. Either the Stonly content was never
+  published or the link is stale.
