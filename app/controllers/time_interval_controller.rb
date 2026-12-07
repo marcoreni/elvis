@@ -70,6 +70,18 @@ class TimeIntervalController < ApplicationController
                          })
                .find(params[:id])
 
+    # Every nested `User` node below is scoped to TimeInterval::PLANNING_SAFE_USER_FIELDS (same
+    # allowlist as TimeInterval.planning_include_tree) -- plain as_json has no built-in field
+    # curation, so an unscoped node dumps every column, including authentication_token.
+    #
+    # Of the two methods formerly listed under `methods:`, only `inactive_students`
+    # (ActivityInstance#inactive_students) actually returns real `User` records with no field
+    # scoping of its own -- moved into `include:` with its own `only:` below, since `methods:`
+    # sits outside the `include:` tree and gets no scoping at all. `potential_covering_teachers`
+    # already ends in `.map(&:id)` (see ActivityInstance#potential_covering_teachers): it returns
+    # plain integer ids, nothing to scope, so it stays under `methods:` unchanged.
+    safe_user_fields = TimeInterval::PLANNING_SAFE_USER_FIELDS
+
     @interval = interval.as_json include: {
       comment: {},
       activity_instance: {
@@ -81,7 +93,7 @@ class TimeIntervalController < ApplicationController
                   desired_activity: {
                     include: {
                       activity_application: {
-                        include: :user
+                        include: { user: { only: safe_user_fields } }
                       }
                     }
                   }
@@ -89,6 +101,7 @@ class TimeIntervalController < ApplicationController
               },
               activity_ref: {},
               users: {
+                only: safe_user_fields,
                 include: {
                   levels: {
                     include: %i[evaluation_level_ref activity_ref]
@@ -103,10 +116,10 @@ class TimeIntervalController < ApplicationController
                 }
               },
               room: {},
-              teacher: {},
+              teacher: { only: safe_user_fields },
               teachers_activities: {
                 include: {
-                  teacher: {}
+                  teacher: { only: safe_user_fields }
                 }
               },
               activity_instances: {
@@ -115,20 +128,21 @@ class TimeIntervalController < ApplicationController
               }
             }
           },
-          cover_teacher: {},
+          cover_teacher: { only: safe_user_fields },
           student_attendances: {
             include: {
-              user: {}
+              user: { only: safe_user_fields }
             }
           },
           room: {},
           teachers_activity_instances: {
             include: {
-              teacher: {}
+              teacher: { only: safe_user_fields }
             }
-          }
+          },
+          inactive_students: { only: safe_user_fields }
         },
-        methods: %i[potential_covering_teachers inactive_students]
+        methods: :potential_covering_teachers
       }
     }
 
