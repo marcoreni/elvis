@@ -212,21 +212,6 @@ out, so a future attempt doesn't re-tread it:
 Reproducing this will likely need a real session capture — per-navigation request log plus the
 `locale` cookie and rendered `<html lang>` — rather than more static reading.
 
-## `seasons#delete_holidays` deletes across seasons and reports nothing useful
-
-Found 2026-11-15 while adding `PATCH /season/:id/holidays` (`seasons#update_holidays`) for the
-holiday-edit affordance. Both preserved as-is rather than fixed, to keep that change reviewable.
-
-- `delete_holidays` never references `@season`: it matches `Holiday.where(label: params[:label])`
-  with a bare date range, globally across every season. Any request whose label + date range also
-  matches another season's holidays deletes those too. The new `update_holidays` is deliberately
-  scoped to `@season.holidays` so it does not inherit this.
-- `delete_holidays` renders `holidays.empty?` *after* `holidays.destroy_all`. `Relation#destroy_all`
-  is `records.each(&:destroy).tap { reset }`, and that `reset` clears the relation's loaded cache, so
-  the following `.empty?` re-queries the DB and returns `true` both when rows were deleted and when
-  nothing matched. The response is therefore constant rather than inverted, and cannot tell a caller
-  whether anything actually happened.
-
 ## `activityModal.placeLabel` and `activityModal.locationLabel` collide in English
 
 `frontend/locales/*/planning.json` now has two keys for a location label in the same modal:
