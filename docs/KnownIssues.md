@@ -233,18 +233,6 @@ Not deleted per this repo's standing policy on unused-looking code — logged in
   original `.jsx` during the batch-1 conversion (not a new behavior, just more visible now that
   the file is typed); not fixed here.
 
-## `PaymentsList`/`DuePaymentsList` cap at 20 visible rows, no way to see more
-
-Both (`frontend/components/userPayments/{PaymentsList,DuePaymentsList}.jsx`, migrated to
-`TanStackGrid` in item 13 batch 4c) pass `showPagination={false}` with no page-size override, so
-only the table's default first page (20 rows) is ever reachable — there's no pager to reach row 21+.
-Verified exact parity with the pre-migration `react-table` v6 behavior (both rendered 20 of a
-25-row test set identically before and after), so not a regression from that migration — but worth
-tracking now that the 20-row default lives inside the shared `TanStackGrid` component rather than
-being an obvious per-table choice a future reader would notice. Fix, if a payer's payment history
-ever needs to show more: either pass `pageSizeOptions`/re-enable pagination, or move these two
-tables to real server-side pagination (flagged, not built, in PR #128).
-
 ## `LegacyColumn` accessors must not close over mutable component state
 
 TanStack caches each row's `accessor` result in `row._valuesCache`, keyed only on the `data` array's
