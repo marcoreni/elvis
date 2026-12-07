@@ -193,7 +193,8 @@ class PaymentsController < ApplicationController
         # @type [Array<Payment>]
         @payments_objects = Payment.where(id: payment_ids).to_a
 
-        @data = generate_data_for_payment_summary_table(@season.id)
+        # The bill PDF (payments/bill.html.erb) is French-only, so its labels must be too.
+        @data = I18n.with_locale(:fr) { generate_data_for_payment_summary_table(@season.id) }
         @calculated_total = calculate_totals(@due_payments_objects, @payments_objects, @data)
 
         # @type [School]

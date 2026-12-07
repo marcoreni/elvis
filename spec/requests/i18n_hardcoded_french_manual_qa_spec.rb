@@ -169,6 +169,47 @@ RSpec.describe "Hardcoded French strings from manual QA now respect the active l
     end
   end
 
+  # payments/bill.html.erb is a French-only document, so PaymentsController#show's PDF branch
+  # pins the label builder to :fr whatever the admin's locale. The PDF itself is not rendered
+  # (render is stubbed); only the @data that would feed the template is inspected.
+  describe "bill PDF data stays French under an English request locale" do
+    let(:admin) { FactoryBot.create(:user, email: "qa-i18n-bill-admin@example.com", is_admin: true) }
+    let(:activity_ref) do
+      FactoryBot.create(:activity_ref, activity_ref_kind: FactoryBot.create(:activity_ref_kind), label: "Piano")
+    end
+
+    before do
+      pricing_category = PricingCategory.create!(name: "Pack piano QA bill", is_a_pack: true)
+      pricing = ActivityRefPricing.create!(
+        activity_ref: activity_ref, price: 250.0, pricing_category: pricing_category, from_season: season
+      )
+      Pack.create!(user: user, activity_ref_pricing: pricing, season: season, lessons_remaining: 10)
+      location = Location.create!(label: "Batiment QA i18n bill")
+      room = Room.create!(label: "Salle QA i18n bill", location: location)
+      start_time = (season.start + 1.day).change(hour: 10, min: 0)
+      ti = TimeInterval.create!(start: start_time, end: start_time + 1.hour, kind: "c", is_validated: true)
+      activity = Activity.create!(time_interval: ti, activity_ref: activity_ref, room: room, location: location)
+      Student.create!(user: user, activity: activity)
+      sign_in admin
+    end
+
+    it "builds French pack labels for the PDF even when the request locale is en" do
+      captured = nil
+      allow_any_instance_of(PaymentsController).to receive(:render) do |controller, *|
+        captured = controller.instance_variable_get(:@data)
+        controller.head :ok
+      end
+
+      cookies[:locale] = "en"
+      get "/payments/summary/#{user.id}.pdf", params: { season_id: season.id }
+
+      expect(response).to have_http_status(:ok)
+      labels = captured.pluck(:activity)
+      expect(labels).to include("Pack de Ada Lovelace pour Piano (#{activity_ref.kind})")
+      expect(labels.join).not_to include("'s pack for")
+    end
+  end
+
   describe "default availability message (controllers.activities_applications.default_availability_message)" do
     let(:fr_message) do
       I18n.t("controllers.activities_applications.default_availability_message", locale: :fr)
