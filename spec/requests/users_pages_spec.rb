@@ -100,12 +100,44 @@ RSpec.describe "Users pages", type: :request do
         }
       }
 
-      expect(response).to have_http_status(:ok)
+      expect(response).to have_http_status(:unprocessable_entity)
       expect(response).not_to be_redirect
       expect(response.body).to include("Jeanne")
       expect(response.body).to include("Dupont")
       expect(response.body).to include(admin.email)
       expect(response.body).to include("Un compte existe déjà avec cet email.")
+    end
+
+    # Found while reviewing this change: `create` had no authorization check at all (unlike every
+    # other mutating action in this controller), so any authenticated non-admin could POST
+    # `user[is_admin]=true` and self-escalate. Uses this controller's existing
+    # `authorize! :manage, current_user.is_admin` idiom (see `index`/`attach_view` above).
+    # ApplicationController rescues CanCan::AccessDenied into a redirect to root (app/controllers/
+    # application_controller.rb), rather than raising/a 403, hence asserting on the DB effect.
+    it "forbids a non-admin from creating a user (privilege escalation guard)" do
+      # first_name/last_name must differ from the `admin` user above (both default to the factory's
+      # "pablo villa" with no birthday) or User#unique_entry's duplicate-identity check rejects this
+      # create outright, before the request under test even runs.
+      non_admin = FactoryBot.create(:user, email: "users-pages-spec-non-admin@example.com",
+                                           first_name: "Non", last_name: "Admin", is_admin: false)
+      sign_in non_admin
+
+      expect do
+        post "/users", params: {
+          user: {
+            first_name: "Eve",
+            last_name: "Malicious",
+            birthday: "1990-01-01",
+            email: "eve-escalation@example.com",
+            password: "fake_password",
+            password_confirmation: "fake_password",
+            is_admin: true
+          }
+        }
+      end.not_to change(User, :count)
+
+      expect(response).to redirect_to(root_url)
+      expect(User.find_by(email: "eve-escalation@example.com")).to be_nil
     end
   end
 
