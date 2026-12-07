@@ -231,8 +231,10 @@ export default function SchoolParameters(props) {
                             className="form-control"
                         />
                         <p className="text-danger">
-                            {errors.contactPhone &&
+                            {errors.contactPhone?.type === "required" &&
                                 t("editParameters.school.phoneRequired")}
+                            {errors.contactPhone?.type === "pattern" &&
+                                t("editParameters.school.phoneInvalid")}
                         </p>
                     </div>
                 </div>

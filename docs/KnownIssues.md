@@ -145,9 +145,6 @@ restructuring ad hoc across already-merged domains.
   defaults to the translated string `t("payments.adhesion.modal.defaultLabel")`. If an EN-locale
   admin leaves the field untouched, that literal English string gets persisted as data — should be
   an explicit server-side default, not a client i18n key.
-- `editParameters/SchoolParameters.jsx`'s `contactPhone` field has the same "always shows Required,
-  never Invalid" shape the `email` field had before it was fixed (no `phoneInvalid` key) — not yet
-  fixed, was out of scope for the batch that fixed `email`.
 - `frontend/components/utils/StopReasons.ts`'s `unsuitableLevel` (id 2) and `levelNotSuitable` (id 8)
   render identical text in both fr and en — two dropdown options a user can't tell apart. Faithfully
   preserved as-is during extraction (not a content redesign); needs a product decision on whether one
