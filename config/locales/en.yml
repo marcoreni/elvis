@@ -118,6 +118,7 @@ en:
         user:
           attributes:
             base:
+              account_not_found: No matching account was found.
               duplicate_email: An account already exists with this email.
               duplicate_identity: An account already exists with this combination
                 of last name, first name, and date of birth.
@@ -687,9 +688,21 @@ en:
       subject: "%{name} - Course cancellation confirmation"
   views:
     activities_applications:
+      create_import_csv:
+        errors:
+          import_disabled: Enrollment file import is disabled
       index:
         create: Create an enrollment
         title: Enrollment requests
+    activities_instruments:
+      add_option:
+        errors:
+          student_already_assigned: This student is already assigned to another role
+            in this workshop
+      add_student:
+        errors:
+          student_already_assigned: This student is already assigned to another role
+            in this workshop
     activity:
       index:
         add_course: Add a course
@@ -747,12 +760,26 @@ en:
         heading: Activity families
       new:
         heading: Add an activity family
+    activity_ref_pricing:
+      create:
+        errors:
+          invalid_period: The start period must be earlier than the end period
+          missing_fields: Please fill in all the fields
+          overlapping_periods: The periods overlap
+      update:
+        errors:
+          invalid_period: The start period must be earlier than the end period
+          missing_fields: Please fill in all the fields
+          overlapping_periods: The periods overlap
     adhesion:
       index:
         create: New membership
         heading: Membership list
       new:
         heading: Create a membership
+      update_adhesion_pricing:
+        errors:
+          not_found: Membership not found or pricing is missing
     adhesion_mailer:
       reminder_email:
         expiring_notice: Your membership ends in 30 days.
@@ -834,6 +861,14 @@ en:
         storage_sixmon: Elvis is software developed by Sixmon, a company based in
           Le Havre
         title: Privacy policy and personal data processing.
+    desired_activity:
+      find_by_user_and_activity:
+        errors:
+          not_found: Enrollment request not found
+      update_prorata:
+        errors:
+          exceeds_sessions: The prorata cannot exceed the planned number of sessions
+          negative_prorata: The prorata cannot be negative
     devise:
       mailer:
         confirmation_instructions:
@@ -1158,6 +1193,10 @@ en:
           title: Room features
         new:
           title: New feature
+    registrations:
+      create:
+        errors:
+          missing_fields: All fields are required.
     rooms:
       edit:
         activities_title: Activities
@@ -1178,6 +1217,9 @@ en:
         planning_button: Planning
         room_kind: "%{kind} room"
         title: Room reference list
+      index_with_overlap:
+        errors:
+          invalid_interval: Invalid start or end
       new:
         activities_title: Activities
         change_image: Change
@@ -1192,6 +1234,9 @@ en:
           but you can choose to include them.
         heading: Replicate a week's courses over a date range
     seasons:
+      destroy:
+        errors:
+          cannot_delete_current: The active season cannot be deleted
       edit:
         autosave_notice: Any change made to the table is saved immediately, even without
           pressing the save buttons.
@@ -1215,6 +1260,10 @@ en:
           save_failed: Unable to save the changes.
           start_after_end: The end date must be on or after the start date.
     sessions:
+      create:
+        errors:
+          invalid_login: Login or password is incorrect.
+          invalid_login_suffix: or password is incorrect.
       pick_user:
         submit: Sign in
         title_html: Choose the account for %{email}

@@ -100,7 +100,7 @@ class RegistrationsController < Devise::RegistrationsController
       resource.attempt_set_password(params)
       resource.update_without_password(params)
     else
-      resource.errors.add("Mot de passe actuel", "incorrect")
+      resource.errors.add(:current_password, :invalid)
     end
   end
 
@@ -111,7 +111,7 @@ class RegistrationsController < Devise::RegistrationsController
 
     if record.last_name.blank? || record.first_name.blank? ||
        record.email.blank? || ((record.password.blank? || record.password.length < 8) && (!request.fullpath === "/u"))
-      record.errors[:base] << "Tous les champs doivent être renseignés."
+      record.errors[:base] << I18n.t("views.registrations.create.errors.missing_fields")
       validated = false
     end
     # validation over uniqueness of the record (first_name - last_name - birtday)

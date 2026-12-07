@@ -1,8 +1,11 @@
-// Regression coverage for infosFromUser's consent_docs derivation (docs/KnownIssues.md's
-// "tools/obj.js's infosFromUser mis-derives a consent doc's agreement type"). The real bug this
-// guards against: a has_consented: null row (reachable before UserForm.jsx's own fix -- see git
-// history) used to crash here with `TypeError: Cannot read properties of null (reading
-// 'toString')`, taking down the whole UserEdit/Wizard island on page load.
+// Regression coverage for infosFromUser's consent_docs derivation. Covers two past bugs (see
+// git history for both):
+// - a has_consented: null row used to crash here with `TypeError: Cannot read properties of
+//   null (reading 'toString')`, taking down the whole UserEdit/Wizard island on page load.
+// - `expected_answer` was read off the `consent_document_user` row (`doc`), which never has
+//   that column -- it lives on the `consent_document` itself -- so a checkbox-type doc's
+//   explicit `false` answer always fell through to `.toString()`, pre-filling the *string*
+//   "false", which `AlertCheckbox` (`Boolean(value)`) renders as checked.
 
 import { infosFromUser } from "./obj";
 
@@ -28,7 +31,7 @@ describe("infosFromUser consent_docs derivation", () => {
         expect(infos.consent_docs.id_1.agreement).toBeUndefined();
     });
 
-    test('has_consented: false still derives the string "false" (pre-existing, not changed by this fix)', () => {
+    test('yes/no-radio-type doc (no matching consentDocs entry) with has_consented: false derives the string "false"', () => {
         const user = makeUser([
             { consent_document_id: 1, has_consented: false },
         ]);
@@ -38,12 +41,13 @@ describe("infosFromUser consent_docs derivation", () => {
         expect(infos.consent_docs.id_1.agreement).toBe("false");
     });
 
-    test('has_consented: true derives the string "true"', () => {
+    test('yes/no-radio-type doc (expected_answer: false) with has_consented: true derives the string "true"', () => {
         const user = makeUser([
             { consent_document_id: 1, has_consented: true },
         ]);
+        const consentDocs = [{ id: 1, expected_answer: false }];
 
-        const infos = infosFromUser(user);
+        const infos = infosFromUser(user, consentDocs);
 
         expect(infos.consent_docs.id_1.agreement).toBe("true");
     });
@@ -54,5 +58,33 @@ describe("infosFromUser consent_docs derivation", () => {
         const infos = infosFromUser(user);
 
         expect(infos.consent_docs).toEqual({});
+    });
+
+    test('checkbox-type doc (expected_answer: true) with has_consented: false derives a falsy value, not the truthy string "false"', () => {
+        // `expected_answer` lives on the `consent_document` (passed here as `consentDocs`),
+        // not on the `consent_document_user` row -- reading it off the wrong record always
+        // fell through to `.toString()`, pre-filling the checkbox's field with the string
+        // "false", which is truthy (`Boolean("false") === true`) and so rendered an explicit
+        // refusal as checked.
+        const user = makeUser([
+            { consent_document_id: 1, has_consented: false },
+        ]);
+        const consentDocs = [{ id: 1, expected_answer: true }];
+
+        const infos = infosFromUser(user, consentDocs);
+
+        expect(infos.consent_docs.id_1.agreement).toBe(false);
+        expect(Boolean(infos.consent_docs.id_1.agreement)).toBe(false);
+    });
+
+    test("checkbox-type doc (expected_answer: true) with has_consented: true derives a truthy boolean", () => {
+        const user = makeUser([
+            { consent_document_id: 1, has_consented: true },
+        ]);
+        const consentDocs = [{ id: 1, expected_answer: true }];
+
+        const infos = infosFromUser(user, consentDocs);
+
+        expect(infos.consent_docs.id_1.agreement).toBe(true);
     });
 });

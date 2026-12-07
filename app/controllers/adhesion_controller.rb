@@ -28,7 +28,7 @@ class AdhesionController < ApplicationController
     authorize! :manage, adhesion
 
     if !adhesion || !params[:adhesion_price_id]
-      render json: { error: "Adhesion not found or pricing is empty" },
+      render json: { error: I18n.t("views.adhesion.update_adhesion_pricing.errors.not_found") },
              status: :not_found and return
     end
 

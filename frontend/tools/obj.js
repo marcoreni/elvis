@@ -67,7 +67,7 @@ export const retrieveUserLevel = (user, activityRefId, seasonId) => findAndGet(
     "evaluation_level_ref.label"
 );
 
-export const infosFromUser = user => ({
+export const infosFromUser = (user, consentDocs = []) => ({
     ...generateUserInfos(),
     ...user,
     addresses: user.addresses.length ? user.addresses : [{ isNew: true }],
@@ -77,11 +77,16 @@ export const infosFromUser = user => ({
         const docs = {};
 
         for (const doc of (user.consent_document_users || [])) {
-            // `doc.has_consented` can be null (an unanswered doc whose row already exists --
-            // see docs/KnownIssues.md) -- `?.toString()` leaves `agreement` undefined for that
-            // case instead of throwing, so it renders as unanswered rather than crashing.
+            // `expected_answer` lives on the `consent_document`, not on this
+            // `consent_document_user` row -- it's never present on `doc` itself, so look up
+            // the matching `consent_document` passed in via `consentDocs` instead.
+            const consentDocument = consentDocs.find(cd => cd.id === doc.consent_document_id);
+
+            // `doc.has_consented` can be null (an unanswered doc whose row already exists)
+            // -- `?.toString()` leaves `agreement` undefined for that case instead of
+            // throwing, so it renders as unanswered rather than crashing.
             docs[`id_${doc.consent_document_id}`] = {
-                agreement: doc.expected_answer ? doc.has_consented : doc.has_consented?.toString()
+                agreement: consentDocument?.expected_answer ? doc.has_consented : doc.has_consented?.toString()
             };
         }
 

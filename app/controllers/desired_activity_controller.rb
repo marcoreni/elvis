@@ -94,7 +94,7 @@ class DesiredActivityController < ApplicationController
         evaluation_level_ref: level&.evaluation_level_ref&.label
       }
     else
-      render json: { error: "Demande d'inscription introuvable" }, status: 404
+      render json: { error: I18n.t("views.desired_activity.find_by_user_and_activity.errors.not_found") }, status: 404
     end
   end
 
@@ -105,11 +105,14 @@ class DesiredActivityController < ApplicationController
 
     prorata = params[:prorata].to_i
 
-    return render json: { error: "Le prorata ne peut pas être négatif" }, status: :unprocessable_entity if prorata < 0
+    if prorata < 0
+      return render json: { error: I18n.t("views.desired_activity.update_prorata.errors.negative_prorata") },
+                    status: :unprocessable_entity
+    end
 
     activity = desired_activity.activity
     if activity && prorata > activity.intended_nb_lessons
-      return render json: { error: "Le prorata ne peut pas dépasser le nombre de séances prévues" },
+      return render json: { error: I18n.t("views.desired_activity.update_prorata.errors.exceeds_sessions") },
                     status: :unprocessable_entity
     end
 

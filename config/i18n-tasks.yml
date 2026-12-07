@@ -183,6 +183,7 @@ ignore_unused:
   - "activerecord.errors.models.formule.attributes.base.at_least_one_activity"
   - "activerecord.errors.models.user.attributes.base.duplicate_identity"
   - "activerecord.errors.models.user.attributes.base.duplicate_email"
+  - "activerecord.errors.models.user.attributes.base.account_not_found"
   - "activerecord.errors.models.level.attributes.base.duplicate"
   - "activerecord.errors.models.payer_payment_terms.attributes.base.duplicate"
   # Phase 07 P6 (feat/i18n-p6-backend-strings), area I: number.currency.format.* is read by

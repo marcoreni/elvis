@@ -296,12 +296,10 @@ class UserForm extends React.PureComponent {
         // Field/AlertYesNoRadio names it (`consent_docs[id_<N>].agreement`).
         //
         // `tools/obj.js`'s infosFromUser already builds this key for every doc with a
-        // consent_document_users row, but gets the value wrong (see docs/KnownIssues.md):
-        // it reads `expected_answer` off the consent_document_user, which never has that
-        // column, so it always falls through to `has_consented.toString()` -- a checkbox
-        // doc answered "false" pre-fills the STRING "false", and `!!"false"` is `true` in
-        // JS, so an explicit refusal renders checked. Recompute it correctly here instead,
-        // using the real `expected_answer` off `this.props.consent_docs`.
+        // consent_document_users row (also from `expected_answer` off `consent_docs`), so
+        // this is redundant with it today -- kept as a defensive recompute in case the two
+        // ever diverge (e.g. a future caller of infosFromUser that doesn't pass consentDocs
+        // through).
         //
         // A doc with no consent_document_users entry (never shown to this user) is left
         // alone entirely -- not given a key at all. Writing one (even with an undefined

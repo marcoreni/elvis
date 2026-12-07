@@ -861,7 +861,7 @@ class User < ApplicationRecord
   # TO DO : UPDATE ERROR HANDLING
   def self.initialize_with_errors(_attributes)
     record = new
-    record.errors.add(:base, "le compte n'a pas été trouvé en base") # default error handling to adapt here
+    record.errors.add(:base, :account_not_found) # default error handling to adapt here
     record
   end
 

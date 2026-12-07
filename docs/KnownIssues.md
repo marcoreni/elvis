@@ -190,42 +190,6 @@ unwound: `errors/base_renderer_error` renders with `I18n.default_locale` (`lang=
 even when the request resolved to `en`. Core code never raises `BaseRendererError`; only plugins
 can reach this. Fix: resolve the locale inside the handler too.
 
-## Hardcoded French error strings bypass I18n in several controllers
-
-A number of controllers append literal French sentences straight to `errors`/JSON error
-responses instead of going through `I18n.t`, so these always render in French regardless of
-the signed-in user's locale:
-
-- `app/controllers/registrations_controller.rb:114` (`errors[:base] << "Tous les champs
-  doivent être renseignés."`), `:103` (`resource.errors.add("Mot de passe actuel", "incorrect")`
-  — hardcoded French field name used as the error attribute itself).
-- `app/controllers/sessions_controller.rb:23,88` (`errors.add(:login/:base, "... incorrect.")`).
-- `app/models/user.rb:864` (`errors.add(:base, "le compte n'a pas été trouvé en base")`).
-- `app/controllers/activity_ref_pricing_controller.rb:8,20,27,43,54,64` — `render json: {
-  errors: [...] }` with literal strings ("Veuillez remplir tous les champs", "La période de
-  début doit être inférieure à la période de fin", "Les périodes se chevauchent").
-- `app/controllers/activities_applications_controller.rb:1121,1358`, `seasons_controller.rb:294`,
-  `rooms_controller.rb:59`, `desired_activity_controller.rb:97,108,112`,
-  `activities_instruments_controller.rb:27,74`, `adhesion_controller.rb:31` — same
-  `render json: { error(s): "<French sentence>" }` pattern.
-
-Not isolated to one file — widespread across `app/controllers/`, though not universal (many
-controllers already do this correctly, see below). Frontend impact confirmed concretely:
-`frontend/tools/api.ts:14-22`'s `handleResponse` maps a JSON `errors` array through
-`API_ERRORS_MESSAGES` (`frontend/tools/constants.ts:70-88`), a lookup table keyed by short
-server error *codes* (e.g. `err_interval_not_found`) whose *values* are localized — but it falls
-back to `|| err` (the raw string) for anything not a known code, so a hardcoded French sentence
-passes through untouched. `ItemFormModal.jsx:82-93` (the generic create/edit modal backing
-most `BaseDataTable`-driven CRUD screens, including activity ref pricing) then renders that
-array directly as `<li>{error}</li>` with no translation step at all.
-
-The existing, correct convention for this is already in the codebase:
-`seasons_controller.rb`'s `update_holidays` builds errors via
-`I18n.t("views.seasons.update_holidays.errors.<key>")`, mirrored in
-`config/locales/{fr,en}.yml`. Fix is to move the above call sites through `I18n.t` with
-equivalent `views.<controller>.<action>.errors.*` keys, same pattern, rather than inventing a
-new convention.
-
 ## Orphaned code left in place after the TanStack migration (batch 4b, item 13)
 
 Not deleted per this repo's standing policy on unused-looking code — logged instead:
@@ -278,17 +242,16 @@ the progress bar / close button markup changed shape (SVG icon vs a bold `✖` g
 this is functionally broken, just a minor "close but not pixel-identical" look versus the
 pre-bump toasts. Not tracked for a fix.
 
-## `propTypes` declarations are dead weight under React 19
+## `propTypes` declarations were dead weight under React 19 (RESOLVED — 0 remaining)
 
-React 19 removed `propTypes` validation entirely — declarations are now ignored rather than
-erroring, so nothing breaks. The TSX migration has whittled this down to exactly one remaining
-file, `frontend/components/planning/Planning.jsx`, whose declaration no longer does anything.
-Not a bug — logged so nobody assumes it's still validating anything. A
-grep-for-removed-patterns audit does not surface this, because under 19 `propTypes` is an ignore,
-not an error. Fix, when worth it: drop the declarations, or convert the components to TypeScript.
-Note this will NOT remove `prop-types` from the bundle — `react-dropzone`, `react-modal`,
-`react-select`, `react-switch` and `react-transition-group` all hard-depend on it, so the package
-stays regardless of what the app itself declares.
+React 19 removed `propTypes` validation entirely — declarations were ignored rather than
+erroring, so nothing broke. All of them across `frontend/` (including the last remaining one,
+`Planning.jsx`) have now been dropped — zero live `propTypes` declarations left in the codebase.
+Logged for history, since a grep-for-removed-patterns audit wouldn't have surfaced this on its
+own (under 19 `propTypes` is an ignore, not an error). Note this does NOT remove `prop-types`
+from the bundle — `react-dropzone`, `react-modal`, `react-select`, `react-switch` and
+`react-transition-group` all hard-depend on it, so the package stays regardless of what the app
+itself declares.
 
 Batch 1 (smallest 6, per `docs/Jsx-To-Tsx-Migration-Playbook.md`) converted: `common/ValidationErrorList.jsx`, `parameters/Plannings/TeacherAvailabilities.jsx`,
 `userForm/ConsentDocItem.jsx`, `parameters/Plannings/SchoolAvailabilities.jsx`,
@@ -519,6 +482,14 @@ No real call site was found anywhere in `app/views` or `frontend/` for `planning
 batch-2 components. Converted and tested as given rather than deleted, per this repo's "don't
 delete on 500 / looks dead" convention.
 
+`Planning.jsx` (~1825 lines, the last file with a live `propTypes` declaration) was deliberately
+**not** converted to TypeScript -- its `propTypes` import/declaration/assignment were just dropped.
+Single class, ~40 interdependent instance methods, many `setState`-with-callback chains, only 4
+existing test cases against that surface area: a full hooks rewrite was judged too risky for one
+pass. `propTypes` is now gone from all of `frontend/` (0 remaining declarations), but `Planning.jsx`
+itself is still a `.jsx` class component -- a real TypeScript conversion of it remains open, as a
+separate, properly-scoped effort with its own test investment first.
+
 ## React 19 reports uncaught render errors more quietly than React 18
 
 React 19 routes uncaught render errors to `window.reportError` and drops both the `"Warning: "`
@@ -576,40 +547,12 @@ Not fixed here. Fix: add `ariaHideApp={false}` to `DeleteItemModal`/`ItemFormMod
 `PluginActivationModal` (consistent with the rest of the app), or call
 `Modal.setAppElement(document.body)` once in `vitest.setup.js` for tests only.
 
-## `tools/obj.js`'s `infosFromUser` mis-derives a consent doc's `agreement` type
-
-`infosFromUser` (`frontend/tools/obj.js:70-87`) builds each consent doc's pre-filled
-`consent_docs.id_<N>.agreement` value as
-`doc.expected_answer ? doc.has_consented : doc.has_consented?.toString()`, where `doc` is a
-`consent_document_user` — but that record's `as_json` (`UsersController#edit`,
-`consent_document_users: {}` with no `only`) never includes an `expected_answer` column (that
-lives on the `consent_document` itself). So `doc.expected_answer` is always `undefined`, and the
-ternary always takes the `.toString()` branch regardless of the doc's real type. For a
-checkbox-type doc (`has_consented: false`, an explicit refusal), this pre-fills the *string*
-`"false"` as the checkbox field's value. `AlertCheckbox`'s `input.checked` is `Boolean(value)`,
-and `Boolean("false")` is `true` in JS — so an explicit refusal rendered as a **checked** box. Not
-fixed here (`UserForm.jsx` now recomputes the correct value itself from the real `expected_answer`
-off its own `consent_docs` prop, rather than trusting this derivation — see that fix's commit).
-`obj.js`'s own computation is therefore currently dead-but-still-executed: nothing crashes through
-it today, but the broken logic is still there and still reachable if anything else starts trusting
-`consent_document_user.expected_answer`. Fix, if ever worth it: read `expected_answer` off the
-matching `consent_document` (not the `consent_document_user`), or just drop this derivation in
-favor of whatever recomputes it correctly.
-
-The crash this used to cause for `has_consented: null` is fixed: the `.toString()` call is now
-`?.toString()`, so a `null` `has_consented` leaves `agreement` `undefined` (renders unanswered)
-instead of throwing and crashing the whole `UserEdit`/`Wizard` island on page load. Both backend
-producers of a nil row are also closed now — `UsersController#update`'s dead length-check guard
-and `ActivitiesApplicationsController#create`'s missing guard were both fixed to
-`next if doc[1][:agreement].nil?` — so nothing should be able to create a fresh nil row anymore
-either. This frontend guard stays in place regardless, as defense against any future producer.
-
 ## `Planning.jsx`'s `handleRemoveStudent`/`handleRemoveOptionalStudent` have no live call site today
 
 Found while investigating whether their `intervalStore`/`selectedIntervals` sync fix (see git
 history) is reachable under `updateTimePreferences`/wizard mode. Both are passed down to
 `ActivityDetailsModal` as `handleRemoveStudent`/`handleRemoveOptionalStudent` props
-(`Planning.jsx:1742-1754`), which wraps them in its own same-named methods
+(`Planning.jsx:1740-1752`), which wraps them in its own same-named methods
 (`ActivityDetailsModal.jsx:521-545`) — but `this.handleRemoveOptionalStudent` has zero call sites
 anywhere in that file (not even commented out), and `this.handleRemoveStudent`'s only reference
 (`:1535`) is inside a commented-out JSX block. So, as of this entry, there is no live button or UI

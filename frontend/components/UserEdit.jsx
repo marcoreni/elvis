@@ -17,7 +17,7 @@ class UserEdit extends React.Component {
         super(props);
         this.state = {
             isFetching: false,
-            infos: infosFromUser(this.props.user),
+            infos: infosFromUser(this.props.user, this.props.consent_docs),
         };
     }
 
