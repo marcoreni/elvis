@@ -5,6 +5,9 @@ module Seasons
     def execute
       season = Season.current
 
+      # No current season at all (fresh install, or every season deleted): nothing to report.
+      return {} if season.nil?
+
       from = Time.now.to_date.beginning_of_week
       to = season.end.to_date.end_of_week
 

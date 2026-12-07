@@ -568,13 +568,8 @@ default, per call site -- see git history). One genuinely dead site was left ung
 anywhere in the app, not fixed per this repo's don't-delete/don't-silently-fix-unreachable-code
 convention, but worth fixing if this service is ever wired up to a real caller.
 
-Two separate, lower-priority gaps found while auditing this, left as-is (not introduced by this
+One separate, lower-priority gap found while auditing this, left as-is (not introduced by this
 fix, and not actually about `Season.next`):
-- `StudentEvaluations::GetEvaluationWeeks#execute` already nil-guards `Season.next`, but its
-  fallback branch (`current_season.end.year`) would itself crash if `Season.current` is ALSO
-  `nil` -- a `Season.current`-is-nil bug, not a `Season.next` one, and a much rarer compound case
-  (no current season at all, not just mid-rollover). Only reachable via
-  `SeasonsController#<action rendering GetEvaluationWeeks>`.
 - `frontend/components/planning/Planning.jsx`'s constructor still assumes a non-null `season`
   prop (`this.props.season.holidays.length`) -- a frontend-side guard for "no current season" is
   still open if any caller ever passes a nil season through.
