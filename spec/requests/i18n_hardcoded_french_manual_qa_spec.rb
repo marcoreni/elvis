@@ -9,14 +9,6 @@ require "rails_helper"
 RSpec.describe "Hardcoded French strings from manual QA now respect the active locale", type: :request do
   include Devise::Test::IntegrationHelpers
 
-  around do |example|
-    Rails.cache.delete("current_season")
-    Rails.cache.delete("current_apps_season")
-    example.run
-    Rails.cache.delete("current_season")
-    Rails.cache.delete("current_apps_season")
-  end
-
   let(:season) do
     Season.create!(
       label: "Saison QA i18n",
@@ -45,8 +37,8 @@ RSpec.describe "Hardcoded French strings from manual QA now respect the active l
         .not_to eq(I18n.t("models.adhesion.label", name: "X", locale: :en))
     end
 
-    # PaymentsController#generate_data_for_payment_summary_table is private and only reachable
-    # through the PDF branch of #show, so it is driven directly with the instance state it reads.
+    # Private controller method (called from #show's PDF branch and #send_upcoming_payment_mail),
+    # so it is driven directly with the instance state it reads.
     describe "PaymentsController#generate_data_for_payment_summary_table" do
       def summary_data
         controller = PaymentsController.new
@@ -151,6 +143,14 @@ RSpec.describe "Hardcoded French strings from manual QA now respect the active l
         expect(rendered_body).to include(fr_message)
       end
 
+      it "falls back to the default when the availability_message Parameter is blank" do
+        Parameter.create!(label: "availability_message", value_type: "string", value: "")
+        cookies[:locale] = "en"
+        get "/inscriptions/new"
+
+        expect(rendered_body).to include(en_message)
+      end
+
       it "still prefers the availability_message Parameter over the default" do
         Parameter.create!(label: "availability_message", value_type: "string", value: "Message admin")
         cookies[:locale] = "en"
@@ -174,7 +174,6 @@ RSpec.describe "Hardcoded French strings from manual QA now respect the active l
           closing_date_for_applications: 6.months.from_now
         )
         season.update!(next_season_id: next_season.id)
-        Rails.cache.delete("current_season")
         sign_in admin
       end
 

@@ -1174,7 +1174,7 @@ class PaymentsController < ApplicationController
 
         data.push({
                     id: 0,
-                    activity: I18n.t("models.adhesion.label", name: "#{user.first_name} #{user.last_name}"),
+                    activity: I18n.t("models.adhesion.label", name: user.full_name),
                     frequency: 1,
                     initial_total: 1,
                     due_total: adhesion_price["price"] || 0,

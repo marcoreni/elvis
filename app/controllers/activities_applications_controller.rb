@@ -507,8 +507,7 @@ class ActivitiesApplicationsController < ApplicationController
       @packs[key] = value.select { |arp| arp["pricing_category"]["is_a_pack"] }
     end
 
-    @availability_message = Parameter.find_by(label: "availability_message")&.value ||
-                            I18n.t("controllers.activities_applications.default_availability_message")
+    @availability_message = availability_message
 
     # on retire les packs qui n'ont pas de tarifs
     @packs = @packs.select { |_key, value| value.any? }
@@ -688,8 +687,7 @@ class ActivitiesApplicationsController < ApplicationController
                                    ""
                                  end
 
-    @availability_message = Parameter.find_by(label: "availability_message")&.value ||
-                            I18n.t("controllers.activities_applications.default_availability_message")
+    @availability_message = availability_message
 
     @adhesion_prices = Adhesion.all.as_json
 
@@ -1584,6 +1582,12 @@ class ActivitiesApplicationsController < ApplicationController
   end
 
   private
+
+  # A blank Parameter value means "unset" (the planning settings form persists "" when cleared).
+  def availability_message
+    Parameter.find_by(label: "availability_message")&.value.presence ||
+      I18n.t("controllers.activities_applications.default_availability_message")
+  end
 
   def handle_related_records(activity_application)
     activity_application.desired_activities.each do |da|

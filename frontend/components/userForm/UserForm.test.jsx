@@ -13,8 +13,8 @@
 //
 // GeneralInfos/ContactInfos/HandicapInfos/Payers are heavy, unrelated form sections (national-ID
 // masking, family member management, etc. -- each already covered by its own test file) stubbed
-// out here so this file can focus on the consent-doc section alone, same approach as
-// Planning.test.jsx stubbing Calendar/ActivityDetailsModal.
+// out here so this file can focus on UserForm's own output (the consent-doc section and the
+// personal-info heading), same approach as Planning.test.jsx stubbing Calendar/ActivityDetailsModal.
 
 import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react";

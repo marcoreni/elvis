@@ -56,7 +56,7 @@ module PaymentHelper
 
         data << {
           id: adhesion.id,
-          activity: I18n.t("models.adhesion.label", name: "#{user.first_name} #{user.last_name}"),
+          activity: I18n.t("models.adhesion.label", name: user.full_name),
           amount: adhesion_price.price || 0,
           user_full_name: user.full_name,
           type: :adh
