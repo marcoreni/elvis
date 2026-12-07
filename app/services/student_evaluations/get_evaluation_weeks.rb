@@ -6,6 +6,9 @@ module StudentEvaluations
       next_season = Season.next
       current_season = Season.current
 
+      # No season at all (fresh install, or every season deleted): nothing to report.
+      return {} if next_season.nil? && current_season.nil?
+
       year = next_season.nil? ? current_season.end.year : next_season.start.year
 
       fromMonth = Time.new(year, 6, 1)
