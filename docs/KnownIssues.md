@@ -553,6 +553,52 @@ on, and this app has no error boundaries, no `window.onerror` and no Sentry, so 
 the component stack that 18 used to print. Relevant when triaging a blank React island: check the
 console carefully rather than expecting the old two-part output.
 
+## Vitest: opening `DeleteItemModal`/`ItemFormModal` logs an unwrapped-`act()` warning (react-modal's deferred `afterOpen` setState)
+
+`react-modal`'s `ModalPortal.open()` (`node_modules/react-modal/lib/components/ModalPortal.js:145-147`)
+sets `isOpen` synchronously, then schedules a second `setState({afterOpen: true})` inside
+`requestAnimationFrame(...)` — a macrotask that in jsdom fires after the test's own synchronous
+`render()`/assertions have already run. Any test that mounts `DeleteItemModal`
+(`frontend/components/common/baseDataTable/DeleteItemModal.jsx:30`, `isOpen` true at mount is
+enough, no click needed) or its sibling `ItemFormModal` (`:34`, same shape) with the modal actually
+open hits this once that rAF timer fires, logged as "An update to DeleteItemModal/ItemFormModal was
+not wrapped in act(...)".
+
+Confirmed with `vitest run --reporter=verbose` (the default reporter swallows passing-test console
+output, which is why plain `yarn test` shows nothing) in every test of
+`frontend/components/common/baseDataTable/DeleteItemModal.test.jsx` (all 7 — none of them give that
+rAF tick a chance to flush, `waitFor`-using tests included, since the warning traces back to the
+very first render/open, before any later `await`) and in
+`frontend/components/common/baseDataTable/BaseDataTable.test.jsx`'s "modal titles interpolate..."
+and "delete modal question falls back..." describe blocks, wherever a test clicks `create`/
+`delete-<id>` to open one of these modals. Purely a console warning — no assertion is affected.
+
+Not fixed here. Fix, if worth it: an extra `await act(async () => {})` (or
+`await new Promise(requestAnimationFrame)`) right after opening, in each affected test.
+
+## Vitest: `react-modal` "App element is not defined" warning on the same two shared modals, plus `PluginActivationModal`
+
+Nothing calls `Modal.setAppElement(...)` globally — not in `frontend/packs/application.js`/any
+entrypoint, nor in `vitest.setup.js`. The app's actual convention is per-modal `ariaHideApp={false}`
+(37 call sites across `frontend/`, e.g. `userForm/UserForm.jsx:481`, `planning/Planning.jsx` x5,
+`formules/EditFormule.jsx:702`). Three components instead call `Modal.setAppElement("body")`
+themselves as a side effect: `plugins/Plugins.jsx:135` (inside `toggleActivation()`'s 500ms
+`setTimeout`, not on mount), `planning/practice_planning/PracticePlanning.jsx:293`,
+`parameters/ActivityApplications/ConsentDocumentsList.jsx:19`. `DeleteItemModal.jsx:30` and
+`ItemFormModal.jsx:34` (`frontend/components/common/baseDataTable/`) do neither.
+
+Confirmed with a full verbose `vitest run`: fires in exactly 5 of 152 test files (52 occurrences) —
+`DeleteItemModal.test.jsx`, `BaseDataTable.test.jsx`, `ItemFormModal.test.jsx` (all three via the
+two baseDataTable modals above), `PaymentsSummary.test.jsx` (renders `ItemFormModal` under the
+alias `CreateCouponModal`), and `Plugins.test.jsx` (renders `PluginActivationModal` directly with
+`isOpen={true}` — `:124-126`/`:145-147` — bypassing `Plugins.jsx`'s own `toggleActivation()`, the
+only place that calls `setAppElement`). Not universal: the other ~147 files' modals already pass
+`ariaHideApp={false}`.
+
+Not fixed here. Fix: add `ariaHideApp={false}` to `DeleteItemModal`/`ItemFormModal`/
+`PluginActivationModal` (consistent with the rest of the app), or call
+`Modal.setAppElement(document.body)` once in `vitest.setup.js` for tests only.
+
 ## `tools/obj.js`'s `infosFromUser` mis-derives a consent doc's `agreement` type
 
 `infosFromUser` (`frontend/tools/obj.js:70-87`) builds each consent doc's pre-filled
