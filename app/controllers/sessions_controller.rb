@@ -20,7 +20,7 @@ class SessionsController < Devise::SessionsController
 
     u = User.new
     u.login = u.email = params[:user][:login]
-    u.errors.add(:login, "ou mot de passe incorrect.")
+    u.errors.add(:login, I18n.t("views.sessions.create.errors.invalid_login_suffix"))
 
     self.resource = u
 
@@ -85,7 +85,7 @@ class SessionsController < Devise::SessionsController
     validated = true
 
     if params[:login].blank? || params[:password].blank? || !user.valid_password?(params[:password])
-      user.errors.add(:base, "Login ou mot de passe incorrect.")
+      user.errors.add(:base, I18n.t("views.sessions.create.errors.invalid_login"))
       validated = false
     end
 

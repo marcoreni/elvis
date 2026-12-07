@@ -5,7 +5,8 @@ class ActivityRefPricingController < ApplicationController
 
   def create
     if verify_inputs
-      render json: { errors: ["Veuillez remplir tous les champs"] }, status: :unprocessable_entity
+      render json: { errors: [I18n.t("views.activity_ref_pricing.create.errors.missing_fields")] },
+             status: :unprocessable_entity
       return
     end
 
@@ -17,14 +18,15 @@ class ActivityRefPricingController < ApplicationController
     activity_ref = ActivityRef.find(params[:activity_ref_id])
 
     if !to_season.nil? && !from_season.starts_before(to_season)
-      render json: { errors: ["La période de début doit être inférieure à la période de fin"] },
+      render json: { errors: [I18n.t("views.activity_ref_pricing.create.errors.invalid_period")] },
              status: :unprocessable_entity
       return
     end
 
+    overlapping_message = I18n.t("views.activity_ref_pricing.create.errors.overlapping_periods")
     activity_ref.activity_ref_pricing.where(pricing_category_id: params[:name][:value]).each do |activity_ref_pricing|
       if activity_ref_pricing.overlaps?(@activity_ref_pricings)
-        render json: { errors: ["Les périodes se chevauchent"] }, status: :unprocessable_entity
+        render json: { errors: [overlapping_message] }, status: :unprocessable_entity
         return
       end
     end
@@ -40,7 +42,8 @@ class ActivityRefPricingController < ApplicationController
 
   def update
     if verify_inputs
-      render json: { errors: ["Veuillez remplir tous les champs"] }, status: :unprocessable_entity
+      render json: { errors: [I18n.t("views.activity_ref_pricing.update.errors.missing_fields")] },
+             status: :unprocessable_entity
       return
     end
 
@@ -51,7 +54,7 @@ class ActivityRefPricingController < ApplicationController
     to_season = Season.find(to_season_value) unless to_season_value.nil?
 
     if !to_season_value.nil? && !from_season.starts_before(to_season)
-      render json: { errors: ["La période de début doit être inférieure à la période de fin"] },
+      render json: { errors: [I18n.t("views.activity_ref_pricing.update.errors.invalid_period")] },
              status: :unprocessable_entity
       return
     end
@@ -59,9 +62,10 @@ class ActivityRefPricingController < ApplicationController
     @activity_ref_pricing.to_season = to_season
 
     if @activity_ref_pricing.from_season_id != from_season.id || @activity_ref_pricing.to_season_id != to_season_value
+      overlapping_message = I18n.t("views.activity_ref_pricing.update.errors.overlapping_periods")
       activity_ref.activity_ref_pricing.where(pricing_category_id: params[:name][:value]).each do |activity_ref_pricing|
         if activity_ref_pricing.overlaps?(@activity_ref_pricing)
-          render json: { errors: ["Les périodes se chevauchent"] }, status: :unprocessable_entity
+          render json: { errors: [overlapping_message] }, status: :unprocessable_entity
           return
         end
       end

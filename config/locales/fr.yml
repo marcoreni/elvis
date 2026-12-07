@@ -126,6 +126,7 @@ fr:
         user:
           attributes:
             base:
+              account_not_found: le compte n'a pas été trouvé en base
               duplicate_email: Un compte existe déjà avec cet email.
               duplicate_identity: Un compte existe déjà avec cette combinaison nom
                 - prénom - date de naissance.
@@ -704,9 +705,21 @@ fr:
       subject: "%{name} - Confirmation d'annulation de cours"
   views:
     activities_applications:
+      create_import_csv:
+        errors:
+          import_disabled: L'import de fichier d'inscriptions est désactivé
       index:
         create: Créer une inscription
         title: Demandes d'inscription
+    activities_instruments:
+      add_option:
+        errors:
+          student_already_assigned: Cet élève est déjà assigné à un autre rôle dans
+            cet atelier
+      add_student:
+        errors:
+          student_already_assigned: Cet élève est déjà assigné à un autre rôle dans
+            cet atelier
     activity:
       index:
         add_course: Ajouter un cours
@@ -765,12 +778,28 @@ fr:
         heading: Familles d'activités
       new:
         heading: Ajouter une famille d'activité
+    activity_ref_pricing:
+      create:
+        errors:
+          invalid_period: La période de début doit être inférieure à la période de
+            fin
+          missing_fields: Veuillez remplir tous les champs
+          overlapping_periods: Les périodes se chevauchent
+      update:
+        errors:
+          invalid_period: La période de début doit être inférieure à la période de
+            fin
+          missing_fields: Veuillez remplir tous les champs
+          overlapping_periods: Les périodes se chevauchent
     adhesion:
       index:
         create: Nouvelle adhésion
         heading: Liste des adhésions
       new:
         heading: Créer une adhésion
+      update_adhesion_pricing:
+        errors:
+          not_found: Adhésion introuvable ou tarif manquant
     adhesion_mailer:
       reminder_email:
         expiring_notice: Votre adhésion se termine dans 30 jours.
@@ -855,6 +884,14 @@ fr:
         storage_sixmon: Elvis est un logiciel développé par l’entreprise havraise
           Sixmon
         title: Politique de confidentialité et traitement des données personnelles.
+    desired_activity:
+      find_by_user_and_activity:
+        errors:
+          not_found: Demande d'inscription introuvable
+      update_prorata:
+        errors:
+          exceeds_sessions: Le prorata ne peut pas dépasser le nombre de séances prévues
+          negative_prorata: Le prorata ne peut pas être négatif
     devise:
       mailer:
         confirmation_instructions:
@@ -1187,6 +1224,10 @@ fr:
           title: Caractéristiques des salles
         new:
           title: Nouvelle caractéristique
+    registrations:
+      create:
+        errors:
+          missing_fields: Tous les champs doivent être renseignés.
     rooms:
       edit:
         activities_title: Activités
@@ -1207,6 +1248,9 @@ fr:
         planning_button: Planning
         room_kind: Salle de %{kind}
         title: Référentiel des salles
+      index_with_overlap:
+        errors:
+          invalid_interval: Début ou fin invalide
       new:
         activities_title: Activités
         change_image: Changer
@@ -1221,6 +1265,9 @@ fr:
           sont exclus de la réplication mais vous pouvez choisir de les inclure.
         heading: Répliquer les cours d'une semaine sur une plage de dates
     seasons:
+      destroy:
+        errors:
+          cannot_delete_current: Impossible de supprimer la saison active
       edit:
         autosave_notice: Toutes les modifications sur le tableau seront directement
           enregistrées, même sans appuyer sur les boutons de sauvegarde.
@@ -1245,6 +1292,10 @@ fr:
           start_after_end: La date de fin doit être postérieure ou égale à la date
             de début.
     sessions:
+      create:
+        errors:
+          invalid_login: Login ou mot de passe incorrect.
+          invalid_login_suffix: ou mot de passe incorrect.
       pick_user:
         submit: Se connecter
         title_html: Choisissez le compte pour %{email}

@@ -190,42 +190,6 @@ unwound: `errors/base_renderer_error` renders with `I18n.default_locale` (`lang=
 even when the request resolved to `en`. Core code never raises `BaseRendererError`; only plugins
 can reach this. Fix: resolve the locale inside the handler too.
 
-## Hardcoded French error strings bypass I18n in several controllers
-
-A number of controllers append literal French sentences straight to `errors`/JSON error
-responses instead of going through `I18n.t`, so these always render in French regardless of
-the signed-in user's locale:
-
-- `app/controllers/registrations_controller.rb:114` (`errors[:base] << "Tous les champs
-  doivent être renseignés."`), `:103` (`resource.errors.add("Mot de passe actuel", "incorrect")`
-  — hardcoded French field name used as the error attribute itself).
-- `app/controllers/sessions_controller.rb:23,88` (`errors.add(:login/:base, "... incorrect.")`).
-- `app/models/user.rb:864` (`errors.add(:base, "le compte n'a pas été trouvé en base")`).
-- `app/controllers/activity_ref_pricing_controller.rb:8,20,27,43,54,64` — `render json: {
-  errors: [...] }` with literal strings ("Veuillez remplir tous les champs", "La période de
-  début doit être inférieure à la période de fin", "Les périodes se chevauchent").
-- `app/controllers/activities_applications_controller.rb:1121,1358`, `seasons_controller.rb:294`,
-  `rooms_controller.rb:59`, `desired_activity_controller.rb:97,108,112`,
-  `activities_instruments_controller.rb:27,74`, `adhesion_controller.rb:31` — same
-  `render json: { error(s): "<French sentence>" }` pattern.
-
-Not isolated to one file — widespread across `app/controllers/`, though not universal (many
-controllers already do this correctly, see below). Frontend impact confirmed concretely:
-`frontend/tools/api.ts:14-22`'s `handleResponse` maps a JSON `errors` array through
-`API_ERRORS_MESSAGES` (`frontend/tools/constants.ts:70-88`), a lookup table keyed by short
-server error *codes* (e.g. `err_interval_not_found`) whose *values* are localized — but it falls
-back to `|| err` (the raw string) for anything not a known code, so a hardcoded French sentence
-passes through untouched. `ItemFormModal.jsx:82-93` (the generic create/edit modal backing
-most `BaseDataTable`-driven CRUD screens, including activity ref pricing) then renders that
-array directly as `<li>{error}</li>` with no translation step at all.
-
-The existing, correct convention for this is already in the codebase:
-`seasons_controller.rb`'s `update_holidays` builds errors via
-`I18n.t("views.seasons.update_holidays.errors.<key>")`, mirrored in
-`config/locales/{fr,en}.yml`. Fix is to move the above call sites through `I18n.t` with
-equivalent `views.<controller>.<action>.errors.*` keys, same pattern, rather than inventing a
-new convention.
-
 ## Orphaned code left in place after the TanStack migration (batch 4b, item 13)
 
 Not deleted per this repo's standing policy on unused-looking code — logged instead:

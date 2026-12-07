@@ -1118,7 +1118,7 @@ class ActivitiesApplicationsController < ApplicationController
                          end
 
     if handler_class_name.nil?
-      render json: { error: "L'import de fichier d'inscriptions est désactivé" },
+      render json: { error: I18n.t("views.activities_applications.create_import_csv.errors.import_disabled") },
              status: :unprocessable_entity and return
     end
 
@@ -1355,7 +1355,7 @@ class ActivitiesApplicationsController < ApplicationController
   rescue ActiveRecord::Rollback => e
     render json: { error: e.message }, status: :forbidden
   rescue CanCan::AccessDenied
-    render json: { error: "Non autorisé" }, status: :forbidden
+    render json: { error: t("common.errors.access_denied") }, status: :forbidden
   end
 
   def find_activity_suggestions
