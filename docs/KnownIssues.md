@@ -212,15 +212,6 @@ out, so a future attempt doesn't re-tread it:
 Reproducing this will likely need a real session capture — per-navigation request log plus the
 `locale` cookie and rendered `<html lang>` — rather than more static reading.
 
-## `activityModal.placeLabel` and `activityModal.locationLabel` collide in English
-
-`frontend/locales/*/planning.json` now has two keys for a location label in the same modal:
-`placeLabel` (fr "Lieu") and the older `locationLabel` (fr "Emplacement"). Both render "Location" in
-English. `placeLabel` was added 2026-11-15 when extracting the hardcoded "Lieu" literals, precisely
-to avoid changing visible French text during an extraction — reusing `locationLabel` would have
-silently relabelled the field. Whether these should be one key (and which French wording wins) is a
-product-copy decision, not a mechanical one, so it is flagged here rather than resolved.
-
 ## Orphaned code left in place after the TanStack migration (batch 4b, item 13)
 
 Not deleted per this repo's standing policy on unused-looking code — logged instead:
