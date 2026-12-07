@@ -71,11 +71,15 @@ RSpec.describe "Users family links", type: :request do
     }
   end
 
-  # Isolates the <div class="contact-thumb"> block for a given name, so we don't accidentally
-  # match the admin's own "add" button/heading elsewhere on the page.
-  def contact_block_for(body, name)
-    pattern = %r{<div class="contact-thumb">(?:(?!<div class="contact-thumb">).)*#{name}.*?</div>\s*</div>\s*</div>}m
-    body[pattern]
+  # Isolates the <div class="contact-thumb"> block for a given first name, via its <h3> (see
+  # app/views/users/_family.html.erb), so we don't accidentally match the admin's own "add"
+  # button/heading elsewhere on the page. Real DOM traversal (same approach as
+  # spec/requests/navigation_menu_active_section_spec.rb's section_li) rather than a tag-counting
+  # regex, which would only coincidentally land on the right boundary.
+  def contact_block_for(body, first_name)
+    doc = Nokogiri::HTML(body)
+    heading = doc.css(".contact-thumb h3").find { |h3| h3.text.include?(first_name) }
+    heading&.ancestors(".contact-thumb")&.first
   end
 
   shared_examples "the new family member shows the edit-link form, not the no-family-link fallback" do
@@ -97,8 +101,8 @@ RSpec.describe "Users family links", type: :request do
       child_block = contact_block_for(response.body, child.first_name)
       expect(child_block).not_to be_nil, "expected to find the new child's row in the rendered family tab"
 
-      expect(child_block).to include("Lien Familial")
-      expect(child_block).not_to include("Pas de lien familial")
+      expect(child_block.text).to include("Lien Familial")
+      expect(child_block.text).not_to include("Pas de lien familial")
     end
   end
 
@@ -156,11 +160,11 @@ RSpec.describe "Users family links", type: :request do
       get "/users/#{parent.id}", params: { tab: "family" }
       expect(response).to have_http_status(:ok)
 
-      child_block = contact_block_for(response.body, "Existing")
+      child_block = contact_block_for(response.body, existing_member.first_name)
       expect(child_block).not_to be_nil, "expected to find the existing member's row in the rendered family tab"
 
-      expect(child_block).to include("Lien Familial")
-      expect(child_block).not_to include("Pas de lien familial")
+      expect(child_block.text).to include("Lien Familial")
+      expect(child_block.text).not_to include("Pas de lien familial")
     end
   end
 end
