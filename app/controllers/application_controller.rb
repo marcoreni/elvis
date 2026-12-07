@@ -28,11 +28,17 @@ class ApplicationController < ActionController::Base
 
     error_code = Rack::Utils::HTTP_STATUS_CODES.key?(exception.code) ? exception.code : :internal_server_error
 
-    respond_to do |format|
-      format.json { render json: { message: exception.message, code: exception.code }, status: error_code }
-      format.html do
-        render "errors/base_renderer_error", status: error_code,
-                                             locals: { message: exception.message, code: exception.code }
+    # ActionController::Rescue wraps the whole callback chain, so by the time this handler runs,
+    # switch_locale's I18n.with_locale block (a prepend_around_action) has already unwound -- the
+    # render below would otherwise always use I18n.default_locale regardless of the request's
+    # resolved locale. Re-resolve and re-apply it here with the same cascade.
+    I18n.with_locale(resolve_locale) do
+      respond_to do |format|
+        format.json { render json: { message: exception.message, code: exception.code }, status: error_code }
+        format.html do
+          render "errors/base_renderer_error", status: error_code,
+                                               locals: { message: exception.message, code: exception.code }
+        end
       end
     end
   end
@@ -53,11 +59,19 @@ class ApplicationController < ActionController::Base
   # end
 
   rescue_from CanCan::AccessDenied do |exception|
-    respond_to do |format|
-      format.json { render json: { message: t("common.errors.access_denied") }, status: :forbidden }
-      format.csv { head :forbidden, content_type: "text/html" }
-      format.html { redirect_to main_app.root_url, notice: exception.message }
-      format.js { head :forbidden, content_type: "text/html" }
+    # Same ActionController::Rescue timing issue as BaseRendererError above: switch_locale's
+    # I18n.with_locale has already unwound by the time this handler runs, so format.json's t()
+    # call would otherwise always render in I18n.default_locale. format.html's exception.message
+    # is unaffected -- it's resolved via I18n.t at raise time inside CanCan::AccessDenied#initialize,
+    # before the locale unwinds -- but we re-apply the locale around the whole respond_to for
+    # consistency with the handler above.
+    I18n.with_locale(resolve_locale) do
+      respond_to do |format|
+        format.json { render json: { message: t("common.errors.access_denied") }, status: :forbidden }
+        format.csv { head :forbidden, content_type: "text/html" }
+        format.html { redirect_to main_app.root_url, notice: exception.message }
+        format.js { head :forbidden, content_type: "text/html" }
+      end
     end
   end
 

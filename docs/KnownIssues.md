@@ -182,14 +182,6 @@ restructuring ad hoc across already-merged domains.
   migration to keep that PR's blast radius to the calendar-engine swap only; fix is to pass a plain
   id through instead of the wrapper, whenever a real trigger for it is added.
 
-## `rescue_from BaseRendererError` renders outside the request locale
-
-`ActionController::Rescue` wraps the callback chain, so `ApplicationController`'s
-`rescue_from BaseRendererError` handler runs after `switch_locale`'s `I18n.with_locale` has
-unwound: `errors/base_renderer_error` renders with `I18n.default_locale` (`lang="fr"`, French text)
-even when the request resolved to `en`. Core code never raises `BaseRendererError`; only plugins
-can reach this. Fix: resolve the locale inside the handler too.
-
 ## Orphaned code left in place after the TanStack migration (batch 4b, item 13)
 
 Not deleted per this repo's standing policy on unused-looking code — logged instead:
