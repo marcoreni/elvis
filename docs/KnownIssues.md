@@ -39,9 +39,9 @@ left:
   `chore/bump-react-loader-spinner` PR #140, `11.1.0` on `chore/bump-react-toastify`). `react-
   autosuggest` was also in this bucket, but turned out to be a dead dependency instead — removed
   outright; see `docs/OrphanedCode.md`.
-- Independent, real API-surface jumps: `sweetalert2` 7→11 (callback API → promises, dozens of call
-  sites to review — see roadmap item 7), `bootstrap` 4→5 (drops jQuery, markup/class changes —
-  watch for the transitive `bootstrap@3` pull-in that bit `feat/bump-shakapacker` once already).
+- Independent, real API-surface jump still pending: `bootstrap` 4→5 (drops jQuery, markup/class
+  changes — watch for the transitive `bootstrap@3` pull-in that bit `feat/bump-shakapacker` once
+  already). `sweetalert2` 7→11 is done (`^11.26.25`, PR #99, see roadmap item 7).
 - Smaller/lower priority: `jquery` 3→4.
 
 ## Devise passwords/edit — reachable but unlinked, not dead
@@ -245,14 +245,13 @@ pre-bump toasts. Not tracked for a fix.
 ## `propTypes` declarations were dead weight under React 19 (RESOLVED — 0 remaining)
 
 React 19 removed `propTypes` validation entirely — declarations were ignored rather than
-erroring, so nothing broke, but ~20 of them across `frontend/` (e.g.
-`WrappedPayerPaymentTerms.jsx`, `PayerPaymentTerms.jsx`, `RemoveComponent.jsx`,
-`editParameters/TeachersParameters.tsx`, `editParameters/DragAndDrop.tsx`) no longer did anything.
-Not a bug — logged so nobody assumed those declarations were still validating anything. A
-grep-for-removed-patterns audit doesn't surface this, because under 19 `propTypes` is an ignore,
-not an error. Note this does NOT remove `prop-types` from the bundle — `react-dropzone`,
-`react-modal`, `react-select`, `react-switch` and `react-transition-group` all hard-depend on it,
-so the package stays regardless of what the app itself declares.
+erroring, so nothing broke. All of them across `frontend/` (including the last remaining one,
+`Planning.jsx`) have now been dropped — zero live `propTypes` declarations left in the codebase.
+Logged for history, since a grep-for-removed-patterns audit wouldn't have surfaced this on its
+own (under 19 `propTypes` is an ignore, not an error). Note this does NOT remove `prop-types`
+from the bundle — `react-dropzone`, `react-modal`, `react-select`, `react-switch` and
+`react-transition-group` all hard-depend on it, so the package stays regardless of what the app
+itself declares.
 
 Batch 1 (smallest 6, per `docs/Jsx-To-Tsx-Migration-Playbook.md`) converted: `common/ValidationErrorList.jsx`, `parameters/Plannings/TeacherAvailabilities.jsx`,
 `userForm/ConsentDocItem.jsx`, `parameters/Plannings/SchoolAvailabilities.jsx`,
