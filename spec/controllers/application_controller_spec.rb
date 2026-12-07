@@ -143,4 +143,41 @@ RSpec.describe ApplicationController, type: :controller do
       expect(response.body).to include(I18n.t("views.errors.base_renderer_error.heading", code: 500, locale: "fr"))
     end
   end
+
+  describe "rescue_from CanCan::AccessDenied" do
+    # Same timing issue as BaseRendererError above, in the sibling handler three lines below it:
+    # by the time this handler runs, switch_locale's I18n.with_locale has already unwound, so
+    # format.json's t("common.errors.access_denied") call would otherwise always render in
+    # I18n.default_locale regardless of the request's resolved locale.
+    controller do
+      def index
+        raise CanCan::AccessDenied
+      end
+    end
+
+    before do
+      routes.draw { get "index" => "anonymous#index" }
+      sign_in FactoryBot.create(:user)
+    end
+
+    it "renders the JSON error message in the request's resolved locale, not I18n.default_locale" do
+      request.cookies[:locale] = "en"
+
+      get :index, format: :json
+
+      expect(I18n.default_locale.to_s).to eq("fr") # sanity: default must differ from "en" below
+      json = JSON.parse(response.body)
+      expect(json["message"]).to eq(I18n.t("common.errors.access_denied", locale: "en"))
+      expect(json["message"]).not_to eq(I18n.t("common.errors.access_denied", locale: "fr"))
+    end
+
+    it "still renders the JSON error message in French when the request resolves to the default locale" do
+      request.cookies[:locale] = "fr"
+
+      get :index, format: :json
+
+      json = JSON.parse(response.body)
+      expect(json["message"]).to eq(I18n.t("common.errors.access_denied", locale: "fr"))
+    end
+  end
 end

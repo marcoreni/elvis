@@ -59,11 +59,19 @@ class ApplicationController < ActionController::Base
   # end
 
   rescue_from CanCan::AccessDenied do |exception|
-    respond_to do |format|
-      format.json { render json: { message: t("common.errors.access_denied") }, status: :forbidden }
-      format.csv { head :forbidden, content_type: "text/html" }
-      format.html { redirect_to main_app.root_url, notice: exception.message }
-      format.js { head :forbidden, content_type: "text/html" }
+    # Same ActionController::Rescue timing issue as BaseRendererError above: switch_locale's
+    # I18n.with_locale has already unwound by the time this handler runs, so format.json's t()
+    # call would otherwise always render in I18n.default_locale. format.html's exception.message
+    # is unaffected -- it's resolved via I18n.t at raise time inside CanCan::AccessDenied#initialize,
+    # before the locale unwinds -- but we re-apply the locale around the whole respond_to for
+    # consistency with the handler above.
+    I18n.with_locale(resolve_locale) do
+      respond_to do |format|
+        format.json { render json: { message: t("common.errors.access_denied") }, status: :forbidden }
+        format.csv { head :forbidden, content_type: "text/html" }
+        format.html { redirect_to main_app.root_url, notice: exception.message }
+        format.js { head :forbidden, content_type: "text/html" }
+      end
     end
   end
 
