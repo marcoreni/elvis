@@ -354,6 +354,7 @@
             "emailInvalid": "The email is not valid",
             "phoneLabel": "Contact phone",
             "phoneRequired": "The phone number is required",
+            "phoneInvalid": "The phone number is not valid",
             "streetLabel": "Street number and name",
             "streetRequired": "The street number and name are required",
             "cityLabel": "City",

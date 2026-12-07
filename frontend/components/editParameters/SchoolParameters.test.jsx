@@ -500,3 +500,93 @@ describe("SchoolParameters — email format validation", () => {
         ).not.toBeInTheDocument();
     });
 });
+
+// ============================================================================================
+// 7. Phone format validation — mirrors section 6. Pre-fix, the <p> only checked the generic
+//    truthy `errors.contactPhone`, so a malformed-but-non-empty number rendered `phoneRequired`
+//    instead of a distinct "invalid format" message (RHF sets `.type === "pattern"`, not
+//    "required", when only the `pattern` rule fails). See docs/KnownIssues.md (now removed).
+// ============================================================================================
+describe("SchoolParameters — phone format validation", () => {
+    const fillOtherRequired = (container) => {
+        const set = (name, value) =>
+            fireEvent.change(container.querySelector(`[name="${name}"]`), {
+                target: { value },
+            });
+        set("name", "My School");
+        set("email", "school@example.com");
+        set("street", "1 rue de la Paix");
+        set("city", "Paris");
+        set("postalCode", "75001");
+        set("siretRna", "12345678901234");
+    };
+
+    test.each(["fr", "en"])(
+        "a malformed non-empty phone renders the phoneInvalid <p> (not phoneRequired) and blocks onSubmit in %s",
+        async (lng) => {
+            await i18n.changeLanguage(lng);
+            const { container } = render(<SchoolParameters {...baseProps} />);
+            fillOtherRequired(container);
+            fireEvent.change(container.querySelector('[name="contactPhone"]'), {
+                target: { value: "not-a-phone" },
+            });
+
+            fireEvent.submit(container.querySelector("form"));
+
+            await screen.findByText(
+                tP(lng)("editParameters.school.phoneInvalid")
+            );
+            expect(
+                screen.queryByText(
+                    tP(lng)("editParameters.school.phoneRequired")
+                )
+            ).not.toBeInTheDocument();
+            // handleSubmit must NOT have reached onSubmit -> no loading swal
+            expect(swal.fire).not.toHaveBeenCalled();
+        }
+    );
+
+    test.each(["fr", "en"])(
+        "an empty phone renders the phoneRequired <p> (not phoneInvalid) and blocks onSubmit in %s",
+        async (lng) => {
+            await i18n.changeLanguage(lng);
+            const { container } = render(<SchoolParameters {...baseProps} />);
+            fillOtherRequired(container);
+            fireEvent.change(container.querySelector('[name="contactPhone"]'), {
+                target: { value: "" },
+            });
+
+            fireEvent.submit(container.querySelector("form"));
+
+            await screen.findByText(
+                tP(lng)("editParameters.school.phoneRequired")
+            );
+            expect(
+                screen.queryByText(
+                    tP(lng)("editParameters.school.phoneInvalid")
+                )
+            ).not.toBeInTheDocument();
+            expect(swal.fire).not.toHaveBeenCalled();
+        }
+    );
+
+    test("a well-formed phone passes validation and onSubmit fires", async () => {
+        await i18n.changeLanguage("fr");
+        global.fetch = vi
+            .fn()
+            .mockResolvedValue({ ok: true, json: () => Promise.resolve({}) });
+        const { container } = render(<SchoolParameters {...baseProps} />);
+        fillOtherRequired(container);
+        fireEvent.change(container.querySelector('[name="contactPhone"]'), {
+            target: { value: "0601020304" },
+        });
+
+        fireEvent.submit(container.querySelector("form"));
+
+        await waitFor(() => expect(swal.fire).toHaveBeenCalled());
+        expect(swal.fire.mock.calls[0][0].title).toBe(tC("fr")("loading"));
+        expect(
+            screen.queryByText(tP("fr")("editParameters.school.phoneRequired"))
+        ).not.toBeInTheDocument();
+    });
+});
