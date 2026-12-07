@@ -301,6 +301,7 @@
         },
         "management": {
             "membershipOf": "Adhésion de {{name}}",
+            "packOf": "Pack de {{name}} pour {{activity}} ({{kind}})",
             "prorataUpdateFailed": "Impossible de mettre à jour le prorata",
             "prorataUpdateError": "Une erreur est survenue lors de la mise à jour du prorata",
             "locationSaved": "Changement de location sauvegardé",

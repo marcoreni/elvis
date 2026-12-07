@@ -636,14 +636,6 @@ page has already painted everything open. Visible on every full page load (this 
 routing, so this happens on every navigation). Fix would be rendering the correct `collapse`/`collapse
 in` classes server-side per the active section up front, instead of relying on post-render JS.
 
-### Hardcoded French pack label in payment summaries
-
-`"Pack de <first> <last> pour <activity> (<kind>)"` is still built as a literal French string in
-`app/controllers/payments_controller.rb:1210`, `app/helpers/payment_helper.rb:85` and
-`frontend/components/userPayments/PaymentsManagement.jsx:341` (`spec/helpers/payment_helper_spec.rb:62`
-asserts the French text). Same class as the membership label fixed alongside it (`models.adhesion.label`
-/ `payments:userPayments.management.membershipOf`).
-
 ### A few smaller items
 
 - `AdhesionList.jsx`'s `endDate` column filter (`:217-236`) renders a permanently red "Expiring soon"

@@ -654,6 +654,8 @@ fr:
       success_message: "%{subject} a bien été supprimé%{suffix}"
       undeletable_instruction:
         default: supprimer (si possible) les "%{class_name}" relié(e)s
+    pack:
+      label: Pack de %{name} pour %{activity} (%{kind})
     payment:
       undeletable_instruction:
         has_payments: Il a déjà effectué des paiements

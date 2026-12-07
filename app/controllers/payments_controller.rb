@@ -1207,7 +1207,10 @@ class PaymentsController < ApplicationController
       season_packs.each do |pack|
         data.push({
                     id: 0,
-                    activity: "Pack de #{pack['user']['first_name']} #{pack['user']['last_name']} pour #{pack['activity_ref']['label']} (#{pack['activity_ref']['kind']})",
+                    activity: I18n.t("models.pack.label",
+                                     name: "#{pack['user']['first_name']} #{pack['user']['last_name']}",
+                                     activity: pack["activity_ref"]["label"],
+                                     kind: pack["activity_ref"]["kind"]),
                     frequency: 1,
                     initial_total: 1,
                     due_total: pack["activity_ref_pricing"]["price"] || 0,

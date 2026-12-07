@@ -58,9 +58,11 @@ RSpec.describe PaymentHelper do
       expect(pack_entry[:due_total]).to eq(activity_ref_pricing.price)
       expect(pack_entry[:unitPrice]).to eq(activity_ref_pricing.price)
       expect(pack_entry[:discountedTotal]).to eq(activity_ref_pricing.price)
-      expect(pack_entry[:activity]).to eq(
-        "Pack de #{user.first_name} #{user.last_name} pour #{activity_ref.label} (#{activity_ref.kind})"
-      )
+      I18n.with_locale(:fr) do
+        expect(pack_entry[:activity]).to eq(
+          "Pack de #{user.first_name} #{user.last_name} pour #{activity_ref.label} (#{activity_ref.kind})"
+        )
+      end
     end
   end
 end
