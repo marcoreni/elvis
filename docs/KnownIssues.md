@@ -182,35 +182,13 @@ restructuring ad hoc across already-merged domains.
   migration to keep that PR's blast radius to the calendar-engine swap only; fix is to pass a plain
   id through instead of the wrapper, whenever a real trigger for it is added.
 
-## Active locale intermittently reverts to `fr` mid-session (2026-09-14)
+## `rescue_from BaseRendererError` renders outside the request locale
 
-Last of five items found while smoke-testing the tui-calendar -> FullCalendar migration; the other
-four were fixed on 2026-11-15 (sidebar active-section matching, the `planning_parameters` tab-0
-fetch/500s, the leftover "Lieu"/"Fermer" strings, and the missing holiday-edit affordance). Not
-caused by that migration.
-
-Active locale intermittently reverts to `fr` mid-session even with `en` selected, then recovers on a
-later navigation — seen between "Registration - New Registration" and "Registration - settings".
-Re-investigated 2026-11-15 and still **not reproduced**; root cause remains unknown. What is ruled
-out, so a future attempt doesn't re-tread it:
-
-- Frontend: no production component calls `i18n.changeLanguage()` (only tests do).
-- `pdf.html.erb` is the one layout with no `<html lang>` — which would make `i18n/index.js`'s
-  `initialLocale` fall back to `"fr"` — but no `react_component` is ever rendered through it.
-- react-rails SSR prerendering has zero `prerender: true` call sites, so a long-lived SSR i18n
-  context cannot leak a locale across requests (this fits "reverts then recovers" well, hence worth
-  recording as excluded).
-- `i18next-browser-languagedetector`'s localStorage cache can never outrank the `htmlTag` detector,
-  which is first in `detection.order` and is always populated by all three real layouts.
-- Backend: `ApplicationController#persisted_user_locale`'s `rescue StandardError` is reachable only
-  via a signed-but-undeserializable cookie or a transient DB failure (`MessageVerifier#verified`
-  swallows ordinary cookie corruption and returns `nil` — which is why `remember_me_locale_spec.rb`'s
-  "garbage remember-me cookie" example never actually exercises that rescue). Even when it is hit,
-  `switch_locale` has already converged `cookies[:locale]` to the user's own saved preference on an
-  earlier request, so the fallback resolves to the *same* locale rather than flipping to `fr`.
-
-Reproducing this will likely need a real session capture — per-navigation request log plus the
-`locale` cookie and rendered `<html lang>` — rather than more static reading.
+`ActionController::Rescue` wraps the callback chain, so `ApplicationController`'s
+`rescue_from BaseRendererError` handler runs after `switch_locale`'s `I18n.with_locale` has
+unwound: `errors/base_renderer_error` renders with `I18n.default_locale` (`lang="fr"`, French text)
+even when the request resolved to `en`. Core code never raises `BaseRendererError`; only plugins
+can reach this. Fix: resolve the locale inside the handler too.
 
 ## Orphaned code left in place after the TanStack migration (batch 4b, item 13)
 
