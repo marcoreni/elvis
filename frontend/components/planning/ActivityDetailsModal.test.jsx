@@ -55,7 +55,7 @@ describe.each(["fr", "en"])(
             },
             en: {
                 time: ["Start", "End"],
-                placeLabel: "Location",
+                placeLabel: "Place",
                 location: "Choose a location",
                 room: "Choose a room",
                 activity: "Choose an activity",
@@ -81,9 +81,9 @@ describe.each(["fr", "en"])(
             // Regression: the labels above the select (both the multi-location <select> form and
             // the single-location static <p> variant) used to be a hardcoded "Lieu", shown
             // regardless of locale -- see docs/KnownIssues.md. Fixed via a new
-            // `activityModal.placeLabel` key (French kept exactly as "Lieu" -- this is a distinct
-            // field from the existing `locationLabel` key used elsewhere in this file, which
-            // renders "Emplacement" in French).
+            // `activityModal.placeLabel` key -- a distinct field from the existing
+            // `locationLabel` key used elsewhere in this file ("Emplacement"/"Location");
+            // placeLabel renders "Lieu"/"Place".
             const { unmount: u2 } = render(
                 <LocationSelection
                     locations={[
