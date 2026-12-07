@@ -81,6 +81,34 @@ RSpec.describe "Users pages", type: :request do
     end
   end
 
+  describe "POST /users" do
+    before { sign_in admin }
+
+    # Regression coverage for docs/KnownIssues.md's "`/users/new` loses all entered form values
+    # when the user already exists": a duplicate email used to bounce through a full redirect to
+    # a blank `new` form, dropping every submitted value. `create` must now re-render `new`
+    # directly with the submitted (invalid) user instead.
+    it "re-renders the new form with the submitted values and the duplicate-email error, instead of redirecting" do
+      post "/users", params: {
+        user: {
+          first_name: "Jeanne",
+          last_name: "Dupont",
+          birthday: "1990-01-01",
+          email: admin.email,
+          password: "fake_password",
+          password_confirmation: "fake_password"
+        }
+      }
+
+      expect(response).to have_http_status(:ok)
+      expect(response).not_to be_redirect
+      expect(response.body).to include("Jeanne")
+      expect(response.body).to include("Dupont")
+      expect(response.body).to include(admin.email)
+      expect(response.body).to include("Un compte existe déjà avec cet email.")
+    end
+  end
+
   it "never leaks a raw missing-translation marker on any of these pages" do
     sign_in admin
     ["/users", "/users/#{admin.id}", "/users/new"].each do |path|

@@ -3,7 +3,7 @@
 </div>
 <div class="row">
   <div class="col-lg-6 m-l-sm col-sm-11">
-    <%= form_with scope: :user, url: users_path, local: true do |f| %>
+    <%= form_with model: (@user || User.new), scope: :user, url: users_path, local: true do |f| %>
       <% unless @errors.nil? %>
         <div class="bg-danger m-b-sm img-rounded color-black p-h-xs">
           <ul>
@@ -38,7 +38,8 @@
           isMulti: false,
           title: t("views.users.new.attached_account_label"),
           name: "user[attached_to_id]",
-          all_features: @users_to_attach.map { |user| ["#{user.full_name} (#{user.adherent_number})", user.id] }
+          all_features: @users_to_attach.map { |user| ["#{user.full_name} (#{user.adherent_number})", user.id] },
+          features: @user&.attached_to_id.present? ? [@user.attached_to_id] : []
         }) %>
       </div>
 
@@ -63,7 +64,7 @@
           <div class="checkbox-list" id="activity-checkbox-list">
             <% for activity_ref in @activity_refs %>
               <div>
-                <%= check_box_tag "user[activity_refs][]", activity_ref.id, false %>
+                <%= check_box_tag "user[activity_refs][]", activity_ref.id, @user&.activity_refs&.include?(activity_ref) %>
                 <%= activity_ref.label %>
               </div>
             <% end %>

@@ -686,6 +686,7 @@ class UsersController < ApplicationController
   end
 
   def new
+    @user ||= User.new
     @errors = params[:errors] || []
     # Utilisation des erreurs via get = façon plus rapide de faire. => Mieux = appel de la creation via react & message dynamique
     @errors = nil if !@errors.is_a?(Array) || @errors.length.zero? || !@errors[0].is_a?(String)
@@ -709,13 +710,13 @@ class UsersController < ApplicationController
       user.activity_refs = ActivityRef.find(params[:user][:activity_refs])
     end
 
-    return redirect_to(new_user_path(errors: user.errors.full_messages)) unless user.errors.empty?
+    return render_new_with_errors(user) unless user.errors.empty?
 
     # user.skip_confirmation_notification!
     begin
       user.save!
     rescue StandardError
-      return redirect_to(new_user_path(errors: user.errors.full_messages))
+      return render_new_with_errors(user)
     end
 
     redirect_to user
@@ -1936,6 +1937,16 @@ class UsersController < ApplicationController
         ]
       end
     end
+  end
+
+  # Re-renders the `new` form with the submitted (invalid) user and its errors, instead of
+  # redirecting (a redirect loses every value the user typed). Mirrors the ivars `new` sets up.
+  def render_new_with_errors(user)
+    @user = user
+    @errors = user.errors.full_messages.presence
+    @users_to_attach = User.where(attached_to_id: nil)
+    @activity_refs = ActivityRef.all
+    render :new
   end
 
   def user_params
