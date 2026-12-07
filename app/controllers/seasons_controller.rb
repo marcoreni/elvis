@@ -177,12 +177,21 @@ class SeasonsController < ApplicationController
   def delete_holidays
     respond_to do |format|
       format.json do
-        holidays = Holiday.where(label: params[:label]).where("date >= ? and date <= ?", Date.parse(params[:start]),
-                                                              Date.parse(params[:end])).all
+        @season = Season.find params[:id]
 
-        holidays.destroy_all
+        # scopée à la saison courante (@season.holidays), pas Holiday.where(...) globalement --
+        # sinon deux saisons partageant un même (label, date) se piétineraient l'une l'autre
+        holidays = @season.holidays.where(label: params[:label])
+                          .where("date >= ? and date <= ?", Date.parse(params[:start]), Date.parse(params[:end]))
 
-        render json: holidays.empty?
+        # capturé avant destroy_all : Relation#destroy_all fait `records.each(&:destroy).tap { reset }`,
+        # et ce `reset` vide le cache de la relation, donc un .empty?/.any? lu après re-requête la BDD
+        # et renvoie toujours le même résultat (vide), qu'il y ait eu suppression ou non
+        existed = holidays.exists?
+
+        holidays.destroy_all if existed
+
+        render json: existed
       end
     end
   end
