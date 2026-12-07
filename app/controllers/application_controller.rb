@@ -4,6 +4,9 @@ class ApplicationController < ActionController::Base
   protect_from_forgery with: :exception
 
   prepend_before_action :require_logo
+  # Locale-dependent HTML must not be restored from the browser cache on Back/Forward.
+  # GET/HEAD only: no-store on a POST result makes Chrome prompt for form resubmission.
+  prepend_before_action :no_store_html_pages, if: -> { request.get? || request.head? }
   prepend_around_action :switch_locale
   helper_method :available_locales
   before_action :save_request
@@ -73,6 +76,10 @@ class ApplicationController < ActionController::Base
   end
 
   private
+
+  def no_store_html_pages
+    response.cache_control.replace(no_store: true) if request.format.html?
+  end
 
   # Locale resolution cascade, see docs/I18n.md:
   #   1. the signed-in user's saved preference
