@@ -577,34 +577,6 @@ Not fixed here. Fix: add `ariaHideApp={false}` to `DeleteItemModal`/`ItemFormMod
 `PluginActivationModal` (consistent with the rest of the app), or call
 `Modal.setAppElement(document.body)` once in `vitest.setup.js` for tests only.
 
-## `tools/obj.js`'s `infosFromUser` mis-derives a consent doc's `agreement` type
-
-`infosFromUser` (`frontend/tools/obj.js:70-87`) builds each consent doc's pre-filled
-`consent_docs.id_<N>.agreement` value as
-`doc.expected_answer ? doc.has_consented : doc.has_consented?.toString()`, where `doc` is a
-`consent_document_user` — but that record's `as_json` (`UsersController#edit`,
-`consent_document_users: {}` with no `only`) never includes an `expected_answer` column (that
-lives on the `consent_document` itself). So `doc.expected_answer` is always `undefined`, and the
-ternary always takes the `.toString()` branch regardless of the doc's real type. For a
-checkbox-type doc (`has_consented: false`, an explicit refusal), this pre-fills the *string*
-`"false"` as the checkbox field's value. `AlertCheckbox`'s `input.checked` is `Boolean(value)`,
-and `Boolean("false")` is `true` in JS — so an explicit refusal rendered as a **checked** box. Not
-fixed here (`UserForm.jsx` now recomputes the correct value itself from the real `expected_answer`
-off its own `consent_docs` prop, rather than trusting this derivation — see that fix's commit).
-`obj.js`'s own computation is therefore currently dead-but-still-executed: nothing crashes through
-it today, but the broken logic is still there and still reachable if anything else starts trusting
-`consent_document_user.expected_answer`. Fix, if ever worth it: read `expected_answer` off the
-matching `consent_document` (not the `consent_document_user`), or just drop this derivation in
-favor of whatever recomputes it correctly.
-
-The crash this used to cause for `has_consented: null` is fixed: the `.toString()` call is now
-`?.toString()`, so a `null` `has_consented` leaves `agreement` `undefined` (renders unanswered)
-instead of throwing and crashing the whole `UserEdit`/`Wizard` island on page load. Both backend
-producers of a nil row are also closed now — `UsersController#update`'s dead length-check guard
-and `ActivitiesApplicationsController#create`'s missing guard were both fixed to
-`next if doc[1][:agreement].nil?` — so nothing should be able to create a fresh nil row anymore
-either. This frontend guard stays in place regardless, as defense against any future producer.
-
 ## `Planning.jsx`'s `handleRemoveStudent`/`handleRemoveOptionalStudent` have no live call site today
 
 Found while investigating whether their `intervalStore`/`selectedIntervals` sync fix (see git

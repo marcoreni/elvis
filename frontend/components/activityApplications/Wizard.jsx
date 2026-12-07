@@ -616,7 +616,7 @@ class Wizard extends React.Component {
             .value();
 
         const state = {
-            infos: infosFromUser(user),
+            infos: infosFromUser(user, this.props.consent_docs),
             learnedActivities,
             intervals:
                 user.planning !== undefined && user.planning.time_intervals
