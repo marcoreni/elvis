@@ -113,6 +113,7 @@
         "button": "Renvoyer l'email de confirmation"
     },
     "userForm": {
+        "personalInfoOf": "Informations personnelles de {{name}}",
         "fields": {
             "civility": "Civilité",
             "lastName": "Nom",

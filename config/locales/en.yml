@@ -437,6 +437,8 @@ en:
         tuesday: Tuesday
         wednesday: Wednesday
     activities_applications:
+      default_availability_message: Select several availability slots to get more
+        registration options.
       new_for_existing_user:
         no_next_season: 'Unable to access this form: no next season is configured'
       renew:
@@ -621,6 +623,7 @@ en:
       undeletable_instruction:
         default: delete registration request number %{id}
     adhesion:
+      label: "%{name}'s membership"
       undeletable_instruction:
         default: delete %{name}'s membership
     application_record:

@@ -445,6 +445,8 @@ fr:
         tuesday: Mardi
         wednesday: Mercredi
     activities_applications:
+      default_availability_message: Sélectionner plusieurs créneaux de disponibilités,
+        vous aurez ainsi plus de possibilités d'inscription.
       new_for_existing_user:
         no_next_season: 'Impossible d''accéder à ce formulaire : aucune saison suivante
           n''est configurée'
@@ -637,6 +639,7 @@ fr:
       undeletable_instruction:
         default: supprimer la demande d'inscription numéro %{id}
     adhesion:
+      label: Adhésion de %{name}
       undeletable_instruction:
         default: supprimer l'adhésion de %{name}
     application_record:
