@@ -300,6 +300,7 @@
             "paymentTermPreference": "L'élève a renseigné la préférence suivante dans ses modalités de paiement :"
         },
         "management": {
+            "membershipOf": "Adhésion de {{name}}",
             "prorataUpdateFailed": "Impossible de mettre à jour le prorata",
             "prorataUpdateError": "Une erreur est survenue lors de la mise à jour du prorata",
             "locationSaved": "Changement de location sauvegardé",

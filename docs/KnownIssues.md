@@ -636,17 +636,13 @@ page has already painted everything open. Visible on every full page load (this 
 routing, so this happens on every navigation). Fix would be rendering the correct `collapse`/`collapse
 in` classes server-side per the active section up front, instead of relying on post-render JS.
 
-### Hardcoded French strings found during manual QA (same class as PR #182)
+### Hardcoded French pack label in payment summaries
 
-- `app/controllers/payments_controller.rb:1177` and `app/helpers/payment_helper.rb:59`: both build
-  `"Adhésion de #{user.first_name} #{user.last_name}"` as an activity label — shown as-is (untranslated)
-  on `/payments/summary/:id`.
-- `app/controllers/activities_applications_controller.rb:511` and `:692`: `"Sélectionner plusieurs
-  créneaux de disponibilités, vous aurez ainsi plus de possibilités d'inscription."` — shown untranslated
-  on step 4 of `/inscriptions/new`.
-- `frontend/components/userForm/UserForm.jsx:345`: `` `Informations personnelles de
-  ${initialValues.first_name}` `` — the "Informations personnelles de" part renders untranslated on
-  `/users/:id/edit`.
+`"Pack de <first> <last> pour <activity> (<kind>)"` is still built as a literal French string in
+`app/controllers/payments_controller.rb:1210`, `app/helpers/payment_helper.rb:85` and
+`frontend/components/userPayments/PaymentsManagement.jsx:341` (`spec/helpers/payment_helper_spec.rb:62`
+asserts the French text). Same class as the membership label fixed alongside it (`models.adhesion.label`
+/ `payments:userPayments.management.membershipOf`).
 
 ### `/users/new` loses all entered form values when the user already exists
 

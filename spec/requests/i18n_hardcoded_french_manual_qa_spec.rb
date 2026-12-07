@@ -1,0 +1,200 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+
+# Regression coverage for two hardcoded French strings found during manual QA: the membership
+# line label in the payment summary data (PaymentsController + PaymentHelper) and the default
+# availability message on the registration wizard (activities_applications#new /
+# #new_for_existing_user). Both always rendered in French regardless of the active locale.
+RSpec.describe "Hardcoded French strings from manual QA now respect the active locale", type: :request do
+  include Devise::Test::IntegrationHelpers
+
+  around do |example|
+    Rails.cache.delete("current_season")
+    Rails.cache.delete("current_apps_season")
+    example.run
+    Rails.cache.delete("current_season")
+    Rails.cache.delete("current_apps_season")
+  end
+
+  let(:season) do
+    Season.create!(
+      label: "Saison QA i18n",
+      start: 3.days.from_now.beginning_of_day,
+      end: 10.days.from_now.end_of_day,
+      opening_date_for_applications: 30.days.ago,
+      opening_date_for_new_applications: 25.days.ago,
+      closing_date_for_applications: 1.day.ago,
+      is_current: true
+    )
+  end
+  let(:user) do
+    FactoryBot.create(:user, email: "qa-i18n-user@example.com", first_name: "Ada", last_name: "Lovelace")
+  end
+
+  describe "membership label (models.adhesion.label)" do
+    let(:adhesion_price) { AdhesionPrice.create!(label: "Plein tarif", price: 20.0, season: season) }
+    let(:adhesion) do
+      Adhesion.create!(user: user, season: season, adhesion_price: adhesion_price, is_active: true)
+    end
+
+    before { allow(Adhesion).to receive(:enabled).and_return(true) }
+
+    it "has genuinely distinct fr/en copy" do
+      expect(I18n.t("models.adhesion.label", name: "X", locale: :fr))
+        .not_to eq(I18n.t("models.adhesion.label", name: "X", locale: :en))
+    end
+
+    # PaymentsController#generate_data_for_payment_summary_table is private and only reachable
+    # through the PDF branch of #show, so it is driven directly with the instance state it reads.
+    describe "PaymentsController#generate_data_for_payment_summary_table" do
+      def summary_data
+        controller = PaymentsController.new
+        controller.instance_variable_set(:@desired_activities, { season.id.to_s => [] })
+        controller.instance_variable_set(:@activities_json, [])
+        controller.instance_variable_set(:@options, [])
+        controller.instance_variable_set(
+          :@adhesions,
+          [{ "season_id" => season.id, "user_id" => user.id, "adhesion_price_id" => adhesion_price.id,
+             "id" => adhesion.id }]
+        )
+        controller.send(:generate_data_for_payment_summary_table, season.id)
+      end
+
+      it "labels the membership in English" do
+        I18n.with_locale(:en) do
+          labels = summary_data.pluck(:activity)
+          expect(labels).to include("Ada Lovelace's membership")
+          expect(labels.join).not_to include("Adhésion de")
+        end
+      end
+
+      it "labels the membership in French" do
+        I18n.with_locale(:fr) do
+          expect(summary_data.pluck(:activity)).to include("Adhésion de Ada Lovelace")
+        end
+      end
+    end
+
+    describe "PaymentHelper.generate_payer_payment_summary_data" do
+      let(:location) { Location.create!(label: "Batiment QA i18n") }
+      let(:room) { Room.create!(label: "Salle QA i18n", location: location) }
+      let(:activity_ref) do
+        FactoryBot.create(:activity_ref, activity_ref_kind: FactoryBot.create(:activity_ref_kind), label: "Piano")
+      end
+      let(:activity) do
+        start_time = (season.start + 1.day).change(hour: 10, min: 0)
+        ti = TimeInterval.create!(start: start_time, end: start_time + 1.hour, kind: "c", is_validated: true)
+        Activity.create!(time_interval: ti, activity_ref: activity_ref, room: room, location: location)
+      end
+
+      before do
+        Student.create!(user: user, activity: activity)
+        adhesion
+      end
+
+      it "labels the membership in English" do
+        I18n.with_locale(:en) do
+          data = PaymentHelper.generate_payer_payment_summary_data(user, season)
+          labels = data.select { |d| d[:type] == :adh }.pluck(:activity)
+          expect(labels).to eq(["Ada Lovelace's membership"])
+        end
+      end
+
+      it "labels the membership in French" do
+        I18n.with_locale(:fr) do
+          data = PaymentHelper.generate_payer_payment_summary_data(user, season)
+          expect(data.select { |d| d[:type] == :adh }.pluck(:activity)).to eq(["Adhésion de Ada Lovelace"])
+        end
+      end
+    end
+  end
+
+  describe "default availability message (controllers.activities_applications.default_availability_message)" do
+    let(:fr_message) do
+      I18n.t("controllers.activities_applications.default_availability_message", locale: :fr)
+    end
+    let(:en_message) do
+      I18n.t("controllers.activities_applications.default_availability_message", locale: :en)
+    end
+
+    def rendered_body
+      CGI.unescapeHTML(response.body)
+    end
+
+    before do
+      season
+      Parameter.where(label: "availability_message").destroy_all
+    end
+
+    it "has genuinely distinct fr/en copy" do
+      expect(fr_message).not_to eq(en_message)
+    end
+
+    context "GET /inscriptions/new" do
+      before { sign_in user }
+
+      it "renders the English default in an en session" do
+        cookies[:locale] = "en"
+        get "/inscriptions/new"
+
+        expect(response).to have_http_status(:ok)
+        expect(rendered_body).to include(en_message)
+        expect(rendered_body).not_to include("Sélectionner plusieurs créneaux")
+      end
+
+      it "renders the French default in a fr session" do
+        cookies[:locale] = "fr"
+        get "/inscriptions/new"
+
+        expect(response).to have_http_status(:ok)
+        expect(rendered_body).to include(fr_message)
+      end
+
+      it "still prefers the availability_message Parameter over the default" do
+        Parameter.create!(label: "availability_message", value_type: "string", value: "Message admin")
+        cookies[:locale] = "en"
+        get "/inscriptions/new"
+
+        expect(rendered_body).to include("Message admin")
+        expect(rendered_body).not_to include(en_message)
+      end
+    end
+
+    context "GET /inscriptions/new/:user_id/:pre_application_activity_id/:activity_ref_id (new_for_existing_user)" do
+      let(:admin) { FactoryBot.create(:user, email: "qa-i18n-admin@example.com", is_admin: true) }
+
+      before do
+        next_season = Season.create!(
+          label: "Saison QA i18n suivante",
+          start: 1.year.from_now.beginning_of_day,
+          end: 13.months.from_now.end_of_day,
+          opening_date_for_applications: 30.days.ago,
+          opening_date_for_new_applications: 25.days.ago,
+          closing_date_for_applications: 6.months.from_now
+        )
+        season.update!(next_season_id: next_season.id)
+        Rails.cache.delete("current_season")
+        sign_in admin
+      end
+
+      it "renders the English default in an en session" do
+        cookies[:locale] = "en"
+        get "/inscriptions/new/#{user.id}/0/0"
+
+        expect(response).to have_http_status(:ok)
+        expect(rendered_body).to include(en_message)
+        expect(rendered_body).not_to include("Sélectionner plusieurs créneaux")
+      end
+
+      it "still prefers the availability_message Parameter over the default" do
+        Parameter.create!(label: "availability_message", value_type: "string", value: "Message admin")
+        cookies[:locale] = "en"
+        get "/inscriptions/new/#{user.id}/0/0"
+
+        expect(rendered_body).to include("Message admin")
+        expect(rendered_body).not_to include(en_message)
+      end
+    end
+  end
+end

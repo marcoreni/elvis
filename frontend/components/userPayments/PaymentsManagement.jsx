@@ -88,6 +88,7 @@ function generateDataForPaymentSummaryTable({
     packs,
     user,
     formulas = [],
+    t,
 }) {
     let data = [];
 
@@ -301,7 +302,9 @@ function generateDataForPaymentSummaryTable({
 
                 data.push({
                     id: 0,
-                    activity: `Adhésion de ${adhesion.user.first_name} ${adhesion.user.last_name}`,
+                    activity: t("userPayments.management.membershipOf", {
+                        name: `${adhesion.user.first_name} ${adhesion.user.last_name}`,
+                    }),
                     frequency: 1,
                     initial_total: 1,
                     due_total: adhesionPrice.price || 0,
@@ -1522,6 +1525,7 @@ class PaymentsManagement extends React.Component {
             packs: (this.props.packs || {})[this.state.season],
             user: this.props.user,
             formulas: this.state.formulas,
+            t,
         });
 
         const {
@@ -1609,6 +1613,7 @@ class PaymentsManagement extends React.Component {
                         packs: (this.props.packs || {})[this.state.season],
                         user: this.props.user,
                         formulas: this.state.formulas,
+                        t,
                     })
                 );
 

@@ -32,6 +32,7 @@ vi.mock("./Payers", () => ({
     default: () => <div data-testid="payers-stub" />,
 }));
 
+import i18n from "../../i18n";
 import UserForm from "./UserForm";
 
 const CHECKBOX_DOC = {
@@ -65,6 +66,30 @@ function renderUserForm({ consentDocumentUsers, consentDocs } = {}) {
         />
     );
 }
+
+describe("UserForm personal-info heading", () => {
+    afterEach(async () => {
+        await i18n.changeLanguage("fr");
+    });
+
+    test("renders the heading in the active language (en)", async () => {
+        await i18n.changeLanguage("en");
+        renderUserForm();
+
+        const heading = screen.getByRole("heading", { level: 3 });
+        expect(heading).toHaveTextContent("Personal information for Jean");
+        expect(heading).not.toHaveTextContent("Informations personnelles");
+    });
+
+    test("renders the heading in the active language (fr)", async () => {
+        await i18n.changeLanguage("fr");
+        renderUserForm();
+
+        expect(screen.getByRole("heading", { level: 3 })).toHaveTextContent(
+            "Informations personnelles de Jean"
+        );
+    });
+});
 
 describe("UserForm consent-doc pre-fill", () => {
     test("a previously consented checkbox-type doc renders pre-checked", () => {

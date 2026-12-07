@@ -508,7 +508,7 @@ class ActivitiesApplicationsController < ApplicationController
     end
 
     @availability_message = Parameter.find_by(label: "availability_message")&.value ||
-                            "Sélectionner plusieurs créneaux de disponibilités, vous aurez ainsi plus de possibilités d'inscription."
+                            I18n.t("controllers.activities_applications.default_availability_message")
 
     # on retire les packs qui n'ont pas de tarifs
     @packs = @packs.select { |_key, value| value.any? }
@@ -689,7 +689,7 @@ class ActivitiesApplicationsController < ApplicationController
                                  end
 
     @availability_message = Parameter.find_by(label: "availability_message")&.value ||
-                            "Sélectionner plusieurs créneaux de disponibilités, vous aurez ainsi plus de possibilités d'inscription."
+                            I18n.t("controllers.activities_applications.default_availability_message")
 
     @adhesion_prices = Adhesion.all.as_json
 

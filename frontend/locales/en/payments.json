@@ -300,6 +300,7 @@
             "paymentTermPreference": "The student stated the following preference in their payment terms:"
         },
         "management": {
+            "membershipOf": "{{name}}'s membership",
             "prorataUpdateFailed": "Could not update the prorata",
             "prorataUpdateError": "An error occurred while updating the prorata",
             "locationSaved": "Location change saved",

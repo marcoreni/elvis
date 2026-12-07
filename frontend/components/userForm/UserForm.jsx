@@ -342,7 +342,9 @@ class UserForm extends React.PureComponent {
             <div className="application-form" style={{ margin: 0 }}>
                 <div>
                     <h3 style={{ color: "#8AA4B1" }}>
-                        Informations personnelles de {initialValues.first_name}
+                        {t("users:userForm.personalInfoOf", {
+                            name: initialValues.first_name,
+                        })}
                     </h3>
 
                     <Form
