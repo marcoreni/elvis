@@ -24,7 +24,7 @@ class ActivitiesInstrumentsController < ApplicationController
     @desired_activity = DesiredActivity.find(params[:desired_activity_id])
 
     if student_already_assigned_in_activity?(@desired_activity.activity_application.user.id, @activities_instrument)
-      render json: { error: "Cet élève est déjà assigné à un autre rôle dans cet atelier" },
+      render json: { error: I18n.t("views.activities_instruments.add_option.errors.student_already_assigned") },
              status: :unprocessable_entity
       return
     end
@@ -71,7 +71,7 @@ class ActivitiesInstrumentsController < ApplicationController
     @desired_activity = DesiredActivity.find(params[:desired_activity_id])
 
     if student_already_assigned_in_activity?(@desired_activity.activity_application.user.id, @activities_instrument)
-      render json: { error: "Cet élève est déjà assigné à un autre rôle dans cet atelier" },
+      render json: { error: I18n.t("views.activities_instruments.add_student.errors.student_already_assigned") },
              status: :unprocessable_entity
       return
     end

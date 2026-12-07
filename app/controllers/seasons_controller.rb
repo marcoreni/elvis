@@ -291,7 +291,7 @@ class SeasonsController < ApplicationController
     season = Season.find(params[:id])
 
     if season.is_current
-      return render json: { error: "Impossible de supprimer la saison active" },
+      return render json: { error: I18n.t("views.seasons.destroy.errors.cannot_delete_current") },
                     status: :unprocessable_entity
     end
 

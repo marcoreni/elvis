@@ -56,7 +56,7 @@ class RoomsController < ApplicationController
 
     interval = TimeInterval.new({ start: ti_params[:startTime], end: ti_params[:endTime] })
     if interval.start.nil? || interval.end.nil?
-      render json: { errors: "invalid start or end" }, status: 500
+      render json: { errors: I18n.t("views.rooms.index_with_overlap.errors.invalid_interval") }, status: 500
       return
     end
 
