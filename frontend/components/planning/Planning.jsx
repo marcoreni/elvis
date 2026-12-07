@@ -1,5 +1,4 @@
 import React, {Fragment} from "react";
-import PropTypes from "prop-types";
 import _ from "lodash";
 
 import {toast} from "react-toastify";
@@ -29,13 +28,6 @@ const idGenerator = (function* () {
     let i = 1;
     while (true) yield i++;
 })();
-
-const propTypes = {
-    isTeacher: PropTypes.bool,
-    displayOnly: PropTypes.bool.isRequired,
-    planningId: PropTypes.number,
-    updateTimePreferences: PropTypes.func,
-};
 
 class Planning extends React.Component {
     abortController;
@@ -1819,7 +1811,5 @@ class Planning extends React.Component {
         );
     }
 }
-
-Planning.propTypes = propTypes;
 
 export default withTranslation("planning")(Planning);

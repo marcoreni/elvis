@@ -278,18 +278,17 @@ the progress bar / close button markup changed shape (SVG icon vs a bold `✖` g
 this is functionally broken, just a minor "close but not pixel-identical" look versus the
 pre-bump toasts. Not tracked for a fix.
 
-## `propTypes` declarations are dead weight under React 19
+## `propTypes` declarations were dead weight under React 19 (RESOLVED — 0 remaining)
 
-React 19 removed `propTypes` validation entirely — declarations are now ignored rather than
-erroring, so nothing breaks, but ~20 of them across `frontend/` (e.g.
+React 19 removed `propTypes` validation entirely — declarations were ignored rather than
+erroring, so nothing broke, but ~20 of them across `frontend/` (e.g.
 `WrappedPayerPaymentTerms.jsx`, `PayerPaymentTerms.jsx`, `RemoveComponent.jsx`,
-`editParameters/TeachersParameters.tsx`, `editParameters/DragAndDrop.tsx`) no longer do anything.
-Not a bug — logged so nobody assumes those declarations are still validating anything. A
-grep-for-removed-patterns audit does not surface this, because under 19 `propTypes` is an ignore,
-not an error. Fix, when worth it: drop the declarations, or convert the components to TypeScript.
-Note this will NOT remove `prop-types` from the bundle — `react-dropzone`, `react-modal`,
-`react-select`, `react-switch` and `react-transition-group` all hard-depend on it, so the package
-stays regardless of what the app itself declares.
+`editParameters/TeachersParameters.tsx`, `editParameters/DragAndDrop.tsx`) no longer did anything.
+Not a bug — logged so nobody assumed those declarations were still validating anything. A
+grep-for-removed-patterns audit doesn't surface this, because under 19 `propTypes` is an ignore,
+not an error. Note this does NOT remove `prop-types` from the bundle — `react-dropzone`,
+`react-modal`, `react-select`, `react-switch` and `react-transition-group` all hard-depend on it,
+so the package stays regardless of what the app itself declares.
 
 Batch 1 (smallest 6, per `docs/Jsx-To-Tsx-Migration-Playbook.md`) converted: `common/ValidationErrorList.jsx`, `parameters/Plannings/TeacherAvailabilities.jsx`,
 `userForm/ConsentDocItem.jsx`, `parameters/Plannings/SchoolAvailabilities.jsx`,
@@ -520,6 +519,14 @@ No real call site was found anywhere in `app/views` or `frontend/` for `planning
 batch-2 components. Converted and tested as given rather than deleted, per this repo's "don't
 delete on 500 / looks dead" convention.
 
+`Planning.jsx` (~1825 lines, the last file with a live `propTypes` declaration) was deliberately
+**not** converted to TypeScript -- its `propTypes` import/declaration/assignment were just dropped.
+Single class, ~40 interdependent instance methods, many `setState`-with-callback chains, only 4
+existing test cases against that surface area: a full hooks rewrite was judged too risky for one
+pass. `propTypes` is now gone from all of `frontend/` (0 remaining declarations), but `Planning.jsx`
+itself is still a `.jsx` class component -- a real TypeScript conversion of it remains open, as a
+separate, properly-scoped effort with its own test investment first.
+
 ## React 19 reports uncaught render errors more quietly than React 18
 
 React 19 routes uncaught render errors to `window.reportError` and drops both the `"Warning: "`
@@ -582,7 +589,7 @@ Not fixed here. Fix: add `ariaHideApp={false}` to `DeleteItemModal`/`ItemFormMod
 Found while investigating whether their `intervalStore`/`selectedIntervals` sync fix (see git
 history) is reachable under `updateTimePreferences`/wizard mode. Both are passed down to
 `ActivityDetailsModal` as `handleRemoveStudent`/`handleRemoveOptionalStudent` props
-(`Planning.jsx:1742-1754`), which wraps them in its own same-named methods
+(`Planning.jsx:1740-1752`), which wraps them in its own same-named methods
 (`ActivityDetailsModal.jsx:521-545`) — but `this.handleRemoveOptionalStudent` has zero call sites
 anywhere in that file (not even commented out), and `this.handleRemoveStudent`'s only reference
 (`:1535`) is inside a commented-out JSX block. So, as of this entry, there is no live button or UI
