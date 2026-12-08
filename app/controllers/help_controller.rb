@@ -2,6 +2,7 @@
 
 class HelpController < ApplicationController
   skip_before_action :authenticate_user!
+  before_action :set_current_user
 
   def index
     @help = HelpCenter.content(I18n.locale)

@@ -34,7 +34,9 @@ RSpec.describe HelpCenter do
   it "keeps the same category ids, article ids and step counts across locales" do
     expected = outline(described_class.content("fr"))
 
-    %w[en it].each do |locale|
+    locales = Dir.glob(Rails.root.join("config/help_center/*.yml")).map { |f| File.basename(f, ".yml") } - ["fr"]
+    expect(locales).not_to be_empty
+    locales.each do |locale|
       expect(outline(described_class.content(locale))).to eq(expected), "#{locale} drifted from fr"
     end
   end

@@ -5,14 +5,6 @@ require "rails_helper"
 RSpec.describe "Help center", type: :request do
   include Devise::Test::IntegrationHelpers
 
-  around do |example|
-    Rails.cache.delete("current_season")
-    Rails.cache.delete("current_apps_season")
-    example.run
-    Rails.cache.delete("current_season")
-    Rails.cache.delete("current_apps_season")
-  end
-
   def body
     CGI.unescapeHTML(response.body)
   end
