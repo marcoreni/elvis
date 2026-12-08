@@ -11,7 +11,16 @@
 
   Pour information, seul 1 niveaux de récursivité est pris en compte. cela fait un menu à trois niveaux, ce qui est le max (esthétique)
 %>
-<% def render_menu_item(url_parts, title, logo, links = [], sup_data = [], is_third_level = false) %>
+<%#
+  metismenu: whether this item lives inside the #side-menu <ul>, the only menu metisMenu's JS
+  manages. Only there should an inactive submenu render pre-collapsed (`collapse`, no `in`) --
+  metisMenu's init pass is what later opens the active one. Other render_menu_item callers (e.g.
+  #profile-menu, a plain Bootstrap dropdown with no metisMenu call) have no JS that ever adds `in`
+  back, so forcing `collapse` there would hide a nested submenu permanently. Reachable today via a
+  plugin's "menu": "my_menu" + "parent" registration (see Plugin.register_menus / Plugin.menu in
+  app/models/plugin.rb), even though core my_menu items are flat.
+%>
+<% def render_menu_item(url_parts, title, logo, links = [], sup_data = [], is_third_level = false, metismenu: false) %>
   <%
     is_current = false
 
@@ -37,7 +46,7 @@
         <span class='pull-right fas <%= is_current ? "fa-angle-down" : "fa-angle-left" %>'></span>
       <% end %>
     </a>
-    <ul class='nav nav-<%= is_third_level ? "third" : "second" %>-level <%= is_current ? "collapse in" : "collapse" %>'>
+    <ul class='nav nav-<%= is_third_level ? "third" : "second" %>-level <%= is_current ? "collapse in" : (metismenu ? "collapse" : "") %>'>
       <% links.each do |link| %>
         <li class="m-l-sm m-r-sm img-rounded">
           <%
@@ -50,7 +59,7 @@
       <% end %>
 
       <% sup_data.each do |data| %>
-          <%= render_menu_item data[:url_parts], data[:title], data[:logo], data[:links], [], true %>
+          <%= render_menu_item data[:url_parts], data[:title], data[:logo], data[:links], [], true, metismenu: metismenu %>
       <% end %>
 
     </ul>
