@@ -1,0 +1,56 @@
+<div class="row wrapper border-bottom white-bg page-heading m-b-md">
+  <h2><%= @help["title"] %></h2>
+</div>
+
+<div class="ibox-content">
+  <p><%= @help["intro"] %></p>
+
+  <h3><%= @help["contents_heading"] %></h3>
+  <ul class="help-center-toc">
+    <% @help["categories"].each do |category| %>
+      <li>
+        <a href="#<%= category["id"] %>"><%= category["title"] %></a>
+        <ul>
+          <% category["articles"].each do |article| %>
+            <% coming_soon = article["intro"].blank? && article["steps"].blank? %>
+            <li>
+              <a href="#<%= article["id"] %>" class="<%= "text-muted help-center-coming-soon" if coming_soon %>"><%= article["title"] %></a>
+            </li>
+          <% end %>
+        </ul>
+      </li>
+    <% end %>
+  </ul>
+
+  <% @help["categories"].each do |category| %>
+    <section class="help-center-category m-t-lg" id="<%= category["id"] %>">
+      <h3><%= category["title"] %></h3>
+
+      <% category["articles"].each do |article| %>
+        <article class="help-center-article m-t-md" id="<%= article["id"] %>">
+          <h4><%= article["title"] %></h4>
+
+          <% if article["intro"].blank? && article["steps"].blank? %>
+            <p class="text-muted help-center-coming-soon"><i class="fas fa-clock"></i> <%= @help["coming_soon"] %></p>
+          <% else %>
+            <% if article["intro"].present? %>
+              <p><%= article["intro"] %></p>
+            <% end %>
+            <% if article["steps"].present? %>
+              <ol>
+                <% article["steps"].each do |step| %>
+                  <li>
+                    <strong><%= step["title"] %></strong>
+                    <% Array(step["paragraphs"]).each do |paragraph| %>
+                      <p><%= paragraph %></p>
+                    <% end %>
+                  </li>
+                <% end %>
+              </ol>
+            <% end %>
+          <% end %>
+        </article>
+      <% end %>
+    </section>
+  <% end %>
+</div>

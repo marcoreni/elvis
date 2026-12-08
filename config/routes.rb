@@ -574,6 +574,7 @@ Rails.application.routes.draw do
   post "/parameters/teachers", to: "parameters#teachers_parameters_update"
 
   get "/cgu", to: "cgu#index"
+  get "/aide", to: "help#index", as: :help_center
 
   # Templates de mail
   resources :notification_templates

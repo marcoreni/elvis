@@ -689,6 +689,3 @@ regression spec drives the method directly with `stub_const("Formula", Formule)`
 - `/inscriptions/:id` (`app/views/activities_applications/show.html.erb`): the day, course family,
   schedule, and status fields render with different styling than the rest of the form's fields — a
   visual inconsistency, not yet narrowed down to a specific line.
-- The "Help Center" link in the top nav (`app/views/layouts/application.html.erb:166`,
-  `https://elvis.stonly.com/`) leads to a page that doesn't exist. Either the Stonly content was never
-  published or the link is stale.
