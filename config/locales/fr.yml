@@ -654,7 +654,7 @@ fr:
       success_message: "%{subject} a bien été supprimé%{suffix}"
       undeletable_instruction:
         default: supprimer (si possible) les "%{class_name}" relié(e)s
-    formula:
+    formule:
       included_in: "%{activity} (%{kind}) - Inclus dans formule %{formula}"
       label: Formule %{formula} de %{name}
     pack:

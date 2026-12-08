@@ -169,7 +169,7 @@ RSpec.describe "Hardcoded French strings from manual QA now respect the active l
     end
   end
 
-  describe "formula labels (models.formula.label / models.formula.included_in)" do
+  describe "formula labels (models.formule.label / models.formule.included_in)" do
     let(:activity_ref) do
       FactoryBot.create(:activity_ref, activity_ref_kind: FactoryBot.create(:activity_ref_kind), label: "Violon")
     end
@@ -211,10 +211,10 @@ RSpec.describe "Hardcoded French strings from manual QA now respect the active l
     end
 
     it "has genuinely distinct fr/en copy" do
-      expect(I18n.t("models.formula.label", formula: "X", name: "Y", locale: :fr))
-        .not_to eq(I18n.t("models.formula.label", formula: "X", name: "Y", locale: :en))
-      expect(I18n.t("models.formula.included_in", activity: "A", kind: "K", formula: "X", locale: :fr))
-        .not_to eq(I18n.t("models.formula.included_in", activity: "A", kind: "K", formula: "X", locale: :en))
+      expect(I18n.t("models.formule.label", formula: "X", name: "Y", locale: :fr))
+        .not_to eq(I18n.t("models.formule.label", formula: "X", name: "Y", locale: :en))
+      expect(I18n.t("models.formule.included_in", activity: "A", kind: "K", formula: "X", locale: :fr))
+        .not_to eq(I18n.t("models.formule.included_in", activity: "A", kind: "K", formula: "X", locale: :en))
     end
 
     it "labels the formula and its included activity in English" do

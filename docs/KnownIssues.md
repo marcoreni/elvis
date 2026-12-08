@@ -675,12 +675,10 @@ checks `des["formula_id"]`, but nothing ever sets that key (the real field, set 
 branch calls `Formula.find` — no such constant exists, the model is `Formule` — raising `NameError`.
 `calculate_formula_price` (`:1235`) would then fail too: it reads `formula.fixed_price`,
 `formula.price` and `formula.discount_percent`, none of which are columns on `formules`
-(`db/schema.rb:564`). Likely an abandoned feature. Found while converting this same branch's two
-hardcoded French activity labels to `I18n.t` (`models.formula.label`/`models.formula.included_in`);
-the label conversion is correct but, like the branch itself, untestable through the normal call
-path — the request spec drives the method directly with `stub_const("Formula", Formule)` and a
-stubbed `calculate_formula_price` to work around these unrelated bugs. Fixing the underlying bugs
-is out of scope here.
+(`db/schema.rb:564`). Likely an abandoned feature, out of scope to fix here. The branch's two
+activity labels are now i18n'd (`models.formule.label`/`models.formule.included_in`); their
+regression spec drives the method directly with `stub_const("Formula", Formule)` and a stubbed
+`calculate_formula_price` to route around these bugs.
 
 ### A few smaller items
 
