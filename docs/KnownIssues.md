@@ -692,3 +692,30 @@ flagging for a deliberate follow-up rather than guessing at it here.
 - `/inscriptions/:id` (`app/views/activities_applications/show.html.erb`): the day, course family,
   schedule, and status fields render with different styling than the rest of the form's fields — a
   visual inconsistency, not yet narrowed down to a specific line.
+- The "Help Center" link in the top nav (`app/views/layouts/application.html.erb:166`,
+  `https://elvis.stonly.com/`) leads to a page that doesn't exist. Either the Stonly content was never
+  published or the link is stale.
+
+## In-app Help Center content (PR #197): known gaps needing a human pass
+
+The old Stonly-hosted KB content was recovered from web archives and rebuilt in-app at `/aide`
+(`config/help_center/{fr,en,it}.yml`, `app/services/help_center.rb`). A few things in the recovered
+content need a human editorial pass, not a code fix:
+
+- The source text references menu names that no longer match the app's current navigation (e.g.
+  "menu Paiement", "menu Communauté") — the underlying features still exist, but under renamed/moved
+  menu entries. Needs updating once someone maps the old names to the current nav.
+- The "Ajouter des utilisateurs" article's steps are in a jumbled, not-quite-sequential order in the
+  original source (Stonly's own content, not an extraction artifact) — needs reordering for a cleaner
+  read.
+- CSV column names in the "Importer plusieurs utilisateurs" step stay in French in all three locales
+  (fr/en/it) deliberately — `app/services/users/csv_import_handler.rb` requires the exact French
+  headers, so translating the example column names would make the instructions wrong, not just
+  differently worded.
+- The Help Center nav link is still admin-only (pre-existing, unrelated to PR #197), but the content
+  itself covers topics relevant to students and teachers too (registration, payments, etc.) — worth a
+  product decision on whether to show the link more broadly now that there's real content behind it.
+- Planning (6 articles) and a number of Paiement/Utilisateurs/Inscriptions articles show a "coming
+  soon" placeholder — confirmed unrecoverable from any archive (Wayback Machine, Common Crawl,
+  archive.today all checked, nothing exists for them anywhere) — these need to be written from
+  scratch, not translated from a lost source.
