@@ -666,20 +666,6 @@ affects every bare `<select className="form-control">` in the app (several more 
 `:309`, `:340`, `:458`), not just this one — a global CSS nit tied to the still-pending Bootstrap 4→5
 migration rather than a one-off.
 
-### Dead formula branch in the payment summary builder
-
-`PaymentsController#generate_data_for_payment_summary_table`'s `formula_activities` block
-(`payments_controller.rb:1038-1120`) is unreachable and would crash if it were reached: the guard
-checks `des["formula_id"]`, but nothing ever sets that key (the real field, set by
-`activities_applications_controller.rb:935`, is `formule_id`); and even with a matching id, the
-branch calls `Formula.find` — no such constant exists, the model is `Formule` — raising `NameError`.
-`calculate_formula_price` (`:1235`) would then fail too: it reads `formula.fixed_price`,
-`formula.price` and `formula.discount_percent`, none of which are columns on `formules`
-(`db/schema.rb:564`). Likely an abandoned feature, out of scope to fix here. The branch's two
-activity labels are now i18n'd (`models.formule.label`/`models.formule.included_in`); their
-regression spec drives the method directly with `stub_const("Formula", Formule)` and a stubbed
-`calculate_formula_price` to route around these bugs.
-
 ### A few smaller items
 
 - Civility/title options (`frontend/components/userForm/GeneralInfos.jsx:12`, `genders = [{value:

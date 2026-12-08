@@ -1035,8 +1035,8 @@ class PaymentsController < ApplicationController
       end
       next unless des
 
-      if des["formula_id"].present?
-        formula_id = des["formula_id"]
+      if des["activity_application"]["formule_id"].present?
+        formula_id = des["activity_application"]["formule_id"]
         formula_activities[formula_id] ||= []
         formula_activities[formula_id] << { act: act, des: des, activity: a }
       else
@@ -1073,10 +1073,10 @@ class PaymentsController < ApplicationController
     end
 
     formula_activities.each do |formula_id, activities|
-      formula = Formula.find(formula_id)
+      formula = Formule.find(formula_id)
       user = activities.first[:act]["user"]
 
-      formula_price = calculate_formula_price(formula, activities, season_id)
+      formula_price = calculate_formula_price(activities, season_id)
 
       data.push({
                   id: 0,
@@ -1232,30 +1232,15 @@ class PaymentsController < ApplicationController
     data
   end
 
-  def calculate_formula_price(formula, activities, season_id)
-    return formula.price if formula.fixed_price
+  def calculate_formula_price(activities, season_id)
+    pricing_category_id = activities.first[:des]["pricing_category_id"]
 
-    total = 0
-    activities.each do |item|
-      a = item[:activity]
-      des = item[:des]
+    formule_pricing = FormulePricing
+                      .for_season_id(season_id)
+                      .for_pricing_category_id(pricing_category_id)
+                      .first
 
-      activity_nb_lessons = a["intended_nb_lessons"]
-
-      activity_ref_pricing = ActivityRefPricing
-                             .for_season_id(season_id)
-                             .for_activity_ref_id(a["activity_ref"]["id"])
-                             .for_pricing_category_id(des["pricing_category_id"])
-                             .first
-
-      if activity_ref_pricing&.price
-        activity_price = ((activity_ref_pricing.price / activity_nb_lessons) * (des["prorata"] || activity_nb_lessons)).round(2)
-        total += activity_price
-      end
-    end
-
-    discount_amount = (total * formula.discount_percent / 100).round(2)
-    total - discount_amount
+    formule_pricing&.price || 0
   end
 
   def generate_activities_data_for_action(user)
