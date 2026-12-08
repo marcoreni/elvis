@@ -301,6 +301,7 @@
         },
         "management": {
             "membershipOf": "{{name}}'s membership",
+            "packOf": "{{name}}'s pack for {{activity}} ({{kind}})",
             "prorataUpdateFailed": "Could not update the prorata",
             "prorataUpdateError": "An error occurred while updating the prorata",
             "locationSaved": "Location change saved",

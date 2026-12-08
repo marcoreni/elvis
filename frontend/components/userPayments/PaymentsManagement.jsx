@@ -76,7 +76,7 @@ function getDiscountedAmount(amount, percentOff) {
     return roundCurrency(res);
 }
 
-function generateDataForPaymentSummaryTable({
+export function generateDataForPaymentSummaryTable({
     activities,
     desired,
     options,
@@ -338,7 +338,11 @@ function generateDataForPaymentSummaryTable({
 
                 data.push({
                     id: 0,
-                    activity: `Pack de ${user.first_name} ${user.last_name} pour ${pack.activity_ref.label} (${pack.activity_ref.kind})`,
+                    activity: t("userPayments.management.packOf", {
+                        name: `${user.first_name} ${user.last_name}`,
+                        activity: pack.activity_ref.label,
+                        kind: pack.activity_ref.kind,
+                    }),
                     frequency: 1,
                     initial_total: 1,
                     due_total: pack_price || 0,

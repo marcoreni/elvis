@@ -1,0 +1,170 @@
+# frozen_string_literal: true
+
+require "rails_helper"
+
+# Regression coverage for docs/KnownIssues.md's "A newly-added family link can show 'No family
+# link' instead of the edit form" (Manual QA pass 2026-12-07). The suspected root cause (a
+# user_id/member_id direction mismatch between FamilyMemberUsers.addFamilyMemberWithConfirmation
+# and User#family_link_with) did not reproduce after investigation -- see the updated KnownIssues
+# entry -- but these flows are exactly the ones that were suspect, so they're kept as regression
+# coverage. Exercises PUT /users/:id/update_family with a payload shaped exactly like
+# frontend/components/userForm/HandleFamilyMember.jsx's onSubmit (a single-element `user.family`
+# array, `is_inverse: true` by default since no existing `familyMember` is passed when adding --
+# see HandleFamilyMember.jsx's `formattedInitialValues`), then GET /users/:id?tab=family and checks
+# whether the newly-linked member's row renders the edit-link form (`family_link_heading`) or the
+# "No family link" fallback (`no_family_link_heading`).
+RSpec.describe "Users family links", type: :request do
+  include Devise::Test::IntegrationHelpers
+
+  around do |example|
+    Rails.cache.delete("current_season")
+    Rails.cache.delete("current_apps_season")
+    example.run
+    Rails.cache.delete("current_season")
+    Rails.cache.delete("current_apps_season")
+  end
+
+  let(:admin) { FactoryBot.create(:user, email: "family-link-admin@example.com", is_admin: true) }
+  let(:parent) do
+    FactoryBot.create(:user, email: "family-link-parent@example.com", first_name: "Parent", last_name: "Dupont")
+  end
+  let!(:season) do
+    Season.create!(
+      label: "2025-2026",
+      start: 2.years.ago, end: 1.year.from_now,
+      opening_date_for_applications: 3.years.ago,
+      opening_date_for_new_applications: 30.months.ago,
+      closing_date_for_applications: 6.months.from_now,
+      is_current: true
+    )
+  end
+
+  before { sign_in admin }
+
+  # Mirrors HandleFamilyMember.jsx's onSubmit payload for the "add" flow: no `familyMember` prop,
+  # so `initial_is_inverse` is nil and `is_inverse` defaults to true.
+  def add_family_member_payload(user:, attach_to_user:, member_overrides: {})
+    {
+      user: user.as_json.merge(
+        "family" => [
+          {
+            id: nil,
+            first_name: "Child",
+            last_name: "Dupont",
+            email: attach_to_user ? nil : "family-link-child@example.com",
+            birthday: "2015-01-01",
+            link: "enfant",
+            is_inverse: true,
+            is_attached: attach_to_user,
+            attach_to_user: attach_to_user,
+            initial_is_inverse: nil,
+            telephones: [],
+            addresses: [],
+            is_accompanying: false,
+            is_paying_for: false,
+            is_legal_referent: false,
+            is_to_call: false
+          }.merge(member_overrides)
+        ]
+      ),
+      has_mdp: true
+    }
+  end
+
+  # Isolates the <div class="contact-thumb"> block for a given first name, via its <h3> (see
+  # app/views/users/_family.html.erb), so we don't accidentally match the admin's own "add"
+  # button/heading elsewhere on the page. Real DOM traversal (same approach as
+  # spec/requests/navigation_menu_active_section_spec.rb's section_li) rather than a tag-counting
+  # regex, which would only coincidentally land on the right boundary.
+  def contact_block_for(body, first_name)
+    doc = Nokogiri::HTML(body)
+    heading = doc.css(".contact-thumb h3").find { |h3| h3.text.include?(first_name) }
+    heading&.ancestors(".contact-thumb")&.first
+  end
+
+  shared_examples "the new family member shows the edit-link form, not the no-family-link fallback" do
+    it "creates a FamilyMemberUser row for the new member and the season" do
+      expect { subject }.to change(FamilyMemberUser.unscoped, :count).by(1)
+
+      row = FamilyMemberUser.unscoped.order(:id).last
+      expect(row.season_id).to eq(season.id)
+      expect([row.user_id, row.member_id]).to include(parent.id)
+    end
+
+    it "renders the family tab with the edit-link form for the new member, not 'No family link'" do
+      subject
+
+      get "/users/#{parent.id}", params: { tab: "family" }
+      expect(response).to have_http_status(:ok)
+
+      child = User.find_by!(first_name: "Child", last_name: "Dupont")
+      child_block = contact_block_for(response.body, child.first_name)
+      expect(child_block).not_to be_nil, "expected to find the new child's row in the rendered family tab"
+
+      expect(child_block.text).to include("Lien Familial")
+      expect(child_block.text).not_to include("Pas de lien familial")
+    end
+  end
+
+  describe "adding a brand-new, non-attached family member" do
+    subject do
+      put "/users/#{parent.id}/update_family",
+          params: add_family_member_payload(user: parent, attach_to_user: false), as: :json
+    end
+
+    include_examples "the new family member shows the edit-link form, not the no-family-link fallback"
+  end
+
+  describe "adding a brand-new family member attached to the profile (no email, attach_to_user: true)" do
+    subject do
+      put "/users/#{parent.id}/update_family",
+          params: add_family_member_payload(user: parent, attach_to_user: true), as: :json
+    end
+
+    include_examples "the new family member shows the edit-link form, not the no-family-link fallback"
+  end
+
+  describe "linking a pre-existing user with the default (is_inverse: true) payload" do
+    let!(:existing_member) do
+      FactoryBot.create(
+        :user, email: "family-link-existing@example.com", first_name: "Existing", last_name: "Membre"
+      )
+    end
+
+    subject do
+      put "/users/#{parent.id}/update_family",
+          params: add_family_member_payload(
+            user: parent, attach_to_user: false,
+            member_overrides: {
+              id: existing_member.id,
+              first_name: existing_member.first_name,
+              last_name: existing_member.last_name,
+              email: existing_member.email,
+              link: "père"
+            }
+          ),
+          as: :json
+    end
+
+    it "creates a FamilyMemberUser row linking the two existing users" do
+      expect { subject }.to change(FamilyMemberUser.unscoped, :count).by(1)
+
+      row = FamilyMemberUser.unscoped.order(:id).last
+      expect(row.season_id).to eq(season.id)
+      expect([row.user_id, row.member_id]).to contain_exactly(parent.id, existing_member.id)
+    end
+
+    it "renders the family tab with the edit-link form for the existing member" do
+      subject
+
+      get "/users/#{parent.id}", params: { tab: "family" }
+      expect(response).to have_http_status(:ok)
+
+      child_block = contact_block_for(response.body, existing_member.first_name)
+      expect(child_block).not_to be_nil, "expected to find the existing member's row in the rendered family tab"
+
+      expect(child_block.text).to include("Lien Familial")
+      expect(child_block.text).not_to include("Pas de lien familial")
+    end
+  end
+end

@@ -214,26 +214,30 @@ class AdhesionList extends React.Component {
                 id: "validity_end_date",
                 accessor: endDateLink,
                 filterable: true,
-                Filter: ({ onChange }) => (
-                    <div
-                        className="flex flex-center-aligned"
-                        style={{ height: "100%" }}
-                    >
-                        <i
-                            className="fas fa-exclamation-circle m-r-xs text-muted"
-                            onClick={(e) => {
-                                e.target.classList.toggle("text-muted");
-                                e.target.classList.toggle("text-danger");
-                                e.target.checked = !e.target.checked;
-                                onChange(e.target.checked);
-                            }}
-                            style={{ cursor: "pointer" }}
-                        />
-                        <span className="text-danger">
-                            {t("users:adhesionList.soonExpired")}
-                        </span>
-                    </div>
-                ),
+                Filter: ({ filter, onChange }) => {
+                    // Driven by the table's own filter value (same pattern as
+                    // DuePaymentList's "number" column filter) rather than local/DOM state,
+                    // so the icon and label can never diverge from whether the filter is
+                    // actually active.
+                    const isActive = Boolean(filter && filter.value);
+                    const colorClass = isActive ? "text-danger" : "text-muted";
+
+                    return (
+                        <div
+                            className="flex flex-center-aligned"
+                            style={{ height: "100%" }}
+                        >
+                            <i
+                                className={`fas fa-exclamation-circle m-r-xs ${colorClass}`}
+                                onClick={() => onChange(!isActive)}
+                                style={{ cursor: "pointer" }}
+                            />
+                            <span className={colorClass}>
+                                {t("users:adhesionList.soonExpired")}
+                            </span>
+                        </div>
+                    );
+                },
                 Cell: (d) => {
                     const diff = end_dates_diffs[d.original.id];
 

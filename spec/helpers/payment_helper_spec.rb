@@ -49,7 +49,9 @@ RSpec.describe PaymentHelper do
     it "does not raise and includes the season's pack pricing in the returned data" do
       result = nil
 
-      expect { result = described_class.generate_payer_payment_summary_data(user, season) }.not_to raise_error
+      I18n.with_locale(:fr) do
+        expect { result = described_class.generate_payer_payment_summary_data(user, season) }.not_to raise_error
+      end
 
       pack_entry = result.find { |d| d[:packId] == pack.id }
 

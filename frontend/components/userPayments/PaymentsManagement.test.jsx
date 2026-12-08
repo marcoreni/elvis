@@ -9,13 +9,25 @@
 import React from "react";
 import { render, screen, waitFor } from "@testing-library/react";
 import i18n from "../../i18n";
-import PaymentsManagement from "./PaymentsManagement";
+import PaymentsManagement, {
+    generateDataForPaymentSummaryTable,
+} from "./PaymentsManagement";
 
-vi.mock("./PaymentsSummary", () => ({ default: () => <div>PaymentsSummary stub</div> }));
-vi.mock("./DuePaymentsList", () => ({ default: () => <div>DuePaymentsList stub</div> }));
-vi.mock("./PaymentsList", () => ({ default: () => <div>PaymentsList stub</div> }));
-vi.mock("./SwitchPayerModal", () => ({ default: () => <div>SwitchPayerModal stub</div> }));
-vi.mock("./../CommentSection", () => ({ default: () => <div>CommentSection stub</div> }));
+vi.mock("./PaymentsSummary", () => ({
+    default: () => <div>PaymentsSummary stub</div>,
+}));
+vi.mock("./DuePaymentsList", () => ({
+    default: () => <div>DuePaymentsList stub</div>,
+}));
+vi.mock("./PaymentsList", () => ({
+    default: () => <div>PaymentsList stub</div>,
+}));
+vi.mock("./SwitchPayerModal", () => ({
+    default: () => <div>SwitchPayerModal stub</div>,
+}));
+vi.mock("./../CommentSection", () => ({
+    default: () => <div>CommentSection stub</div>,
+}));
 
 const season = { id: 1, label: "2024-2025" };
 
@@ -67,18 +79,57 @@ const REPRESENTATIVE = {
     },
 };
 
-describe.each(["fr", "en"])("userPayments area — bilingual smoke (%s)", lng => {
-    test("renders PaymentsManagement with real translated copy, no missing-key markers", async () => {
-        await i18n.changeLanguage(lng);
-        render(<PaymentsManagement {...props} />);
+describe.each(["fr", "en"])(
+    "userPayments area — bilingual smoke (%s)",
+    (lng) => {
+        test("renders PaymentsManagement with real translated copy, no missing-key markers", async () => {
+            await i18n.changeLanguage(lng);
+            render(<PaymentsManagement {...props} />);
 
-        await waitFor(() =>
+            await waitFor(() =>
+                expect(
+                    screen.getByRole("heading", {
+                        name: REPRESENTATIVE[lng].heading,
+                    })
+                ).toBeInTheDocument()
+            );
             expect(
-                screen.getByRole("heading", { name: REPRESENTATIVE[lng].heading })
-            ).toBeInTheDocument()
-        );
-        expect(screen.getByText(REPRESENTATIVE[lng].sample)).toBeInTheDocument();
-        expect(screen.getByText(REPRESENTATIVE[lng].emptyState)).toBeInTheDocument();
-        expect(document.body.textContent).not.toMatch(/translation missing/i);
+                screen.getByText(REPRESENTATIVE[lng].sample)
+            ).toBeInTheDocument();
+            expect(
+                screen.getByText(REPRESENTATIVE[lng].emptyState)
+            ).toBeInTheDocument();
+            expect(document.body.textContent).not.toMatch(
+                /translation missing/i
+            );
+        });
+    }
+);
+
+describe.each([
+    ["en", "Ada Lovelace's pack for Piano (ACTIVITY_KIND)"],
+    ["fr", "Pack de Ada Lovelace pour Piano (ACTIVITY_KIND)"],
+])("generateDataForPaymentSummaryTable pack label (%s)", (lng, expected) => {
+    test("translates the pack row label", () => {
+        const data = generateDataForPaymentSummaryTable({
+            activities: [],
+            desired: [],
+            options: [],
+            seasonId: 1,
+            seasons: [],
+            adhesions: [],
+            adhesionPrices: [],
+            adhesionEnabled: false,
+            packs: [
+                {
+                    id: 5,
+                    activity_ref: { label: "Piano", kind: "ACTIVITY_KIND" },
+                    activity_ref_pricing: { price: 100 },
+                },
+            ],
+            user: { first_name: "Ada", last_name: "Lovelace" },
+            t: i18n.getFixedT(lng, "payments"),
+        });
+        expect(data.map((d) => d.activity)).toContain(expected);
     });
 });
