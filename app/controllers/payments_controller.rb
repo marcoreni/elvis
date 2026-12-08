@@ -1116,8 +1116,8 @@ class PaymentsController < ApplicationController
       end
     end
 
-    taken = data.map { |d| d["activityId"] }
-    taken_desired = data.map { |d| d["id"] }
+    taken = data.map { |d| d[:activityId] }
+    taken_desired = data.map { |d| d[:id] }
 
     @options.each do |option|
       next if taken.include? option["activity"]["id"]
@@ -1127,7 +1127,7 @@ class PaymentsController < ApplicationController
 
       next unless des && !taken_desired.include?(des["id"])
 
-      taken_desired.push(des.id)
+      taken_desired.push(des["id"])
       activity_nb_lessons = a["intended_nb_lessons"]
 
       activity_ref_pricing = ActivityRefPricing
@@ -1142,7 +1142,7 @@ class PaymentsController < ApplicationController
         amount = ((activity_ref_pricing.price / activity_nb_lessons) * (des["prorata"] || activity_nb_lessons)).round(2)
       end
 
-      const formattedOption = {
+      formattedOption = {
         id: des["id"],
         activity: "#{a['activity_ref']['label']} (#{a['activity_ref']['kind']})",
         des: nil,

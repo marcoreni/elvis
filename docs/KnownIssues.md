@@ -675,16 +675,6 @@ page has already painted everything open. Visible on every full page load (this 
 routing, so this happens on every navigation). Fix would be rendering the correct `collapse`/`collapse
 in` classes server-side per the active section up front, instead of relying on post-render JS.
 
-### Payment summary builder: option activities crash it, and the dedup guard never fires
-
-In `PaymentsController#generate_data_for_payment_summary_table`'s `@options` loop,
-`taken_desired.push(des.id)` (`payments_controller.rb:1130`) calls `.id` on a Hash, and
-`const formattedOption = {` (`:1145`) is JS syntax left in Ruby (an undefined `const` method). Both raise
-`NoMethodError` for a payer with option activities whose desired activity is present, which crashes the
-`#show` PDF and `#send_upcoming_payment_mail`. Separately, `taken` / `taken_desired` (`:1119-1120`) read
-`d["activityId"]` / `d["id"]` from hashes built with symbol keys, so both arrays are all `nil` and the
-`next if taken.include?` / `taken_desired.include?` guards never skip anything.
-
 ### Remaining hardcoded French labels in the payment summary builder
 
 `"Formule #{formula.name} de <first> <last>"` (`payments_controller.rb:1083`) and
