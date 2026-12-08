@@ -1075,8 +1075,12 @@ class PaymentsController < ApplicationController
       end
     end
 
+    formulas_by_id = Formule.includes(:formule_pricings)
+                            .where(id: formula_activities.keys.map(&:first).uniq)
+                            .index_by(&:id)
+
     formula_activities.each do |(formula_id, _user_id), activities|
-      formula = Formule.find(formula_id)
+      formula = formulas_by_id[formula_id]
       user = activities.first[:act]["user"]
 
       formula_price = calculate_formula_price(formula, activities, season_id)
@@ -1238,9 +1242,16 @@ class PaymentsController < ApplicationController
   def calculate_formula_price(formula, activities, season_id)
     pricing_category_ids = activities.map { |item| item[:des]["pricing_category_id"] }.compact.uniq
 
+    # A formula's desired activities can legitimately span more than one pricing_category_id
+    # (each activity's pricing category is chosen independently -- see DesiredActivityController).
+    # When more than one of those categories has its own priced FormulePricing row for this
+    # formula/season, pick the highest price, matching the precedent set by
+    # FormulesMaxPriceCalculator/Formule#display_price, which already resolve a formula's
+    # multi-category price to the max across its pricing categories for a season.
     formule_pricing = formula.formule_pricings
                              .for_season_id(season_id)
-                             .where(pricing_category_id: pricing_category_ids)
+                             .for_pricing_category_id(pricing_category_ids)
+                             .order(price: :desc)
                              .first
 
     formule_pricing&.price || 0

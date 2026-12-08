@@ -249,5 +249,31 @@ RSpec.describe "Payments#send_upcoming_payment_mail / formula activities", type:
       expect(formula_row[:formulaId]).to eq(two_item_formule.id)
       expect(formula_row[:due_total]).to eq(500.0)
     end
+
+    context "when both pricing categories have a matching FormulePricing (ambiguous)" do
+      # Overrides the outer context's `matching_formule_pricing` so the LOWER-priced row is the
+      # first one inserted. With no `.order`, Postgres' sequential scan returns freshly inserted,
+      # unvacuumed rows in insertion order, so a naive `.first` would actually return this 200.0
+      # row -- reproducing the wrong-price bug deterministically rather than by accident.
+      let!(:matching_formule_pricing) do
+        FormulePricing.create!(
+          formule: two_item_formule, pricing_category: other_pricing_category, from_season: season, price: 200.0
+        )
+      end
+
+      let!(:higher_price_formule_pricing) do
+        FormulePricing.create!(
+          formule: two_item_formule, pricing_category: pricing_category, from_season: season, price: 500.0
+        )
+      end
+
+      it "deterministically picks the highest price, not whichever row the DB returns first" do
+        data = capture_generated_data_for(user: payer, season: season)
+
+        expect(response).to have_http_status(:ok)
+        formula_row = data.find { |d| d[:isFormula] }
+        expect(formula_row[:due_total]).to eq(500.0)
+      end
+    end
   end
 end
