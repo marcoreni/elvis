@@ -126,8 +126,50 @@ categories:
     articles:
       - id: comment-gerer-les-inscriptions-a-un-cours
         title: "Comment gérer les inscriptions à un cours"
+        steps:
+          - title: "Les inscriptions"
+            paragraphs:
+              - "Les inscriptions se déroulent en trois étapes. Au moment de l'ouverture des inscriptions, les élèves sont invités à s'inscrire sur Elvis : ils choisissent l'activité souhaitée et soumettent leur disponibilité. Les professeurs, quant à eux, renseignent leur disponibilité depuis leur interface. Les membres de l'équipe pédagogique créent les cours sur Elvis en fonction des disponibilités des professeurs, puis traitent les demandes d'inscription pour que chaque élève ait un cours attribué. Pour inscrire un élève à un cours, il y a deux possibilités :"
+          - title: "L'élève s'inscrit depuis son interface"
+            paragraphs:
+              - "Les élèves peuvent s'inscrire directement depuis la solution."
+          - title: "L'élève a déjà un compte"
+            paragraphs:
+              - "Il lui suffit de renseigner son adresse mail ou son numéro d'adhérent et son mot de passe, puis de cliquer sur \"Connexion\"."
+          - title: "Inscription d'un élève par un membre de l'équipe pédagogique"
+            paragraphs:
+              - "Pour inscrire un élève, cliquez sur \"Nouvelle inscription\" depuis le menu \"Inscriptions\"."
+          - title: "Sélectionner une saison"
+            paragraphs:
+              - "Sélectionnez en haut l'année scolaire sur laquelle vous voulez inscrire l'élève."
+          - title: "Étape 1 : sélectionner ou créer un élève"
+            paragraphs:
+              - "Renseignez le nom et le prénom de l'élève. Si l'élève existe, sélectionnez-le, sinon créez-le. Cliquez ensuite sur \"étape suivante\"."
+          - title: "Étape 2 : renseigner les informations de l'élève"
+            paragraphs:
+              - "Sur cette étape, renseignez les différentes informations demandées. Les informations générales : la date de naissance, le genre. Les informations de contact : cochez la case si l'élève est payeur, puis renseignez l'email, le numéro de téléphone et l'adresse."
+              - "Vous pouvez renseigner des informations supplémentaires : cochez la case si l'élève est un professeur, cochez la case de consentement si l'élève est d'accord, cochez oui ou non pour l'autorisation d'utilisation de l'image si l'élève accepte, et cochez oui ou non pour l'envoi d'une newsletter par l'école à l'élève. Cliquez sur \"étape suivante\"."
+          - title: "Étape 3 : choisir une activité"
+            paragraphs:
+              - "Sélectionnez une ou plusieurs activités en fonction du choix de l'élève en cliquant sur le bouton \"+\" de l'activité. Le prix affiché ne correspond pas au montant à payer par l'élève. Ce prix est indicatif et correspond au prix le plus élevé d'une activité dans une famille d'activité. Par exemple : si nous avons une famille d'activité GUITARE avec deux activités, Guitare 1h avec un prix de 350 € et Guitare collectif avec un prix de 450 €, le prix affiché sera 450 €. Le prix sera revu en fonction du choix de paiement de l'élève et de ses éventuels tarifs préférentiels sur sa page des règlements. Cliquez sur \"étape suivante\"."
+          - title: "Étape 4 : renseigner les préférences horaires de l'élève"
+            paragraphs:
+              - "Cette étape est facultative. Vous pouvez renseigner les préférences horaires de l'élève pour trouver plus facilement des cours qui correspondent à son emploi du temps et à votre planning de cours. Pour ajouter ses disponibilités, renseignez le jour et la plage horaire, puis cliquez sur \"créer la disponibilité\". Répétez l'opération autant de fois que nécessaire. Puis cliquez sur \"étape suivante\"."
+          - title: "Finaliser l'inscription"
+            paragraphs:
+              - "Ceci est un récapitulatif de votre inscription. Si vous souhaitez modifier des informations, vous pouvez revenir aux étapes précédentes en cliquant sur \"étape précédente\" en bas à droite de votre écran ou sur le nom de l'étape dans la timeline. Vous pouvez laisser un commentaire sur le résumé de l'inscription. Pour terminer l'inscription, cliquez sur \"terminer l'inscription\"."
       - id: comment-parametrer-les-dates-d-inscriptions
         title: "Comment paramétrer les dates d'inscriptions"
+        steps:
+          - title: "Ouverture des inscriptions"
+            paragraphs:
+              - "Pour ouvrir les inscriptions, rendez-vous sur la page \"Gestion des saisons\" dans le menu \"Planning\"."
+          - title: "Éditer la saison concernée"
+            paragraphs:
+              - "Pour gérer les inscriptions d'une saison, cliquez sur le bouton \"éditer\" de la saison à paramétrer."
+          - title: "Paramétrer les dates d'inscription"
+            paragraphs:
+              - "Pour paramétrer les dates d'inscription d'une année scolaire, vous devez renseigner ces informations. La date d'ouverture des réinscriptions : ouvre l'inscription aux élèves déjà inscrits à une activité sur l'année scolaire précédente. La date d'ouverture des nouvelles inscriptions : ouvre l'inscription aux futurs élèves. La date de clôture des inscriptions : les élèves ne pourront plus s'inscrire à cette année scolaire après cette date. La date de validation du planning par les professeurs : les professeurs ont jusqu'à cette date pour donner leur disponibilité et valider leur planning."
       - id: comment-parametrer-l-inscription-d-une-activite
         title: "Comment paramétrer l'inscription d'une activité"
         steps:
@@ -265,6 +307,16 @@ categories:
     articles:
       - id: presentation-des-utilisateurs
         title: "Présentation des utilisateurs"
+        steps:
+          - title: "Le membre de l'équipe pédagogique (administrateur)"
+            paragraphs:
+              - "L'administrateur a accès à toutes les fonctionnalités de la plateforme. Il peut : ajouter des utilisateurs (des membres de l'équipe pédagogique, des professeurs et des élèves), ajouter des activités musicales, gérer les adhérents, gérer les demandes d'inscription et les nouvelles inscriptions, gérer le planning des cours, suivre les règlements, ajouter des salles, suivre les évaluations et gérer les informations de son école."
+          - title: "L'élève"
+            paragraphs:
+              - "Il peut accéder à son profil et à ses demandes d'inscription."
+          - title: "Le professeur"
+            paragraphs:
+              - "Il peut accéder à son profil, son planning, ses feuilles de présence, ses disponibilités et ses évaluations."
       - id: ajouter-des-utilisateurs
         title: "Ajouter des utilisateurs"
         steps:
@@ -303,12 +355,50 @@ categories:
               - "Depuis le menu Communauté, cliquez sur Utilisateurs. Effectuez un clic sur le bouton \"Importer utilisateurs\" en haut à droite de votre écran."
       - id: ajouter-un-membre-de-sa-famille
         title: "Ajouter un membre de sa famille"
+        steps:
+          - title: "Ajoutez une personne à contacter, un payeur ou un responsable légal"
+            paragraphs:
+              - "Le regroupement familial permet de déterminer un payeur, un responsable légal et un membre de la famille à contacter en priorité. Exemple : si un élève est mineur, vous pourrez indiquer ses parents ou ses grands-parents. Si plusieurs enfants de la même fratrie sont élèves, vous pouvez faire un regroupement familial depuis la solution."
+          - title: "Ajoutez un membre de sa famille"
+            paragraphs:
+              - "Cliquez sur le bouton \"ajouter un membre\" depuis la page profil de l'élève ou du parent (ou autre) concerné. Le lien familial peut être fait dans les deux sens : de l'élève au parent ou du parent (ou autre) à l'élève."
+          - title: "Remplissez les informations du contact"
+            paragraphs:
+              - "Saisissez le nom, le prénom et la date de naissance de la personne. Si la personne n'existe pas dans Elvis, ajoutez-la en remplissant ses informations. Cliquez sur le bouton \"utiliser le profil\"."
+          - title: "Indiquez les relations avec l'élève"
+            paragraphs:
+              - "Renseignez le lien familial de l'élève et les informations du contact. Vous pouvez indiquer si le contact est payeur, représentant légal, la première personne à contacter et s'il accompagne l'élève à l'école."
       - id: comment-reinitialiser-son-mot-de-passe-oublie
         title: "Comment réinitialiser son mot de passe oublié"
+        steps:
+          - title: "Comment réinitialiser son mot de passe"
+            paragraphs:
+              - "Sur la page de connexion, cliquez sur \"Mot de passe oublié ?\"."
+          - title: "Comment réinitialiser votre mot de passe"
+            paragraphs:
+              - "Vous pouvez le réinitialiser en renseignant votre nom, votre prénom et votre date de naissance, ou bien votre email ou votre numéro d'adhérent. Cliquez sur le bouton \"Envoyer un mail de récupération\". Vous recevrez un mail qui vous permettra de changer de mot de passe."
       - id: comment-gerer-les-adhesions
         title: "Comment gérer les adhésions"
+        steps:
+          - title: "La gestion des adhésions"
+            paragraphs:
+              - "Si votre école est une association, vos membres peuvent être adhérents et vous avez la possibilité de créer des adhésions dans Elvis. Une adhésion est créée dans ces deux cas : à la création d'un utilisateur de type adhérent, et lors de l'inscription d'un élève à une activité."
+          - title: "Créer une adhésion"
+            paragraphs:
+              - "Cliquez sur \"Utilisateurs\" dans le menu \"Communauté\"."
+          - title: "Créer une adhésion"
+            paragraphs:
+              - "Cliquez sur le bouton \"créer un utilisateur\" en haut à droite de votre écran."
+          - title: "Créer une adhésion"
+            paragraphs:
+              - "Remplissez les champs suivants : nom, prénom, date de naissance, email, mot de passe. Cochez la case \"Adhérent\". Cochez la case \"Envoyer un mail de confirmation\" si vous souhaitez que la personne reçoive un email pour la prévenir de la création de son compte sur Elvis. Cliquez sur le bouton \"Création\"."
       - id: exporter-la-liste-de-tous-les-eleves
         title: "Exporter la liste de tous les élèves"
+        intro: "Cliquez sur le menu \"Plannings\" puis sur \"Liste des cours\"."
+        steps:
+          - title: "Exporter la liste des élèves"
+            paragraphs:
+              - "Cliquez sur le deuxième bouton en haut à gauche. Vous exporterez ces informations pour tous les élèves au format CSV : le n° d'adhérent, le nom, le prénom, le sexe, l'âge, l'adresse mail, l'adresse postale, le n° de téléphone, le prénom du responsable légal, le nom du responsable légal et le n° de téléphone du responsable légal."
       - id: ajouter-un-payeur-a-un-eleve
         title: "Ajouter un payeur à un élève"
       - id: attribuer-des-activites-a-un-professeur

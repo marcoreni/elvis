@@ -67,6 +67,15 @@ RSpec.describe "Help center", type: :request do
       expect(full.css("p.help-center-coming-soon")).to be_empty
     end
 
+    it "renders real content for a filled-in article" do
+      get "/aide"
+
+      article = page.css("article#comment-gerer-les-adhesions")
+      expect(article).not_to be_empty
+      expect(article.css("p.help-center-coming-soon")).to be_empty
+      expect(CGI.unescapeHTML(article.text)).to include("La gestion des adhésions")
+    end
+
     it "localizes the placeholder text" do
       cookies[:locale] = "en"
       get "/aide"

@@ -126,8 +126,50 @@ categories:
     articles:
       - id: comment-gerer-les-inscriptions-a-un-cours
         title: "Come gestire le iscrizioni a un corso"
+        steps:
+          - title: "Le iscrizioni"
+            paragraphs:
+              - "Le iscrizioni si svolgono in tre fasi. All'apertura delle iscrizioni, gli allievi sono invitati a iscriversi su Elvis: scelgono l'attività desiderata e inviano la propria disponibilità. Gli insegnanti, da parte loro, inseriscono la propria disponibilità dalla loro interfaccia. I membri del team didattico creano i corsi su Elvis in base alle disponibilità degli insegnanti, poi elaborano le richieste di iscrizione in modo che a ogni allievo venga assegnato un corso. Per iscrivere un allievo a un corso ci sono due possibilità:"
+          - title: "L'allievo si iscrive dalla propria interfaccia"
+            paragraphs:
+              - "Gli allievi possono iscriversi direttamente dalla soluzione."
+          - title: "L'allievo ha già un account"
+            paragraphs:
+              - "Gli basta inserire il proprio indirizzo email o numero di socio e la propria password, poi cliccare su \"Accedi\"."
+          - title: "Iscrizione di un allievo da parte di un membro del team didattico"
+            paragraphs:
+              - "Per iscrivere un allievo, clicca su \"Nuova iscrizione\" dal menu \"Iscrizioni\"."
+          - title: "Selezionare una stagione"
+            paragraphs:
+              - "In alto, seleziona l'anno scolastico per il quale vuoi iscrivere l'allievo."
+          - title: "Fase 1: selezionare o creare un allievo"
+            paragraphs:
+              - "Inserisci il cognome e il nome dell'allievo. Se l'allievo esiste già, selezionalo, altrimenti crealo. Poi clicca su \"Fase successiva\"."
+          - title: "Fase 2: inserire le informazioni dell'allievo"
+            paragraphs:
+              - "In questa fase, inserisci le diverse informazioni richieste. Le informazioni generali: la data di nascita, il genere. Le informazioni di contatto: spunta la casella se l'allievo è pagante, poi inserisci l'email, il numero di telefono e l'indirizzo."
+              - "Puoi inserire informazioni aggiuntive: spunta la casella se l'allievo è un insegnante, spunta la casella del consenso se l'allievo è d'accordo, spunta sì o no per l'autorizzazione all'uso dell'immagine se l'allievo acconsente, e spunta sì o no per l'invio di una newsletter da parte della scuola all'allievo. Clicca su \"Fase successiva\"."
+          - title: "Fase 3: scegliere un'attività"
+            paragraphs:
+              - "Seleziona una o più attività in base alla scelta dell'allievo cliccando sul pulsante \"+\" dell'attività. Il prezzo visualizzato non corrisponde all'importo che l'allievo dovrà pagare. Questo prezzo è indicativo e corrisponde al prezzo più alto di un'attività all'interno di una famiglia di attività. Ad esempio: se abbiamo una famiglia di attività CHITARRA con due attività, Chitarra 1h con un prezzo di 350 € e Chitarra collettiva con un prezzo di 450 €, il prezzo visualizzato sarà 450 €. Il prezzo verrà rivisto in base alla scelta di pagamento dell'allievo e alle eventuali tariffe agevolate presenti nella sua pagina dei pagamenti. Clicca su \"Fase successiva\"."
+          - title: "Fase 4: inserire le preferenze orarie dell'allievo"
+            paragraphs:
+              - "Questa fase è facoltativa. Puoi inserire le preferenze orarie dell'allievo per trovare più facilmente corsi compatibili con il suo orario e con il tuo planning dei corsi. Per aggiungere le sue disponibilità, inserisci il giorno e la fascia oraria, poi clicca su \"Crea la disponibilità\". Ripeti l'operazione quante volte necessario. Poi clicca su \"Fase successiva\"."
+          - title: "Finalizzare l'iscrizione"
+            paragraphs:
+              - "Questo è un riepilogo della tua iscrizione. Se vuoi modificare delle informazioni, puoi tornare alle fasi precedenti cliccando su \"Fase precedente\" in basso a destra dello schermo oppure sul nome della fase nella timeline. Puoi lasciare un commento sul riepilogo dell'iscrizione. Per terminare l'iscrizione, clicca su \"Termina l'iscrizione\"."
       - id: comment-parametrer-les-dates-d-inscriptions
         title: "Come impostare le date di iscrizione"
+        steps:
+          - title: "Apertura delle iscrizioni"
+            paragraphs:
+              - "Per aprire le iscrizioni, vai alla pagina \"Gestione delle stagioni\" nel menu \"Planning\"."
+          - title: "Modificare la stagione interessata"
+            paragraphs:
+              - "Per gestire le iscrizioni di una stagione, clicca sul pulsante \"Modifica\" della stagione da configurare."
+          - title: "Impostare le date di iscrizione"
+            paragraphs:
+              - "Per impostare le date di iscrizione di un anno scolastico, devi inserire queste informazioni. La data di apertura delle re-iscrizioni: apre l'iscrizione agli allievi già iscritti a un'attività nell'anno scolastico precedente. La data di apertura delle nuove iscrizioni: apre l'iscrizione ai futuri allievi. La data di chiusura delle iscrizioni: dopo questa data gli allievi non potranno più iscriversi a questo anno scolastico. La data di convalida del planning da parte degli insegnanti: gli insegnanti hanno tempo fino a questa data per dare la propria disponibilità e convalidare il proprio planning."
       - id: comment-parametrer-l-inscription-d-une-activite
         title: "Come impostare l'iscrizione a un'attività"
         steps:
@@ -265,6 +307,16 @@ categories:
     articles:
       - id: presentation-des-utilisateurs
         title: "Presentazione degli utenti"
+        steps:
+          - title: "Il membro del team didattico (amministratore)"
+            paragraphs:
+              - "L'amministratore ha accesso a tutte le funzionalità della piattaforma. Può: aggiungere utenti (membri del team didattico, insegnanti e allievi), aggiungere attività musicali, gestire i soci, gestire le richieste di iscrizione e le nuove iscrizioni, gestire il planning dei corsi, monitorare i pagamenti, aggiungere aule, monitorare le valutazioni e gestire le informazioni della sua scuola."
+          - title: "L'allievo"
+            paragraphs:
+              - "Può accedere al proprio profilo e alle proprie richieste di iscrizione."
+          - title: "L'insegnante"
+            paragraphs:
+              - "Può accedere al proprio profilo, al proprio planning, ai propri fogli presenze, alle proprie disponibilità e alle proprie valutazioni."
       - id: ajouter-des-utilisateurs
         title: "Aggiungere utenti"
         steps:
@@ -303,12 +355,50 @@ categories:
               - "Dal menu Comunità, clicca su Utenti. Clicca sul pulsante \"Importa utenti\" in alto a destra dello schermo."
       - id: ajouter-un-membre-de-sa-famille
         title: "Aggiungere un familiare"
+        steps:
+          - title: "Aggiungere una persona da contattare, un pagante o un tutore legale"
+            paragraphs:
+              - "Il raggruppamento familiare permette di definire un pagante, un tutore legale e un familiare da contattare in via prioritaria. Esempio: se un allievo è minorenne, puoi indicare i suoi genitori o i suoi nonni. Se più figli della stessa famiglia sono allievi, puoi creare un raggruppamento familiare dalla soluzione."
+          - title: "Aggiungere un familiare"
+            paragraphs:
+              - "Clicca sul pulsante \"Aggiungi un membro\" dalla pagina del profilo dell'allievo o del genitore (o altra persona) interessato. Il legame familiare può essere creato nei due sensi: dall'allievo al genitore oppure dal genitore (o altra persona) all'allievo."
+          - title: "Inserire le informazioni del contatto"
+            paragraphs:
+              - "Inserisci il cognome, il nome e la data di nascita della persona. Se la persona non esiste in Elvis, aggiungila inserendo le sue informazioni. Clicca sul pulsante \"Usa il profilo\"."
+          - title: "Indicare la relazione con l'allievo"
+            paragraphs:
+              - "Inserisci il legame familiare dell'allievo e le informazioni del contatto. Puoi indicare se il contatto è pagante, rappresentante legale, la prima persona da contattare e se accompagna l'allievo a scuola."
       - id: comment-reinitialiser-son-mot-de-passe-oublie
         title: "Come reimpostare la password dimenticata"
+        steps:
+          - title: "Come reimpostare la password"
+            paragraphs:
+              - "Nella pagina di accesso, clicca su \"Password dimenticata?\"."
+          - title: "Come reimpostare la tua password"
+            paragraphs:
+              - "Puoi reimpostarla inserendo il tuo cognome, il tuo nome e la tua data di nascita, oppure la tua email o il tuo numero di socio. Clicca sul pulsante \"Invia un'email di recupero\". Riceverai un'email che ti permetterà di cambiare password."
       - id: comment-gerer-les-adhesions
         title: "Come gestire i tesseramenti"
+        steps:
+          - title: "La gestione dei tesseramenti"
+            paragraphs:
+              - "Se la tua scuola è un'associazione, i tuoi membri possono essere soci e puoi creare dei tesseramenti in Elvis. Un tesseramento viene creato in questi due casi: alla creazione di un utente di tipo socio e all'iscrizione di un allievo a un'attività."
+          - title: "Creare un tesseramento"
+            paragraphs:
+              - "Clicca su \"Utenti\" nel menu \"Comunità\"."
+          - title: "Creare un tesseramento"
+            paragraphs:
+              - "Clicca sul pulsante \"Crea un utente\" in alto a destra dello schermo."
+          - title: "Creare un tesseramento"
+            paragraphs:
+              - "Compila i seguenti campi: cognome, nome, data di nascita, email, password. Spunta la casella \"Socio\". Spunta la casella \"Invia un'email di conferma\" se vuoi che la persona riceva un'email che la avvisa della creazione del suo account su Elvis. Clicca sul pulsante \"Crea\"."
       - id: exporter-la-liste-de-tous-les-eleves
         title: "Esportare l'elenco di tutti gli allievi"
+        intro: "Clicca sul menu \"Planning\" e poi su \"Elenco dei corsi\"."
+        steps:
+          - title: "Esportare l'elenco degli allievi"
+            paragraphs:
+              - "Clicca sul secondo pulsante in alto a sinistra. Esporterai queste informazioni per tutti gli allievi in formato CSV: il n. socio, il cognome, il nome, il sesso, l'età, l'indirizzo email, l'indirizzo postale, il n. di telefono, il nome del tutore legale, il cognome del tutore legale e il n. di telefono del tutore legale."
       - id: ajouter-un-payeur-a-un-eleve
         title: "Aggiungere un pagante a un allievo"
       - id: attribuer-des-activites-a-un-professeur

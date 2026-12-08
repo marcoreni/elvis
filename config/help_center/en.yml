@@ -126,8 +126,50 @@ categories:
     articles:
       - id: comment-gerer-les-inscriptions-a-un-cours
         title: "How to manage registrations for a course"
+        steps:
+          - title: "Registrations"
+            paragraphs:
+              - "Registration takes place in three stages. When registrations open, students are invited to register on Elvis: they choose the activity they want and submit their availability. Teachers, for their part, enter their availability from their own interface. Teaching team members create the courses on Elvis based on teachers' availability, then process the enrollment requests so that every student is assigned a course. There are two ways to register a student for a course:"
+          - title: "The student registers from their own interface"
+            paragraphs:
+              - "Students can register directly from the solution."
+          - title: "The student already has an account"
+            paragraphs:
+              - "They just need to enter their email address or member number and their password, then click \"Log in\"."
+          - title: "Registering a student as a teaching team member"
+            paragraphs:
+              - "To register a student, click \"New registration\" from the \"Registrations\" menu."
+          - title: "Select a season"
+            paragraphs:
+              - "At the top, select the school year for which you want to register the student."
+          - title: "Step 1: select or create a student"
+            paragraphs:
+              - "Enter the student's last name and first name. If the student already exists, select them; otherwise create them. Then click \"Next step\"."
+          - title: "Step 2: enter the student's information"
+            paragraphs:
+              - "In this step, fill in the information requested. General information: date of birth, gender. Contact information: tick the box if the student is a payer, then enter the email, phone number and address."
+              - "You can enter additional information: tick the box if the student is a teacher, tick the consent box if the student agrees, tick yes or no for the image use authorization if the student agrees, and tick yes or no for the school sending a newsletter to the student. Click \"Next step\"."
+          - title: "Step 3: choose an activity"
+            paragraphs:
+              - "Select one or more activities according to the student's choice by clicking the \"+\" button of the activity. The price displayed is not the amount the student will pay. It is an indicative price and corresponds to the highest price of an activity in an activity family. For example: if we have a GUITAR activity family with two activities, Guitar 1h priced at €350 and Group guitar priced at €450, the price displayed will be €450. The price will be adjusted according to the student's payment choice and any preferential rates on their payments page. Click \"Next step\"."
+          - title: "Step 4: enter the student's time preferences"
+            paragraphs:
+              - "This step is optional. You can enter the student's time preferences to more easily find courses that fit their schedule and your course planning. To add their availability, enter the day and the time range, then click \"Create availability\". Repeat as many times as needed. Then click \"Next step\"."
+          - title: "Finalize the registration"
+            paragraphs:
+              - "This is a summary of your registration. If you want to change any information, you can go back to the previous steps by clicking \"Previous step\" at the bottom right of your screen or the name of the step in the timeline. You can leave a comment on the registration summary. To complete the registration, click \"Finish registration\"."
       - id: comment-parametrer-les-dates-d-inscriptions
         title: "How to set the registration dates"
+        steps:
+          - title: "Opening registrations"
+            paragraphs:
+              - "To open registrations, go to the \"Season management\" page in the \"Planning\" menu."
+          - title: "Edit the relevant season"
+            paragraphs:
+              - "To manage a season's registrations, click the \"Edit\" button on the season you want to configure."
+          - title: "Set the registration dates"
+            paragraphs:
+              - "To set the registration dates for a school year, you must fill in this information. The re-registration opening date: opens registration to students already enrolled in an activity in the previous school year. The new registration opening date: opens registration to prospective students. The registration closing date: students can no longer register for this school year after this date. The planning validation date for teachers: teachers have until this date to provide their availability and validate their planning."
       - id: comment-parametrer-l-inscription-d-une-activite
         title: "How to configure registration for an activity"
         steps:
@@ -265,6 +307,16 @@ categories:
     articles:
       - id: presentation-des-utilisateurs
         title: "Users overview"
+        steps:
+          - title: "The teaching team member (administrator)"
+            paragraphs:
+              - "The administrator has access to all the platform's features. They can: add users (teaching team members, teachers and students), add music activities, manage members, manage enrollment requests and new registrations, manage the course planning, track payments, add rooms, track evaluations and manage their school's information."
+          - title: "The student"
+            paragraphs:
+              - "They can access their profile and their enrollment requests."
+          - title: "The teacher"
+            paragraphs:
+              - "They can access their profile, their planning, their attendance sheets, their availability and their evaluations."
       - id: ajouter-des-utilisateurs
         title: "Add users"
         steps:
@@ -303,12 +355,50 @@ categories:
               - "From the Community menu, click Users. Click the \"Import users\" button at the top right of your screen."
       - id: ajouter-un-membre-de-sa-famille
         title: "Add a family member"
+        steps:
+          - title: "Add a contact person, a payer or a legal guardian"
+            paragraphs:
+              - "Family grouping lets you designate a payer, a legal guardian and a family member to contact first. Example: if a student is a minor, you can enter their parents or grandparents. If several children from the same family are students, you can group them as a family from the solution."
+          - title: "Add a family member"
+            paragraphs:
+              - "Click the \"Add a member\" button from the profile page of the relevant student or parent (or other person). The family link can be made in both directions: from the student to the parent, or from the parent (or other person) to the student."
+          - title: "Fill in the contact's information"
+            paragraphs:
+              - "Enter the person's last name, first name and date of birth. If the person does not exist in Elvis, add them by filling in their information. Click the \"Use profile\" button."
+          - title: "Indicate the relationship with the student"
+            paragraphs:
+              - "Enter the student's family link and the contact's information. You can indicate whether the contact is a payer, a legal representative, the first person to contact, and whether they accompany the student to school."
       - id: comment-reinitialiser-son-mot-de-passe-oublie
         title: "How to reset a forgotten password"
+        steps:
+          - title: "How to reset your password"
+            paragraphs:
+              - "On the login page, click \"Forgot your password?\"."
+          - title: "How to reset your password"
+            paragraphs:
+              - "You can reset it by entering your last name, first name and date of birth, or alternatively your email or your member number. Click the \"Send a recovery email\" button. You will receive an email that lets you change your password."
       - id: comment-gerer-les-adhesions
         title: "How to manage memberships"
+        steps:
+          - title: "Managing memberships"
+            paragraphs:
+              - "If your school is an association, your members can be members and you can create memberships in Elvis. A membership is created in these two cases: when a user of the member type is created, and when a student is registered for an activity."
+          - title: "Create a membership"
+            paragraphs:
+              - "Click \"Users\" in the \"Community\" menu."
+          - title: "Create a membership"
+            paragraphs:
+              - "Click the \"Create a user\" button at the top right of your screen."
+          - title: "Create a membership"
+            paragraphs:
+              - "Fill in the following fields: last name, first name, date of birth, email, password. Tick the \"Member\" box. Tick the \"Send a confirmation email\" box if you want the person to receive an email notifying them that their account has been created on Elvis. Click the \"Create\" button."
       - id: exporter-la-liste-de-tous-les-eleves
         title: "Export the list of all students"
+        intro: "Click the \"Plannings\" menu, then \"Course list\"."
+        steps:
+          - title: "Export the list of students"
+            paragraphs:
+              - "Click the second button at the top left. You will export this information for all students in CSV format: member no., last name, first name, gender, age, email address, postal address, phone number, legal guardian's first name, legal guardian's last name and legal guardian's phone number."
       - id: ajouter-un-payeur-a-un-eleve
         title: "Add a payer to a student"
       - id: attribuer-des-activites-a-un-professeur

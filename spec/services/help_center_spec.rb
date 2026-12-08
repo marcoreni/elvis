@@ -40,4 +40,25 @@ RSpec.describe HelpCenter do
       expect(outline(described_class.content(locale))).to eq(expected), "#{locale} drifted from fr"
     end
   end
+
+  describe "placeholder articles" do
+    let(:expected_placeholders) do
+      %w[
+        gerer-les-paiements-d-un-utilisateur gerer-les-paiements-des-utilisateurs
+        exporter-les-reglements-format-csv ajouter-un-payeur ajouter-un-payeur-a-un-eleve
+      ]
+    end
+
+    %w[fr en it].each do |locale|
+      it "leaves exactly the 6 planning articles and 5 payment articles as placeholders in #{locale}" do
+        categories = described_class.content(locale)["categories"]
+        articles = categories.flat_map { |c| c["articles"] }
+        placeholder_ids = articles.select { |a| described_class.coming_soon?(a) }.map { |a| a["id"] }
+        planning_ids = categories.find { |c| c["id"] == "planning" }["articles"].map { |a| a["id"] }
+
+        expect(placeholder_ids).to match_array(planning_ids + expected_placeholders)
+        expect(planning_ids.size).to eq(6)
+      end
+    end
+  end
 end
