@@ -169,6 +169,73 @@ RSpec.describe "Hardcoded French strings from manual QA now respect the active l
     end
   end
 
+  describe "formula labels (models.formule.label / models.formule.included_in)" do
+    let(:activity_ref) do
+      FactoryBot.create(:activity_ref, activity_ref_kind: FactoryBot.create(:activity_ref_kind), label: "Violon")
+    end
+    let(:formule) do
+      f = Formule.new(name: "Duo Instrumental", number_of_items: 1)
+      f.save!(validate: false)
+      f
+    end
+    let(:activity_hash) do
+      { "id" => 555, "activity_ref" => { "id" => activity_ref.id, "label" => activity_ref.label,
+                                         "kind" => activity_ref.kind },
+        "intended_nb_lessons" => 1 }
+    end
+    let(:act_hash) do
+      { "activity_id" => 42, "user_id" => user.id, "id" => 7, "activity" => activity_hash,
+        "user" => { "id" => user.id, "first_name" => user.first_name, "last_name" => user.last_name },
+        "payment_location" => nil }
+    end
+    let(:des_hash) do
+      { "activity_id" => 42, "id" => 999, "formula_id" => formule.id, "prorata" => nil,
+        "pricing_category_id" => nil,
+        "activity_application" => { "user_id" => user.id, "stopped_at" => nil } }
+    end
+
+    # The formula branch of generate_data_for_payment_summary_table is dead code today: desired
+    # activities never actually carry a "formula_id" key (the real field is "formule_id"), and even
+    # if they did, `Formula.find` would raise (the model is `Formule`) -- see docs/KnownIssues.md.
+    # This test drives the branch directly with crafted data and stubs around those unrelated bugs
+    # so it can exercise just the label-building logic this fix touches.
+    def formula_labels
+      controller = PaymentsController.new
+      controller.instance_variable_set(:@desired_activities, { season.id.to_s => [des_hash] })
+      controller.instance_variable_set(:@activities_json, [act_hash])
+      controller.instance_variable_set(:@options, [])
+      controller.instance_variable_set(:@adhesions, [])
+      allow(controller).to receive(:calculate_formula_price).and_return(123.45)
+      stub_const("Formula", Formule)
+      controller.send(:generate_data_for_payment_summary_table, season.id).pluck(:activity)
+    end
+
+    it "has genuinely distinct fr/en copy" do
+      expect(I18n.t("models.formule.label", formula: "X", name: "Y", locale: :fr))
+        .not_to eq(I18n.t("models.formule.label", formula: "X", name: "Y", locale: :en))
+      expect(I18n.t("models.formule.included_in", activity: "A", kind: "K", formula: "X", locale: :fr))
+        .not_to eq(I18n.t("models.formule.included_in", activity: "A", kind: "K", formula: "X", locale: :en))
+    end
+
+    it "labels the formula and its included activity in English" do
+      I18n.with_locale(:en) do
+        labels = formula_labels
+        expect(labels).to include("Ada Lovelace's Duo Instrumental formula")
+        expect(labels).to include("Violon (#{activity_ref.kind}) - Included in the Duo Instrumental formula")
+        expect(labels.join).not_to include("Formule")
+        expect(labels.join).not_to include("Inclus dans")
+      end
+    end
+
+    it "labels the formula and its included activity in French" do
+      I18n.with_locale(:fr) do
+        labels = formula_labels
+        expect(labels).to include("Formule Duo Instrumental de Ada Lovelace")
+        expect(labels).to include("Violon (#{activity_ref.kind}) - Inclus dans formule Duo Instrumental")
+      end
+    end
+  end
+
   # payments/bill.html.erb is a French-only document, so PaymentsController#show's PDF branch
   # pins the label builder to :fr whatever the admin's locale. The PDF itself is not rendered
   # (render is stubbed); only the @data that would feed the template is inspected.
