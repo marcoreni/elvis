@@ -12,7 +12,10 @@ require "rails_helper"
 #     model is `Formule`.
 #   - `calculate_formula_price` read `formula.fixed_price`/`formula.price`/`formula.discount_percent`,
 #     none of which are columns on `formules` -- the real per-season/pricing-category price lives
-#     on `FormulePricing`.
+#     on `FormulePricing`, scoped to that specific formula via `formula.formule_pricings`.
+#   - Grouping was keyed by formula id alone; since `@desired_activities` is built family-wide, two
+#     family members sharing the same formula would collapse into a single row attributed to only
+#     one of them. Grouping is now keyed by (formula id, user id).
 # Exercised through POST /payments/send_upcoming_payment_mail, the same real path used by the
 # sibling option-activities regression spec.
 RSpec.describe "Payments#send_upcoming_payment_mail / formula activities", type: :request do
@@ -152,5 +155,99 @@ RSpec.describe "Payments#send_upcoming_payment_mail / formula activities", type:
     expect(response).to have_http_status(:ok)
     formula_row = data.find { |d| d[:isFormula] }
     expect(formula_row[:due_total]).to eq(0)
+  end
+
+  context "when a second family member shares the same formula" do
+    let(:sibling) do
+      FactoryBot.create(:user, email: "formula-activities-sibling@example.com",
+                               first_name: "Sibling", last_name: "FormulaActivitiesSpec")
+    end
+
+    let!(:family_link) do
+      FamilyMemberUser.create!(user: payer, member: sibling, season: season, link: "frère", is_paying_for: false)
+    end
+
+    let!(:sibling_activity_application) do
+      ActivityApplication.create!(
+        user: sibling, season: season, activity_application_status: activity_application_status,
+        formule_id: formule.id
+      )
+    end
+
+    let!(:sibling_desired_activity) do
+      DesiredActivity.create!(
+        activity_ref: activity_ref,
+        activity_application: sibling_activity_application,
+        pricing_category: pricing_category,
+        activity: activity,
+        is_validated: true
+      )
+    end
+
+    let!(:sibling_student) { Student.create!(user: sibling, activity: activity) }
+
+    it "gives each family member their own formula row instead of merging them into one" do
+      data = capture_generated_data_for(user: payer, season: season)
+
+      expect(response).to have_http_status(:ok)
+
+      formula_rows = data.select { |d| d[:isFormula] }
+      expect(formula_rows.size).to eq(2)
+
+      by_student = formula_rows.index_by { |d| d[:studentId] }
+      expect(by_student.keys).to contain_exactly(payer.id, sibling.id)
+      expect(by_student[payer.id][:formula_activities]).to eq([desired_activity.id])
+      expect(by_student[sibling.id][:formula_activities]).to eq([sibling_desired_activity.id])
+      expect(by_student[payer.id][:due_total]).to eq(300.0)
+      expect(by_student[sibling.id][:due_total]).to eq(300.0)
+    end
+  end
+
+  context "when a formula groups activities under different pricing categories" do
+    let(:other_activity_ref) do
+      FactoryBot.create(:activity_ref, activity_ref_kind: activity_ref_kind, label: "Solfège")
+    end
+    let(:other_activity) do
+      Activity.create!(time_interval: time_interval, activity_ref: other_activity_ref, room: room, location: location)
+    end
+    let(:other_pricing_category) do
+      PricingCategory.create!(name: "Tarif formula activities spec bis", is_a_pack: false)
+    end
+
+    let!(:two_item_formule) do
+      f = Formule.new(name: "Trio Instrumental", number_of_items: 2)
+      f.formule_items.build(item: activity_ref)
+      f.formule_items.build(item: other_activity_ref)
+      f.save!
+      f
+    end
+
+    let!(:matching_formule_pricing) do
+      FormulePricing.create!(
+        formule: two_item_formule, pricing_category: other_pricing_category, from_season: season, price: 500.0
+      )
+    end
+
+    before do
+      activity_application.update!(formule_id: two_item_formule.id)
+
+      DesiredActivity.create!(
+        activity_ref: other_activity_ref,
+        activity_application: activity_application,
+        pricing_category: other_pricing_category,
+        activity: other_activity,
+        is_validated: true
+      )
+      Student.create!(user: payer, activity: other_activity)
+    end
+
+    it "finds the matching FormulePricing even when it isn't the first item's pricing category" do
+      data = capture_generated_data_for(user: payer, season: season)
+
+      expect(response).to have_http_status(:ok)
+      formula_row = data.find { |d| d[:isFormula] }
+      expect(formula_row[:formulaId]).to eq(two_item_formule.id)
+      expect(formula_row[:due_total]).to eq(500.0)
+    end
   end
 end

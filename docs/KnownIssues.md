@@ -666,6 +666,23 @@ affects every bare `<select className="form-control">` in the app (several more 
 `:309`, `:340`, `:458`), not just this one — a global CSS nit tied to the still-pending Bootstrap 4→5
 migration rather than a one-off.
 
+### PaymentHelper's payment-summary path has no formula handling at all
+
+`PaymentHelper.generate_payer_payment_summary_data` (`app/helpers/payment_helper.rb`) — described
+elsewhere as the "optimized equivalent" of
+`PaymentsController#generate_data_for_payment_summary_table` (see the comment at
+`user_payments_controller.rb:30`) — never groups activities by `Formule`/`formule_id` at all; every
+activity is priced individually via `ActivityRefPricing`, formula or not. Found while fixing the
+sibling "Dead formula branch" bug in `PaymentsController` (see that fix's PR). Two real callers are
+affected: `UserPaymentsController#get_data_for_season` (what a formula-enrolled user sees on their
+own payment summary page — it will disagree with the admin-facing PDF/mail now that those are
+fixed) and, more seriously, `SyncDuePaymentWithPayerTermsJob` (`app/jobs/
+sync_due_payment_with_payer_terms_job.rb:18`), which uses this same helper to actually create
+`DuePayment` records — so the real amount billed to a formula-enrolled user still ignores their
+formula's price. Porting the fix is a separate, larger body of work (another code path, plus a job
+that touches real billing records) and needs its own scoping/tests rather than a drive-by change —
+flagging for a deliberate follow-up rather than guessing at it here.
+
 ### A few smaller items
 
 - Civility/title options (`frontend/components/userForm/GeneralInfos.jsx:12`, `genders = [{value:

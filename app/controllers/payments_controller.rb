@@ -1036,9 +1036,12 @@ class PaymentsController < ApplicationController
       next unless des
 
       if des["activity_application"]["formule_id"].present?
-        formula_id = des["activity_application"]["formule_id"]
-        formula_activities[formula_id] ||= []
-        formula_activities[formula_id] << { act: act, des: des, activity: a }
+        # Keyed by (formula, user) rather than just formula: @desired_activities is built
+        # family-wide, so two different family members enrolled in the same Formule would
+        # otherwise collapse into a single row attributed to only one of them.
+        formula_key = [des["activity_application"]["formule_id"], des["activity_application"]["user_id"]]
+        formula_activities[formula_key] ||= []
+        formula_activities[formula_key] << { act: act, des: des, activity: a }
       else
 
         activity_nb_lessons = a["intended_nb_lessons"]
@@ -1072,11 +1075,11 @@ class PaymentsController < ApplicationController
       end
     end
 
-    formula_activities.each do |formula_id, activities|
+    formula_activities.each do |(formula_id, _user_id), activities|
       formula = Formule.find(formula_id)
       user = activities.first[:act]["user"]
 
-      formula_price = calculate_formula_price(activities, season_id)
+      formula_price = calculate_formula_price(formula, activities, season_id)
 
       data.push({
                   id: 0,
@@ -1232,13 +1235,13 @@ class PaymentsController < ApplicationController
     data
   end
 
-  def calculate_formula_price(activities, season_id)
-    pricing_category_id = activities.first[:des]["pricing_category_id"]
+  def calculate_formula_price(formula, activities, season_id)
+    pricing_category_ids = activities.map { |item| item[:des]["pricing_category_id"] }.compact.uniq
 
-    formule_pricing = FormulePricing
-                      .for_season_id(season_id)
-                      .for_pricing_category_id(pricing_category_id)
-                      .first
+    formule_pricing = formula.formule_pricings
+                             .for_season_id(season_id)
+                             .where(pricing_category_id: pricing_category_ids)
+                             .first
 
     formule_pricing&.price || 0
   end
