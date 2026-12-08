@@ -71,9 +71,15 @@ RSpec.describe "Navigation menu submenu collapse classes", type: :request do
       parent_item.add(leaf_item)
       Elvis::MenuManager.insert_menu_item :my_menu, parent_item
 
-      example.run
-
-      Elvis::MenuManager.get_menu(:my_menu)&.delete(parent_item)
+      begin
+        example.run
+      ensure
+        # Elvis::MenuManager.menus is a process-global registry (lib/elvis/menu_manager.rb), not
+        # reset between examples -- an `ensure` here (rather than a plain post-`example.run`
+        # statement) keeps a crashed/interrupted example from permanently leaking this fake item
+        # into :my_menu for every later spec in the same process.
+        Elvis::MenuManager.get_menu(:my_menu)&.delete(parent_item)
+      end
     end
 
     it "does not collapse #profile-menu's submenu" do
@@ -84,8 +90,10 @@ RSpec.describe "Navigation menu submenu collapse classes", type: :request do
       profile_menu = doc.at_css("#profile-menu")
       expect(profile_menu).not_to be_nil
 
+      # `.//` (not `//`), or Nokogiri ignores profile_menu as context and searches the whole
+      # document from its root -- matching this caption anywhere on the page, not just here.
       label = profile_menu.at_xpath(
-        "//span[@class='nav-label'][normalize-space(text())='Nav Collapse Test Parent']"
+        ".//span[@class='nav-label'][normalize-space(text())='Nav Collapse Test Parent']"
       )
       li = label&.ancestors("li")&.first
       submenu_ul = li&.at_xpath("./ul")
