@@ -666,15 +666,6 @@ affects every bare `<select className="form-control">` in the app (several more 
 `:309`, `:340`, `:458`), not just this one — a global CSS nit tied to the still-pending Bootstrap 4→5
 migration rather than a one-off.
 
-### Sidebar menu flashes fully expanded before collapsing to the active section
-
-`app/views/layouts/application.html.erb:42`'s `<ul class="nav metismenu" id="side-menu">` renders all
-submenus with no `collapse`/`in` classes server-side; `frontend/inspinia/js/inspinia.js:20`'s
-`$('#side-menu').metisMenu()` only collapses non-active sections once it runs client-side, after the
-page has already painted everything open. Visible on every full page load (this app has no client-side
-routing, so this happens on every navigation). Fix would be rendering the correct `collapse`/`collapse
-in` classes server-side per the active section up front, instead of relying on post-render JS.
-
 ### Remaining hardcoded French labels in the payment summary builder
 
 `"Formule #{formula.name} de <first> <last>"` (`payments_controller.rb:1083`) and

@@ -24,7 +24,7 @@
   end
 %>
 
-<% def render_menu(items) %>
+<% def render_menu(items, metismenu: false) %>
 
   <%
     format_dropdown_menu = -> (menu_title, menu_logo, menu_leaves){
@@ -52,7 +52,7 @@
 
           dropdown_menu = format_dropdown_menu. (item.caption, item.icon, leaves)
         %>
-        <%= render_menu_item dropdown_menu[:url_parts], dropdown_menu[:title], dropdown_menu[:logo], dropdown_menu[:links], sub_menus.map {|subMenu| format_dropdown_menu.(subMenu.caption, subMenu.icon, subMenu.children)} %>
+        <%= render_menu_item dropdown_menu[:url_parts], dropdown_menu[:title], dropdown_menu[:logo], dropdown_menu[:links], sub_menus.map {|subMenu| format_dropdown_menu.(subMenu.caption, subMenu.icon, subMenu.children)}, false, metismenu: metismenu %>
       <%end%>
 
     <% elsif item.parent.nil? && item.children.empty? %>
