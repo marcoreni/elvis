@@ -666,19 +666,22 @@ affects every bare `<select className="form-control">` in the app (several more 
 `:309`, `:340`, `:458`), not just this one — a global CSS nit tied to the still-pending Bootstrap 4→5
 migration rather than a one-off.
 
-### Dead formula branch in the payment summary builder
+### PaymentHelper's payment-summary path has no formula handling at all
 
-`PaymentsController#generate_data_for_payment_summary_table`'s `formula_activities` block
-(`payments_controller.rb:1038-1120`) is unreachable and would crash if it were reached: the guard
-checks `des["formula_id"]`, but nothing ever sets that key (the real field, set by
-`activities_applications_controller.rb:935`, is `formule_id`); and even with a matching id, the
-branch calls `Formula.find` — no such constant exists, the model is `Formule` — raising `NameError`.
-`calculate_formula_price` (`:1235`) would then fail too: it reads `formula.fixed_price`,
-`formula.price` and `formula.discount_percent`, none of which are columns on `formules`
-(`db/schema.rb:564`). Likely an abandoned feature, out of scope to fix here. The branch's two
-activity labels are now i18n'd (`models.formule.label`/`models.formule.included_in`); their
-regression spec drives the method directly with `stub_const("Formula", Formule)` and a stubbed
-`calculate_formula_price` to route around these bugs.
+`PaymentHelper.generate_payer_payment_summary_data` (`app/helpers/payment_helper.rb`) — described
+elsewhere as the "optimized equivalent" of
+`PaymentsController#generate_data_for_payment_summary_table` (see the comment at
+`user_payments_controller.rb:30`) — never groups activities by `Formule`/`formule_id` at all; every
+activity is priced individually via `ActivityRefPricing`, formula or not. Found while fixing the
+sibling "Dead formula branch" bug in `PaymentsController` (see that fix's PR). Two real callers are
+affected: `UserPaymentsController#get_data_for_season` (what a formula-enrolled user sees on their
+own payment summary page — it will disagree with the admin-facing PDF/mail now that those are
+fixed) and, more seriously, `SyncDuePaymentWithPayerTermsJob` (`app/jobs/
+sync_due_payment_with_payer_terms_job.rb:18`), which uses this same helper to actually create
+`DuePayment` records — so the real amount billed to a formula-enrolled user still ignores their
+formula's price. Porting the fix is a separate, larger body of work (another code path, plus a job
+that touches real billing records) and needs its own scoping/tests rather than a drive-by change —
+flagging for a deliberate follow-up rather than guessing at it here.
 
 ### A few smaller items
 

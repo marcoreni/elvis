@@ -189,16 +189,13 @@ RSpec.describe "Hardcoded French strings from manual QA now respect the active l
         "payment_location" => nil }
     end
     let(:des_hash) do
-      { "activity_id" => 42, "id" => 999, "formula_id" => formule.id, "prorata" => nil,
+      { "activity_id" => 42, "id" => 999, "prorata" => nil,
         "pricing_category_id" => nil,
-        "activity_application" => { "user_id" => user.id, "stopped_at" => nil } }
+        "activity_application" => { "user_id" => user.id, "stopped_at" => nil, "formule_id" => formule.id } }
     end
 
-    # The formula branch of generate_data_for_payment_summary_table is dead code today: desired
-    # activities never actually carry a "formula_id" key (the real field is "formule_id"), and even
-    # if they did, `Formula.find` would raise (the model is `Formule`) -- see docs/KnownIssues.md.
-    # This test drives the branch directly with crafted data and stubs around those unrelated bugs
-    # so it can exercise just the label-building logic this fix touches.
+    # This test drives the branch directly with crafted data, stubbing only the unrelated price
+    # calculation, so it can exercise just the label-building logic this fix touches.
     def formula_labels
       controller = PaymentsController.new
       controller.instance_variable_set(:@desired_activities, { season.id.to_s => [des_hash] })
@@ -206,7 +203,6 @@ RSpec.describe "Hardcoded French strings from manual QA now respect the active l
       controller.instance_variable_set(:@options, [])
       controller.instance_variable_set(:@adhesions, [])
       allow(controller).to receive(:calculate_formula_price).and_return(123.45)
-      stub_const("Formula", Formule)
       controller.send(:generate_data_for_payment_summary_table, season.id).pluck(:activity)
     end
 
