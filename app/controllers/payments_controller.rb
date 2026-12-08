@@ -1035,10 +1035,13 @@ class PaymentsController < ApplicationController
       end
       next unless des
 
-      if des["formula_id"].present?
-        formula_id = des["formula_id"]
-        formula_activities[formula_id] ||= []
-        formula_activities[formula_id] << { act: act, des: des, activity: a }
+      if des["activity_application"]["formule_id"].present?
+        # Keyed by (formula, user) rather than just formula: @desired_activities is built
+        # family-wide, so two different family members enrolled in the same Formule would
+        # otherwise collapse into a single row attributed to only one of them.
+        formula_key = [des["activity_application"]["formule_id"], des["activity_application"]["user_id"]]
+        formula_activities[formula_key] ||= []
+        formula_activities[formula_key] << { act: act, des: des, activity: a }
       else
 
         activity_nb_lessons = a["intended_nb_lessons"]
@@ -1072,8 +1075,12 @@ class PaymentsController < ApplicationController
       end
     end
 
-    formula_activities.each do |formula_id, activities|
-      formula = Formula.find(formula_id)
+    formulas_by_id = Formule.includes(:formule_pricings)
+                            .where(id: formula_activities.keys.map(&:first).uniq)
+                            .index_by(&:id)
+
+    formula_activities.each do |(formula_id, _user_id), activities|
+      formula = formulas_by_id[formula_id]
       user = activities.first[:act]["user"]
 
       formula_price = calculate_formula_price(formula, activities, season_id)
@@ -1233,29 +1240,21 @@ class PaymentsController < ApplicationController
   end
 
   def calculate_formula_price(formula, activities, season_id)
-    return formula.price if formula.fixed_price
+    pricing_category_ids = activities.map { |item| item[:des]["pricing_category_id"] }.compact.uniq
 
-    total = 0
-    activities.each do |item|
-      a = item[:activity]
-      des = item[:des]
-
-      activity_nb_lessons = a["intended_nb_lessons"]
-
-      activity_ref_pricing = ActivityRefPricing
+    # A formula's desired activities can legitimately span more than one pricing_category_id
+    # (each activity's pricing category is chosen independently -- see DesiredActivityController).
+    # When more than one of those categories has its own priced FormulePricing row for this
+    # formula/season, pick the highest price, matching the precedent set by
+    # FormulesMaxPriceCalculator/Formule#display_price, which already resolve a formula's
+    # multi-category price to the max across its pricing categories for a season.
+    formule_pricing = formula.formule_pricings
                              .for_season_id(season_id)
-                             .for_activity_ref_id(a["activity_ref"]["id"])
-                             .for_pricing_category_id(des["pricing_category_id"])
+                             .for_pricing_category_id(pricing_category_ids)
+                             .order(price: :desc)
                              .first
 
-      if activity_ref_pricing&.price
-        activity_price = ((activity_ref_pricing.price / activity_nb_lessons) * (des["prorata"] || activity_nb_lessons)).round(2)
-        total += activity_price
-      end
-    end
-
-    discount_amount = (total * formula.discount_percent / 100).round(2)
-    total - discount_amount
+    formule_pricing&.price || 0
   end
 
   def generate_activities_data_for_action(user)
