@@ -1080,7 +1080,8 @@ class PaymentsController < ApplicationController
 
       data.push({
                   id: 0,
-                  activity: "Formule #{formula.name} de #{user['first_name']} #{user['last_name']}",
+                  activity: I18n.t("models.formula.label", formula: formula.name,
+                                                           name: "#{user['first_name']} #{user['last_name']}"),
                   frequency: 1,
                   initial_total: formula_price,
                   due_total: formula_price,
@@ -1099,7 +1100,9 @@ class PaymentsController < ApplicationController
 
         data.push({
                     id: des["id"],
-                    activity: "#{a['activity_ref']['label']} (#{a['activity_ref']['kind']}) - Inclus dans formule #{formula.name}",
+                    activity: I18n.t("models.formula.included_in", activity: a["activity_ref"]["label"],
+                                                                   kind: a["activity_ref"]["kind"],
+                                                                   formula: formula.name),
                     stopped_at: des["activity_application"]["stopped_at"],
                     des: nil,
                     ref: a["activity_ref"],

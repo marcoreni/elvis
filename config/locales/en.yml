@@ -638,6 +638,9 @@ en:
       success_message: "%{subject} was successfully deleted%{suffix}"
       undeletable_instruction:
         default: delete (if possible) the linked "%{class_name}"
+    formula:
+      included_in: "%{activity} (%{kind}) - Included in the %{formula} formula"
+      label: "%{name}'s %{formula} formula"
     pack:
       label: "%{name}'s pack for %{activity} (%{kind})"
     payment:
