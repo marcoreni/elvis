@@ -368,6 +368,7 @@
             "schoolHolidaysZoneLabel": "School holidays zone:",
             "academyLine": "(Academy: {{academy}})",
             "siretRnaLabel": "SIRET or RNA number",
+            "businessRegistrationNumberLabel": "Business registration number",
             "rcsLabel": "RCS number:",
             "vatLabel": "The establishment is subject to VAT",
             "vatTaxable": "Taxable",
