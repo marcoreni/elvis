@@ -158,7 +158,7 @@ restructuring ad hoc across already-merged domains.
   `Question.select_values` (`db/seeds.rb:45` etc., e.g. "1 an;2 ans;3 ans..." in the new-student level
   questionnaire) are both still hardcoded French and still user-visible on an EN account, for the same
   reason — admin-editable seeded content, not static UI chrome.
-- `frontend/tools/format.jsx`'s `toFullDateFr` always renders `<weekday> <day> <month> <year>`
+- `frontend/tools/format.tsx`'s `toFullDateFr` always renders `<weekday> <day> <month> <year>`
   (French field order) even in English mode, rather than a US-style "January 12, 2026". Defensible
   given the function name and its one consumer (`planning/CreateActivityModal.jsx`'s date header) —
   flag if this function's scope ever grows.
