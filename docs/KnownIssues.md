@@ -637,25 +637,15 @@ is never reached. Found while investigating (and ruling out as the cause of) the
 bug above. Fix would be replacing `break` with `next`/an explicit early `return` from the block, or
 restructuring so the guard doesn't rely on non-local control flow from a detached `Proc`.
 
-### School SIRET/RNA validation silently reuses the French pattern for any non-FR/BE country
-
-`frontend/components/editParameters/SchoolParameters.jsx`'s `getSiretOrRnaPatternByCountry`
-(`:132-146`) only has real per-country logic for `FR` (14-digit SIRET) and `BE` (10-digit) — every
-other `countryCode`, e.g. `IT`, hits the `default: // FR by default` branch and gets validated against
-the French 14-digit pattern anyway. The resulting error message (`siretRnaError`, `:148-156`) reads
-"matches neither an RNA nor your country's SIRET (IT)", implying real IT-specific validation exists
-when it's actually just the French rule mislabeled. Needs a product decision on how this field should
-behave for schools outside France (make it optional/freeform outside FR, or add real per-country
-patterns) rather than a quick string fix.
-
 ### Holidays zone and SIRET/RNA fields on `/parameters/school` assume a French school
 
 `SchoolParameters.jsx`'s `schoolHolidaysZoneLabel`/`bankHolidaysZoneLabel` selects (`:330-353`) list
 `props.zones`/`props.bankHolidaysZones` — French academic zones (A/B/C) and bank-holiday zones,
-including overseas territories like "Guyane" — regardless of the school's own country. Same page's
-`siretRnaLabel` field (see above) is explicitly French/Belgian business-registration terminology.
-Both assume a French (or Belgian) school; no broader internationalization story exists yet for a
-school configured outside those countries. Worth a dedicated product discussion, not a quick fix.
+including overseas territories like "Guyane" — regardless of the school's own country, with no
+broader internationalization story yet for a school configured outside France/Belgium. (The
+SIRET/RNA field on the same page no longer has this problem: outside FR/BE it's now a freeform,
+generically-labeled field — see `isSiretRnaCountry` in `SchoolParameters.jsx`.) Worth a dedicated
+product discussion, not a quick fix.
 
 ### Native `<select>` elements render with no spacing around the dropdown arrow
 
