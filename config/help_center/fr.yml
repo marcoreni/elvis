@@ -416,13 +416,6 @@ categories:
     articles:
       - id: guide-premiers-pas
         title: "Premiers pas"
-        steps:
-          - title: "Suivez le guide !"
-            paragraphs:
-              - "Votre mission, si vous l'acceptez : réalisez toutes ces actions pour utiliser pleinement Elvis."
-          - title: "Merci pour votre aide !"
-            paragraphs:
-              - "Le guide de tests est terminé ! Vous avez rencontré des difficultés ? N'hésitez pas à nous en faire part."
   - id: planning
     title: "Planning"
     articles:

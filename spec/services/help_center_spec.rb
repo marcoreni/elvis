@@ -5,8 +5,13 @@ require "rails_helper"
 RSpec.describe HelpCenter do
   def outline(content)
     content["categories"].map do |category|
-      [category["id"], category["articles"].map { |a| [a["id"], Array(a["steps"]).size] }]
+      [category["id"], category["articles"].map { |a| article_outline(a) }]
     end
+  end
+
+  def article_outline(article)
+    steps = Array(article["steps"]).map { |s| Array(s["paragraphs"]).size }
+    [article["id"], article["intro"].present?, steps]
   end
 
   %w[fr en it].each do |locale|
@@ -31,26 +36,29 @@ RSpec.describe HelpCenter do
     expect(described_class.content("../../database")).to eq(described_class.content("fr"))
   end
 
-  it "keeps the same category ids, article ids and step counts across locales" do
-    expected = outline(described_class.content("fr"))
+  it "keeps the same top-level keys, category and article ids, intro presence and paragraph counts across locales" do
+    fr = described_class.content("fr")
+    expected = outline(fr)
 
     locales = Dir.glob(Rails.root.join("config/help_center/*.yml")).map { |f| File.basename(f, ".yml") } - ["fr"]
     expect(locales).not_to be_empty
     locales.each do |locale|
-      expect(outline(described_class.content(locale))).to eq(expected), "#{locale} drifted from fr"
+      content = described_class.content(locale)
+      expect(content.keys.sort).to eq(fr.keys.sort), "#{locale} top-level keys drifted from fr"
+      expect(outline(content)).to eq(expected), "#{locale} drifted from fr"
     end
   end
 
   describe "placeholder articles" do
     let(:expected_placeholders) do
       %w[
-        gerer-les-paiements-d-un-utilisateur gerer-les-paiements-des-utilisateurs
+        guide-premiers-pas gerer-les-paiements-d-un-utilisateur gerer-les-paiements-des-utilisateurs
         exporter-les-reglements-format-csv ajouter-un-payeur ajouter-un-payeur-a-un-eleve
       ]
     end
 
     %w[fr en it].each do |locale|
-      it "leaves exactly the 6 planning articles and 5 payment articles as placeholders in #{locale}" do
+      it "leaves exactly the 6 planning articles and 6 other articles as placeholders in #{locale}" do
         categories = described_class.content(locale)["categories"]
         articles = categories.flat_map { |c| c["articles"] }
         placeholder_ids = articles.select { |a| described_class.coming_soon?(a) }.map { |a| a["id"] }

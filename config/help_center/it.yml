@@ -416,13 +416,6 @@ categories:
     articles:
       - id: guide-premiers-pas
         title: "Primi passi"
-        steps:
-          - title: "Segui la guida!"
-            paragraphs:
-              - "La tua missione, se decidi di accettarla: svolgi tutte queste azioni per sfruttare appieno Elvis."
-          - title: "Grazie per il tuo aiuto!"
-            paragraphs:
-              - "La guida di test è terminata! Hai incontrato delle difficoltà? Non esitare a farcelo sapere."
   - id: planning
     title: "Planning"
     articles:

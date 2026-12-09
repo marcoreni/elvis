@@ -416,13 +416,6 @@ categories:
     articles:
       - id: guide-premiers-pas
         title: "Getting started"
-        steps:
-          - title: "Follow the guide!"
-            paragraphs:
-              - "Your mission, should you choose to accept it: carry out all these actions to make full use of Elvis."
-          - title: "Thank you for your help!"
-            paragraphs:
-              - "The test guide is complete! Did you run into any difficulties? Please let us know."
   - id: planning
     title: "Planning"
     articles:

@@ -38,6 +38,12 @@ RSpec.describe "Help center", type: :request do
     end
   end
 
+  it "does not store /aide as the post-sign-in return location" do
+    get "/aide"
+
+    expect(session["user_return_to"]).to be_nil
+  end
+
   context "when logged in as an admin" do
     let(:admin) { FactoryBot.create(:user, email: "help-center-spec@example.com", is_admin: true) }
 
@@ -54,7 +60,7 @@ RSpec.describe "Help center", type: :request do
   end
 
   describe "article placeholders" do
-    it "shows a coming-soon placeholder for each of the 6 planning articles only" do
+    it "shows a coming-soon placeholder for every planning article but not for a filled-in article" do
       get "/aide"
 
       planning = page.css("section#planning")

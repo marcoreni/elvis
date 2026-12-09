@@ -2,6 +2,7 @@
 
 class HelpController < ApplicationController
   skip_before_action :authenticate_user!
+  skip_before_action :store_user_location!
   before_action :set_current_user
 
   def index
