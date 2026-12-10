@@ -66,7 +66,7 @@ RSpec.describe "Help center", type: :request do
       planning = page.css("section#planning")
       expect(planning.css("article.help-center-article").size).to eq(6)
       expect(planning.css("article p.help-center-coming-soon")).to be_empty
-      expect(CGI.unescapeHTML(planning.text)).not_to include("Contenu bientôt disponible.")
+      expect(planning.text).not_to include("Contenu bientôt disponible.")
     end
 
     it "renders real content for the freshly written planning and payment articles" do
@@ -86,7 +86,7 @@ RSpec.describe "Help center", type: :request do
         article = page.css("article##{id}")
         expect(article).not_to be_empty, "missing article #{id}"
         expect(article.css("p.help-center-coming-soon")).to be_empty, "#{id} is still a placeholder"
-        expect(CGI.unescapeHTML(article.text)).to include(expected_text), "#{id} lacks its expected content"
+        expect(article.text).to include(expected_text), "#{id} lacks its expected content"
       end
     end
 
@@ -107,7 +107,7 @@ RSpec.describe "Help center", type: :request do
       article = page.css("article#comment-gerer-les-adhesions")
       expect(article).not_to be_empty
       expect(article.css("p.help-center-coming-soon")).to be_empty
-      expect(CGI.unescapeHTML(article.text)).to include("La gestion des adhésions")
+      expect(article.text).to include("La gestion des adhésions")
     end
 
     it "localizes the placeholder text" do

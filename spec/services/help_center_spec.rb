@@ -62,7 +62,7 @@ RSpec.describe HelpCenter do
     end
   end
 
-  describe "freshly written planning and payment articles" do
+  describe "written planning and payment articles" do
     let(:written_ids) do
       %w[
         gerer-les-saisons consulter-le-planning-d-un-professeur creer-un-cours

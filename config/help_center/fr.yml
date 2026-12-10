@@ -322,7 +322,7 @@ categories:
         steps:
           - title: "Choisir les règlements à exporter"
             paragraphs:
-              - "Si vous le souhaitez, filtrez le tableau (par exemple avec la liste déroulante \"SAISON\"). Pour n'exporter que certains règlements, sélectionnez-les dans le tableau. Sans sélection, tous les paiements visibles sont exportés."
+              - "Si vous le souhaitez, filtrez le tableau (par exemple avec la liste déroulante \"SAISON\"). Pour n'exporter que certains règlements, sélectionnez-les dans le tableau. Sans sélection, seuls les règlements de la page affichée sont exportés : pour exporter tous les règlements correspondant à vos filtres, cochez la case de l'en-tête du tableau puis cliquez sur \"Sélectionner les ... restantes\"."
           - title: "Lancer l'export"
             paragraphs:
               - "Cliquez sur le bouton d'export en haut à droite du tableau. Au survol, il indique \"Exporter en CSV\" suivi du nombre de lignes sélectionnées, ou de \"tous les paiements visibles\". Un fichier \"Export_paiements_\" suivi de la date et de l'heure est téléchargé."
@@ -520,7 +520,7 @@ categories:
               - "La création d'un cours se déroule en quatre étapes : choix de l'activité, choix du créneau, choix du professeur et choix du lieu. Utilisez les boutons \"Étape suivante\" et \"Étape précédente\" pour naviguer entre les étapes. Un récapitulatif de vos choix reste affiché pendant la saisie."
           - title: "Étape 1 : choix de l'activité"
             paragraphs:
-              - "Sélectionnez l'activité du cours. Vous pouvez filtrer la liste par famille d'activité. Si l'activité n'existe pas encore, cliquez sur \"Créer une activité\" (ou sur \"Ajouter une famille d'activité\" pour créer une nouvelle famille)."
+              - "Sélectionnez l'activité du cours. Vous pouvez filtrer la liste par famille d'activité. Si l'activité n'existe pas encore, cliquez sur l'icône + \"Ajouter une activité\" à côté de la liste (ou sur \"Ajouter une famille d'activité\" pour créer une nouvelle famille)."
           - title: "Étape 2 : choix du créneau"
             paragraphs:
               - "La saison en cours est sélectionnée par défaut. Vous pouvez modifier les dates de début et de fin de la période pendant laquelle le cours sera créé. Choisissez ensuite le jour de la semaine (du lundi au samedi) et l'horaire du cours (de ... à ...)."
@@ -533,7 +533,7 @@ categories:
               - "Sélectionnez la salle du cours. Vous pouvez filtrer les salles par site. Si besoin, vous pouvez ajouter un lieu ou une salle depuis cette étape."
           - title: "Valider la création du cours"
             paragraphs:
-              - "Une fois toutes les étapes renseignées, validez la création du cours. Le message \"Votre cours a bien été créé\" s'affiche : vous pouvez alors cliquer sur \"Créer un autre cours\" ou sur \"Voir la liste des cours\"."
+              - "Une fois toutes les étapes renseignées, cliquez sur \"Valider\" pour créer le cours. Le message \"Votre cours a bien été créé\" s'affiche : vous pouvez alors cliquer sur \"Créer un autre cours\" ou sur \"Voir la liste des cours\"."
       - id: comment-consulter-le-planning-des-salles-de-cours
         title: "Comment consulter le planning des salles de cours"
         intro: "Cliquez sur \"Plannings\" dans le menu de gauche, puis sur \"Salles de cours\"."
@@ -547,7 +547,7 @@ categories:
               - "Vous pouvez aussi accéder au planning d'une salle depuis le menu \"Salles et sites\" : cliquez sur le nom du site, puis sur le bouton \"Planning\" de la salle."
           - title: "Lire le planning de la salle"
             paragraphs:
-              - "Le planning de la salle s'affiche sous forme de calendrier, en lecture seule. Cliquez sur un créneau pour afficher son détail."
+              - "Le planning de la salle s'affiche sous forme de calendrier, en lecture seule."
       - id: voir-la-liste-des-cours
         title: "Voir la liste des cours"
         intro: "Cliquez sur \"Plannings\" dans le menu de gauche, puis sur \"Liste des cours\"."
@@ -558,7 +558,7 @@ categories:
               - "Vous pouvez filtrer chaque colonne. Pour la colonne \"Occupation\", vous pouvez afficher tous les cours, les cours vides, non vides, non pleins ou pleins. Cliquez sur le bouton ❌ pour réinitialiser les filtres."
           - title: "La date de référence"
             paragraphs:
-              - "Le bouton calendrier permet de choisir une date de référence pour les effectifs d'élèves. Ce n'est pas un filtre sur les cours : tous les cours restent affichés, seuls les nombres de la colonne \"Occupation\" changent. Par défaut, la date est celle de la veille. Cliquez sur le bouton ? pour afficher l'aide détaillée."
+              - "Le bouton calendrier permet de choisir une date de référence pour les effectifs d'élèves. Ce n'est pas un filtre sur les cours : tous les cours restent affichés, seuls les nombres de la colonne \"Occupation\" changent. Par défaut, la date est celle du jour. Cliquez sur le bouton ? pour afficher l'aide détaillée."
           - title: "Actions sur un cours"
             paragraphs:
               - "Dans la colonne \"Action\", cliquez sur le bouton \"Visualiser\" pour afficher le cours, sur \"Exporter les infos de contact\" pour exporter les informations de contact des élèves du cours, ou sur \"Supprimer\" pour supprimer le cours. Pour supprimer un cours, vous pouvez supprimer toutes ses récurrences ou sélectionner les récurrences à supprimer. Un cours déjà passé qui a des élèves inscrits ne peut pas être supprimé."
@@ -577,7 +577,7 @@ categories:
               - "Le bouton \"Feuille d'heures\" n'est visible que par les administrateurs, sur la fiche d'un professeur."
           - title: "Choisir le mois"
             paragraphs:
-              - "La feuille d'heures affiche un mois à la fois. Utilisez les flèches pour passer au mois précédent ou suivant, le bouton de rafraîchissement pour revenir au mois en cours, ou les listes déroulantes pour choisir un mois et une année."
+              - "La feuille d'heures affiche un mois à la fois. Utilisez les flèches pour passer au mois précédent ou suivant, le bouton de rafraîchissement pour recharger le mois affiché, ou les listes déroulantes pour choisir un mois et une année."
           - title: "Lire la feuille d'heures"
             paragraphs:
               - "Le tableau est organisé par semaine. Il comporte une colonne par activité enseignée par le professeur dans le mois, puis les colonnes TOTAL, REMPLAÇANT et REMPLACÉ. La ligne TOTAUX donne les totaux du mois. Les heures sont calculées à partir des créneaux validés du planning du professeur."

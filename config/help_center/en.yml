@@ -322,7 +322,7 @@ categories:
         steps:
           - title: "Choose the payments to export"
             paragraphs:
-              - "If you wish, filter the table (for example with the \"SEASON\" drop-down list). To export only some payments, select them in the table. With no selection, all visible payments are exported."
+              - "If you wish, filter the table (for example with the \"SEASON\" drop-down list). To export only some payments, select them in the table. With no selection, only the payments on the displayed page are exported: to export every payment matching your filters, tick the checkbox in the table header, then click \"Select the remaining ...\"."
           - title: "Start the export"
             paragraphs:
               - "Click the export button at the top right of the table. When you hover over it, it shows \"Export to CSV\" followed by the number of selected rows, or \"all visible payments\". A file named \"Export_paiements_\" followed by the date and time is downloaded."
@@ -520,7 +520,7 @@ categories:
               - "Creating a course takes four steps: choosing the activity, choosing the slot, choosing the teacher and choosing the location. Use the \"Next step\" and \"Previous step\" buttons to move between steps. A summary of your choices stays displayed while you fill in the form."
           - title: "Step 1: choose the activity"
             paragraphs:
-              - "Select the course's activity. You can filter the list by activity family. If the activity does not exist yet, click \"Create an activity\" (or \"Add an activity family\" to create a new family)."
+              - "Select the course's activity. You can filter the list by activity family. If the activity does not exist yet, click the + icon \"Add an activity\" next to the list (or \"Add an activity family\" to create a new family)."
           - title: "Step 2: choose the slot"
             paragraphs:
               - "The current season is selected by default. You can change the start and end dates of the period during which the course will be created. Then choose the day of the week (Monday to Saturday) and the time of the course (from ... to ...)."
@@ -533,7 +533,7 @@ categories:
               - "Select the course's room. You can filter rooms by location. If needed, you can add a location or a room from this step."
           - title: "Confirm the course creation"
             paragraphs:
-              - "Once all the steps are filled in, confirm the creation of the course. The message \"Your course has been created\" is displayed: you can then click \"Create another course\" or \"See the course list\"."
+              - "Once all the steps are filled in, click \"Submit\" to create the course. The message \"Your course has been created\" is displayed: you can then click \"Create another course\" or \"See the course list\"."
       - id: comment-consulter-le-planning-des-salles-de-cours
         title: "How to view the classroom planning"
         intro: "Click \"Plannings\" in the left-hand menu, then \"Classrooms\"."
@@ -547,7 +547,7 @@ categories:
               - "You can also reach a room's planning from the \"Rooms and sites\" menu: click the name of the location, then the room's \"Planning\" button."
           - title: "Read the room's planning"
             paragraphs:
-              - "The room's planning is displayed as a read-only calendar. Click a slot to display its details."
+              - "The room's planning is displayed as a read-only calendar."
       - id: voir-la-liste-des-cours
         title: "View the course list"
         intro: "Click \"Plannings\" in the left-hand menu, then \"Course list\"."
@@ -558,10 +558,10 @@ categories:
               - "You can filter each column. For the \"Occupancy\" column, you can display all courses, empty courses, non-empty courses, non-full courses or full courses. Click the ❌ button to reset the filters."
           - title: "The reference date"
             paragraphs:
-              - "The calendar button lets you choose a reference date for student numbers. It is not a filter on courses: all courses remain displayed, only the numbers in the \"Occupancy\" column change. By default, the date is the previous day. Click the ? button to display the detailed help."
+              - "The calendar button lets you choose a reference date for student numbers. It is not a filter on courses: all courses remain displayed, only the numbers in the \"Occupancy\" column change. By default, the date is today. Click the ? button to display the detailed help."
           - title: "Actions on a course"
             paragraphs:
-              - "In the \"Actions\" column, click the \"View\" button to display the course, \"Export contact information\" to export the contact information of the course's students, or \"Delete\" to delete the course. To delete a course, you can delete all its recurrences or select the recurrences to delete. A past course that has enrolled students cannot be deleted."
+              - "In the \"Action\" column, click the \"View\" button to display the course, \"Export contact information\" to export the contact information of the course's students, or \"Delete\" to delete the course. To delete a course, you can delete all its recurrences or select the recurrences to delete. A past course that has enrolled students cannot be deleted."
           - title: "Select several courses"
             paragraphs:
               - "Tick several courses to use the \"Download the student list\" and \"Send a message\" buttons. The \"Export to CSV\" button exports the table."
@@ -577,7 +577,7 @@ categories:
               - "The \"Hours sheet\" button is only visible to administrators, on a teacher's profile."
           - title: "Choose the month"
             paragraphs:
-              - "The hours sheet displays one month at a time. Use the arrows to go to the previous or next month, the refresh button to return to the current month, or the drop-down lists to choose a month and a year."
+              - "The hours sheet displays one month at a time. Use the arrows to go to the previous or next month, the refresh button to reload the month shown, or the drop-down lists to choose a month and a year."
           - title: "Read the hours sheet"
             paragraphs:
               - "The table is organised by week. It has one column per activity taught by the teacher during the month, followed by the TOTAL, SUBSTITUTE and SUBSTITUTED columns. The TOTALS row gives the totals for the month. Hours are calculated from the validated slots in the teacher's planning."

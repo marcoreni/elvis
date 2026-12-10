@@ -322,7 +322,7 @@ categories:
         steps:
           - title: "Scegliere i pagamenti da esportare"
             paragraphs:
-              - "Se lo desideri, filtra la tabella (ad esempio con l'elenco a discesa \"STAGIONE\"). Per esportare solo alcuni pagamenti, selezionali nella tabella. Senza selezione, vengono esportati tutti i pagamenti visibili."
+              - "Se lo desideri, filtra la tabella (ad esempio con l'elenco a discesa \"STAGIONE\"). Per esportare solo alcuni pagamenti, selezionali nella tabella. Senza selezione vengono esportati solo i pagamenti della pagina visualizzata: per esportare tutti i pagamenti corrispondenti ai filtri, spunta la casella nell'intestazione della tabella, poi clicca su \"Seleziona i ... rimanenti\"."
           - title: "Avviare l'esportazione"
             paragraphs:
               - "Clicca sul pulsante di esportazione in alto a destra della tabella. Al passaggio del mouse indica \"Esporta in CSV\" seguito dal numero di righe selezionate, oppure da \"tutti i pagamenti visibili\". Viene scaricato un file \"Export_paiements_\" seguito dalla data e dall'ora."
@@ -520,7 +520,7 @@ categories:
               - "La creazione di un corso si svolge in quattro fasi: scelta dell'attività, scelta della fascia oraria, scelta dell'insegnante e scelta della sede. Usa i pulsanti \"Fase successiva\" e \"Fase precedente\" per spostarti tra le fasi. Un riepilogo delle tue scelte resta visibile durante l'inserimento."
           - title: "Fase 1: scelta dell'attività"
             paragraphs:
-              - "Seleziona l'attività del corso. Puoi filtrare l'elenco per famiglia di attività. Se l'attività non esiste ancora, clicca su \"Crea un'attività\" (oppure su \"Aggiungi una famiglia di attività\" per creare una nuova famiglia)."
+              - "Seleziona l'attività del corso. Puoi filtrare l'elenco per famiglia di attività. Se l'attività non esiste ancora, clicca sull'icona + \"Aggiungi un'attività\" accanto all'elenco (oppure su \"Aggiungi una famiglia di attività\" per creare una nuova famiglia)."
           - title: "Fase 2: scelta della fascia oraria"
             paragraphs:
               - "La stagione in corso è selezionata per impostazione predefinita. Puoi modificare le date di inizio e di fine del periodo in cui il corso verrà creato. Scegli poi il giorno della settimana (dal lunedì al sabato) e l'orario del corso (dalle ... alle ...)."
@@ -533,7 +533,7 @@ categories:
               - "Seleziona l'aula del corso. Puoi filtrare le aule per sede. Se necessario, puoi aggiungere una sede o un'aula da questa fase."
           - title: "Confermare la creazione del corso"
             paragraphs:
-              - "Una volta compilate tutte le fasi, conferma la creazione del corso. Viene mostrato il messaggio \"Il tuo corso è stato creato\": puoi quindi cliccare su \"Crea un altro corso\" oppure su \"Vedi l'elenco dei corsi\"."
+              - "Una volta compilate tutte le fasi, clicca su \"Convalida\" per creare il corso. Viene mostrato il messaggio \"Il tuo corso è stato creato\": puoi quindi cliccare su \"Crea un altro corso\" oppure su \"Vedi l'elenco dei corsi\"."
       - id: comment-consulter-le-planning-des-salles-de-cours
         title: "Come consultare il planning delle aule"
         intro: "Clicca su \"Planning\" nel menu a sinistra, poi su \"Aule\"."
@@ -547,7 +547,7 @@ categories:
               - "Puoi accedere al planning di un'aula anche dal menu \"Aule e sedi\": clicca sul nome della sede, poi sul pulsante \"Planning\" dell'aula."
           - title: "Leggere il planning dell'aula"
             paragraphs:
-              - "Il planning dell'aula viene mostrato sotto forma di calendario, in sola lettura. Clicca su una fascia oraria per visualizzarne il dettaglio."
+              - "Il planning dell'aula viene mostrato sotto forma di calendario, in sola lettura."
       - id: voir-la-liste-des-cours
         title: "Vedere l'elenco dei corsi"
         intro: "Clicca su \"Planning\" nel menu a sinistra, poi su \"Elenco dei corsi\"."
@@ -558,7 +558,7 @@ categories:
               - "Puoi filtrare ogni colonna. Per la colonna \"Occupazione\" puoi visualizzare tutti i corsi, i corsi vuoti, non vuoti, non pieni o pieni. Clicca sul pulsante ❌ per reimpostare i filtri."
           - title: "La data di riferimento"
             paragraphs:
-              - "Il pulsante calendario permette di scegliere una data di riferimento per il numero di allievi. Non è un filtro sui corsi: tutti i corsi restano visualizzati, cambiano solo i numeri della colonna \"Occupazione\". Per impostazione predefinita, la data è quella del giorno precedente. Clicca sul pulsante ? per visualizzare la guida dettagliata."
+              - "Il pulsante calendario permette di scegliere una data di riferimento per il numero di allievi. Non è un filtro sui corsi: tutti i corsi restano visualizzati, cambiano solo i numeri della colonna \"Occupazione\". Per impostazione predefinita, la data è quella di oggi. Clicca sul pulsante ? per visualizzare la guida dettagliata."
           - title: "Azioni su un corso"
             paragraphs:
               - "Nella colonna \"Azione\", clicca sul pulsante \"Visualizza\" per mostrare il corso, su \"Esporta le informazioni di contatto\" per esportare le informazioni di contatto degli allievi del corso, oppure su \"Elimina\" per eliminare il corso. Per eliminare un corso, puoi eliminare tutte le sue ricorrenze oppure selezionare le ricorrenze da eliminare. Un corso già svolto che ha allievi iscritti non può essere eliminato."
@@ -577,7 +577,7 @@ categories:
               - "Il pulsante \"Foglio ore\" è visibile solo agli amministratori, nella scheda di un insegnante."
           - title: "Scegliere il mese"
             paragraphs:
-              - "Il foglio ore mostra un mese alla volta. Usa le frecce per passare al mese precedente o successivo, il pulsante di aggiornamento per tornare al mese in corso, oppure gli elenchi a discesa per scegliere un mese e un anno."
+              - "Il foglio ore mostra un mese alla volta. Usa le frecce per passare al mese precedente o successivo, il pulsante di aggiornamento per ricaricare il mese visualizzato, oppure gli elenchi a discesa per scegliere un mese e un anno."
           - title: "Leggere il foglio ore"
             paragraphs:
               - "La tabella è organizzata per settimana. Comprende una colonna per ogni attività insegnata dall'insegnante nel mese, poi le colonne TOTALE, SOSTITUTO e SOSTITUITO. La riga TOTALI riporta i totali del mese. Le ore sono calcolate a partire dalle fasce orarie convalidate del planning dell'insegnante."
