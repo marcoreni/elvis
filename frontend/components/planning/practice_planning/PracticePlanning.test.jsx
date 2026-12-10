@@ -159,8 +159,7 @@ describe("PracticePlanning — FullCalendar locale follows the active UI languag
 
         expect(lastFullCalendarProps).not.toBeNull();
         expect(lastFullCalendarProps.locale).toBe("fr");
-        expect(lastFullCalendarProps.locales).toHaveLength(1);
-        expect(lastFullCalendarProps.locales[0].code).toBe("fr");
+        expect(lastFullCalendarProps.locales.map(l => l.code)).toEqual(["fr", "it"]);
     });
 
     test("en: locale prop is \"en\"", async () => {

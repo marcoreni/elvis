@@ -109,4 +109,13 @@ RSpec.describe "Italian locale", type: :request do
     get "/u/sign_in"
     expect(response.body).to include(%(<html lang="#{I18n.default_locale}"))
   end
+
+  it "resolves activity type labels in Italian (no missing or French fallback)" do
+    I18n.with_locale(:it) do
+      labels = ActivityRef.translated_activity_types
+      expect(labels.to_s).not_to match(/translation missing/i)
+      expect(labels.to_s).to include("Infanzia")
+    end
+  end
+
 end

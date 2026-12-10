@@ -6,6 +6,13 @@ it:
         is_active: Attivo
         is_stopping: In interruzione?
         label: Etichetta
+      activity_ref:
+        activity_type_list:
+          actions_culturelles: Azioni culturali
+          cham: CHAM
+          child: Infanzia
+          chorale_ma: Coro MA
+          eveil_musical: Risveglio musicale
       band:
         band_type_id: Tipo di gruppo
         blacklisted: In lista nera

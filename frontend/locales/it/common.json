@@ -244,8 +244,8 @@
         }
     },
     "selectMultiple": {
-        "confirmClearAll": "Sei sicuro di voler rimuovere tutti i {{title}}?",
-        "addAllLabel": "Aggiungi tutti i {{title}}"
+        "confirmClearAll": "Sei sicuro di voler rimuovere tutto: {{title}}?",
+        "addAllLabel": "Aggiungi tutto: {{title}}"
     },
     "richTextEditor": {
         "toolbarLabel": "Barra di formattazione",

@@ -142,7 +142,7 @@ export default function ElvisEditor(props) {
                 onLoad={onLoad}
                 onReady={onReady}
                 options={{
-                    locale: i18n.language === "en" ? "en-US" : "fr-FR",
+                    locale: { en: "en-US", it: "it-IT" }[i18n.language] || "fr-FR",
                 }}
             />
 

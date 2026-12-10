@@ -4,6 +4,7 @@ import FullCalendar from "@fullcalendar/react";
 import interactionPlugin from "@fullcalendar/interaction";
 import resourceTimelinePlugin from "@fullcalendar/resource-timeline";
 import frLocale from "@fullcalendar/core/locales/fr";
+import itLocale from "@fullcalendar/core/locales/it";
 import Modal from "react-modal";
 import PracticeMultiViewModal from "./PracticeMultiViewModel";
 import PracticeHandleSessions from "./PracticeHandleSessions";
@@ -484,7 +485,7 @@ class PracticePlanning extends React.Component {
                                 buttonText: this.props.t("practice.weekButton")
                             }
                         }}
-                        locales={[frLocale]}
+                        locales={[frLocale, itLocale]}
                         locale={i18n.language}
                         // selectConstraint="businessHours"
                         selectable={true}
