@@ -1,0 +1,507 @@
+{
+    "activities": {
+        "heading": "Configurazione delle categorie tariffarie",
+        "tabs": {
+            "pricingCategories": "Categorie tariffarie"
+        },
+        "pricing": {
+            "createButton": "Crea una categoria tariffaria",
+            "categoryName": "Nome della categoria tariffaria",
+            "lessonsCount": "Numero di lezioni",
+            "isPack": "È un pacchetto?",
+            "oneResourceTypeName": "una categoria tariffaria",
+            "thisResourceTypeName": "questa categoria tariffaria"
+        }
+    },
+    "activityApplications": {
+        "tabs": {
+            "statuses": "Stati di iscrizione",
+            "consentDocuments": "Documenti di consenso per l'iscrizione",
+            "applicationSettings": "Impostazioni di iscrizione",
+            "applicationPath": "Percorso di iscrizione"
+        },
+        "stepDesc": {
+            "pricing": "Messaggio sulle tariffe",
+            "availability": "Messaggio sulle disponibilità"
+        },
+        "settings": {
+            "defaultStatusHeading": "Stato di iscrizione predefinito",
+            "defaultStatusHint": "Lo stato selezionato sarà lo stato predefinito per le nuove iscrizioni.",
+            "autoAssignHeading": "Assegnazione automatica dello stato 'corso assegnato'",
+            "enableLabel": "Attiva"
+        },
+        "stepParams": {
+            "loadError": "Si è verificato un errore durante il caricamento delle impostazioni del percorso di iscrizione",
+            "saveError": "Si è verificato un errore durante il salvataggio delle impostazioni del percorso di iscrizione",
+            "saveSuccess": "Le impostazioni del percorso di iscrizione sono state salvate correttamente.",
+            "showTextLabel": "Mostra il testo"
+        },
+        "consentModal": {
+            "requiredError": "obbligatorio",
+            "title": "Modifica di un documento di consenso",
+            "titleLabel": "Titolo del documento",
+            "titlePlaceholder": "Titolo",
+            "contentLabel": "Inserisci il testo",
+            "contentPlaceholder": "Testo che i tuoi studenti dovranno approvare",
+            "schoolNameHint": "Il testo {schoolName} verrà sostituito dal nome della tua scuola.",
+            "attachedFileLabel": "File allegato: ",
+            "dropPdfText": "Per aggiungere un PDF, trascina qui un file",
+            "consentCheckboxLabel": "Per passare alla fase successiva, lo studente deve dare il proprio consenso",
+            "consentExtraTitle": "Il consenso è obbligatorio?"
+        },
+        "consentList": {
+            "fetchError": "Errore durante il recupero dei dati",
+            "deleteError": "Errore durante l'eliminazione",
+            "intro": "Aggiungi i documenti che i tuoi studenti dovranno approvare prima di iscriversi. Inserisci i documenti qui sotto.",
+            "addButton": "Aggiungi un documento"
+        },
+        "statusTable": {
+            "colStopping": "Interruzione?",
+            "colActive": "Attivo?"
+        }
+    },
+    "community": {
+        "tabs": {
+            "mergeUsers": "Unisci utenti"
+        }
+    },
+    "evaluations": {
+        "tabs": {
+            "levels": "Livelli di valutazione",
+            "slot": "Fascia oraria di valutazione"
+        },
+        "levels": {
+            "colValue": "Valore",
+            "colCanContinue": "Può continuare?",
+            "deleteConfirm": "Vuoi davvero eliminare il livello di valutazione '{{name}}'?"
+        },
+        "slot": {
+            "durationLabel": "Durata della fascia oraria di valutazione (in minuti) * :",
+            "requiredError": "La fascia oraria è obbligatoria"
+        }
+    },
+    "payments": {
+        "tabs": {
+            "adhesion": "Tesseramento",
+            "paymentMethods": "Metodi di pagamento",
+            "pricingCategories": "Categorie tariffarie",
+            "paymentTerms": "Condizioni di pagamento",
+            "discountRate": "Tasso di sconto"
+        },
+        "methods": {
+            "cols": {
+                "showToUser": "Mostrare al cliente?",
+                "isSpecial": "Speciale?",
+                "isCreditNote": "Nota di credito?"
+            },
+            "deleteConfirm": "Vuoi davvero eliminare il metodo di pagamento '{{name}}'?"
+        },
+        "status": {
+            "cols": {
+                "color": "Colore"
+            }
+        },
+        "adhesion": {
+            "enableLabel": "Attiva le quote di tesseramento",
+            "deleteConfirm": "Vuoi eliminare la tariffa di tesseramento \"{{label}}\"?",
+            "deleteImpossibleTitle": "Eliminazione non possibile",
+            "deleteImpossibleText": "la tariffa di tesseramento \"{{label}}\" non può essere eliminata perché è già utilizzata in un pagamento.",
+            "cols": {
+                "labels": "Etichette",
+                "prices": "Tariffe (€)",
+                "defaultForSeason": "Predefinita per la stagione"
+            },
+            "modal": {
+                "editTitle": "Modifica tesseramento",
+                "newTitle": "Nuovo tesseramento",
+                "defaultLabel": "Tariffa predefinita",
+                "nameLabel": "Nome",
+                "priceLabel": "Tariffa",
+                "seasonLabel": "Predefinita per la stagione:"
+            }
+        },
+        "scheduleOptions": {
+            "errors": {
+                "fetch": "Si è verificato un errore durante il recupero delle opzioni del piano di pagamento",
+                "updateConditions": "Si è verificato un errore durante l'aggiornamento delle condizioni di pagamento",
+                "delete": "Si è verificato un errore durante l'eliminazione dell'opzione del piano di pagamento",
+                "updateDisplayText": "Si è verificato un errore durante l'aggiornamento delle informazioni aggiuntive",
+                "fetchData": "Errore durante il recupero dei dati"
+            },
+            "delete": {
+                "text": "L'eliminazione di questa opzione del piano di pagamento è definitiva.",
+                "confirm": "Sì, elimina",
+                "cancel": "No, annulla"
+            },
+            "displayTextSaved": "Le informazioni aggiuntive sono state salvate.",
+            "headings": {
+                "visibility": "Visibilità",
+                "addTerms": "Inserisci e aggiungi le tue condizioni di pagamento",
+                "additionalInfo": "Inserisci informazioni aggiuntive sulle condizioni di pagamento."
+            },
+            "showInEnrolmentLabel": "Mostra le condizioni di pagamento nel percorso di iscrizione",
+            "addOption": "Aggiungi un'opzione del piano di pagamento",
+            "saveAdditionalInfo": "Salva le informazioni aggiuntive."
+        },
+        "coupons": {
+            "createButton": "Crea un tasso di sconto",
+            "cols": {
+                "id": "Id",
+                "label": "Nome del tasso di sconto",
+                "percentOff": "Tasso di sconto (%)",
+                "enabled": "Attivo"
+            },
+            "oneResourceTypeName": "un tasso di sconto",
+            "thisResourceTypeName": "questo tasso di sconto",
+            "form": {
+                "label": "Nome del tasso di sconto",
+                "percentOff": "Tasso di sconto (%)",
+                "enabled": "Attivato"
+            }
+        }
+    },
+    "plannings": {
+        "tabs": {
+            "schoolAvailability": "Disponibilità della scuola",
+            "teachers": "Insegnanti",
+            "cancelActivity": "Annullamento dei corsi",
+            "displaySettings": "Impostazioni di visualizzazione"
+        },
+        "schoolAvailabilities": {
+            "fetchError": "Errore durante il recupero delle disponibilità",
+            "heading": "Gestione degli orari della tua scuola",
+            "hint": "(se presenti, verranno proposti per impostazione predefinita agli studenti al momento dell'iscrizione)"
+        },
+        "teacherAvailabilities": {
+            "heading": "Disponibilità",
+            "checkboxLabel": "Crea una fascia di disponibilità prima di creare un corso"
+        },
+        "cancelActivity": {
+            "heading": "Numero di ore",
+            "hint": "Al di sotto di questo numero di ore lo studente non potrà più annullare il proprio corso."
+        },
+        "displayParams": {
+            "heading": "Impostazioni di visualizzazione del planning",
+            "showActivityCodeLabel": "Mostra il codice dell'attività",
+            "recurrenceLabel": "Consenti la ricorrenza delle disponibilità",
+            "availabilityMessageLabel": "Messaggio sulle disponibilità mostrato agli studenti",
+            "saveSuccess": "Impostazioni aggiornate",
+            "saveError": "Errore durante l'aggiornamento delle impostazioni"
+        }
+    },
+    "practice": {
+        "tabs": {
+            "bandTypes": "Tipi di gruppo",
+            "musicGenre": "Genere musicale",
+            "manageBands": "Gestione dei gruppi",
+            "materials": "Attrezzatura",
+            "flatRates": "Tariffe forfettarie",
+            "roomOptions": "Opzioni delle sale",
+            "instruments": "Strumenti"
+        },
+        "cols": {
+            "active": "Attivo?",
+            "activeMaterials": "Attivo?",
+            "groupName": "Nome del gruppo",
+            "type": "Tipo",
+            "musicGenre": "Genere musicale",
+            "hoursCount": "Numero di ore",
+            "soloDuoRate": "Tariffa solo/duo",
+            "groupRate": "Tariffa gruppo",
+            "pricePerHour": "Prezzo /h"
+        },
+        "delete": {
+            "bandType": "Vuoi davvero eliminare il tipo di gruppo '{{name}}'?",
+            "feature": "Vuoi davvero eliminare la caratteristica '{{name}}'?",
+            "flatRate": "Vuoi davvero eliminare la tariffa forfettaria '{{name}}'?",
+            "band": "Vuoi davvero eliminare il gruppo '{{name}}'?",
+            "instrument": "Vuoi davvero eliminare lo strumento '{{name}}'?",
+            "material": "Vuoi davvero eliminare l'attrezzatura '{{name}}'?",
+            "musicGenre": "Vuoi davvero eliminare il genere musicale '{{name}}'?"
+        },
+        "bandForm": {
+            "name": "Nome",
+            "blacklist": "Inserisci il gruppo nella lista nera",
+            "type": "Tipo",
+            "genre": "Genere",
+            "otherGenreOption": "ALTRO (crea)",
+            "genreName": "Nome del genere",
+            "members": "Membri",
+            "formerMembers": "Ex membro/i",
+            "instrumentPrompt": "Strumento…",
+            "viewProfile": "vedi profilo",
+            "removeMember": "Rimuovi il membro",
+            "addMember": "Aggiungi un membro"
+        },
+        "bandUser": {
+            "title": "Nuovo membro",
+            "firstName": "Nome",
+            "lastName": "Cognome",
+            "email": "Email",
+            "emailPlaceholder": "(facoltativa)",
+            "search": "Cerca",
+            "createNew": "Creane uno nuovo",
+            "select": "Seleziona",
+            "noUserFound": "Nessun utente trovato"
+        },
+        "bandEdit": {
+            "title": "Modifica del gruppo:",
+            "tabInfo": "Informazioni",
+            "tabBookings": "Prenotazioni"
+        },
+        "roomForm": {
+            "isPracticeRoom": "Sala prove?",
+            "featuresTitle": "Caratteristiche"
+        }
+    },
+    "rooms": {
+        "tabs": {
+            "siteList": "Elenco delle sedi"
+        },
+        "localisations": {
+            "colSite": "Sede",
+            "deleteConfirm": "Vuoi davvero eliminare la sede '{{name}}'?"
+        }
+    },
+    "shared": {
+        "actions": "Azioni",
+        "yes": "Sì",
+        "no": "No",
+        "errorTitle": "Errore",
+        "deleteConfirmYes": "sì",
+        "deleteConfirmNo": "no",
+        "genericError": "Si è verificato un errore. Contatta un amministratore",
+        "colLabel": "Etichetta",
+        "colName": "Nome",
+        "loadParamsError": "Errore durante il caricamento delle impostazioni",
+        "saveSuccess": "Salvataggio riuscito",
+        "saveError": "Errore durante il salvataggio",
+        "saveButton": "Salva",
+        "saveCompleted": "Salvataggio completato",
+        "genericErrorShort": "Si è verificato un errore",
+        "saveSuccessTitle": "Operazione riuscita",
+        "deleteStatusConfirm": "Vuoi davvero eliminare lo stato '{{name}}'?"
+    },
+    "localization": {
+        "defaultMustBeAvailable": "La lingua predefinita deve essere una delle lingue disponibili",
+        "availableHeading": "Lingue disponibili",
+        "availableHint": "Le lingue proposte agli utenti di questa installazione.",
+        "defaultHeading": "Lingua predefinita",
+        "defaultHint": "Lingua utilizzata per impostazione predefinita per gli ospiti e i nuovi account."
+    },
+    "editParameters": {
+        "settingsApplied": "Le impostazioni sono state applicate",
+        "csv": {
+            "sepLabel": "Separatore di colonna",
+            "sepRequired": "Il separatore di colonna è obbligatorio",
+            "encodingLabel": "Codifica dei caratteri",
+            "encodingRequired": "La codifica dei caratteri è obbligatoria"
+        },
+        "mail": {
+            "errorTitle": "Errore",
+            "smtpAddressLabel": "Indirizzo SMTP:",
+            "smtpAddressRequired": "L'indirizzo SMTP è obbligatorio",
+            "smtpPortLabel": "Porta SMTP:",
+            "portRequired": "La porta è obbligatoria",
+            "domainLabel": "Dominio",
+            "sslTlsLabel": "Attiva SSL/TLS: ",
+            "authLabel": "Autenticazione:",
+            "authRequired": "Il tipo di autenticazione è obbligatorio",
+            "usernameLabel": "Nome utente:",
+            "usernameRequired": "Il nome utente è obbligatorio",
+            "passwordLabel": "Password (verrà modificata solo se il campo è compilato):",
+            "passwordRequired": "La password è obbligatoria",
+            "redirectLabel": "Reindirizza tutte le email ai seguenti indirizzi (separali con un a capo):",
+            "redirectHint": "Lascia vuoto per non reindirizzare",
+            "fromLabel": "Indirizzo mittente predefinito"
+        },
+        "rules": {
+            "formatLabel": "Seleziona il formato del file",
+            "formatNone": "Nessuno",
+            "urlLabel": "Inserisci l'URL",
+            "pdfLabel": "Aggiungi un PDF",
+            "dropPdfText": "Per aggiungere un PDF, trascina qui un file oppure"
+        },
+        "teachers": {
+            "saveSuccessText": "Le impostazioni sono state salvate",
+            "saveErrorText": "Si è verificato un errore durante il salvataggio delle impostazioni",
+            "planningHeading": "Autorizzazione sul planning",
+            "planningLabel": "L'insegnante può modificare il proprio planning",
+            "applicationsHeading": "Autorizzazione sulle richieste di iscrizione",
+            "applicationsLabel": "Consenti agli insegnanti di gestire le richieste di iscrizione a loro collegate",
+            "contactsHeading": "Recapiti",
+            "contactsLabel": "Mostra i recapiti dell'insegnante nella scheda dello studente",
+            "coursesHeading": "Elenco dei corsi",
+            "coursesLabel": "L'insegnante può gestire il proprio elenco di corsi"
+        },
+        "formules": {
+            "checkboxLabel": "Attiva la visualizzazione dei pacchetti",
+            "saveSuccessText": "Le impostazioni sono state salvate",
+            "saveErrorText": "Si è verificato un errore durante il salvataggio delle impostazioni"
+        },
+        "school": {
+            "siretRnaError": "Il valore inserito non corrisponde né a un RNA né al SIRET del tuo paese ({{country}})",
+            "schoolInfoHeading": "Informazioni sulla scuola",
+            "contactsHeading": "Recapiti",
+            "holidaysHeading": "Vacanze e giorni festivi",
+            "billingHeading": "Informazioni di fatturazione",
+            "logoLabel": "Logo",
+            "logoDropText": "Per aggiungere un'immagine, trascina qui un file oppure",
+            "nameLabel": "Nome",
+            "nameRequired": "Il nome è obbligatorio",
+            "emailLabel": "Email di contatto",
+            "emailRequired": "L'email è obbligatoria",
+            "emailInvalid": "L'email non è valida",
+            "phoneLabel": "Telefono di contatto",
+            "phoneRequired": "Il numero di telefono è obbligatorio",
+            "phoneInvalid": "Il numero di telefono non è valido",
+            "streetLabel": "Numero civico e via",
+            "streetRequired": "Il numero civico e la via sono obbligatori",
+            "cityLabel": "Città",
+            "cityRequired": "La città è obbligatoria",
+            "postalCodeLabel": "CAP",
+            "postalCodeError": "CAP obbligatorio / formato del CAP errato",
+            "countryLabel": "Paese",
+            "countryRequired": "Il paese è obbligatorio",
+            "bankHolidaysZoneLabel": "Zona dei giorni festivi",
+            "optional": "(facoltativo)",
+            "schoolHolidaysZoneLabel": "Zona delle vacanze scolastiche:",
+            "academyLine": "(Accademia: {{academy}})",
+            "siretRnaLabel": "Numero SIRET o RNA",
+            "rcsLabel": "Numero RCS:",
+            "vatLabel": "La struttura è soggetta a IVA",
+            "vatTaxable": "Imponibile",
+            "vatExempt": "Esente",
+            "activitiesNotVatLabel": "Le attività musicali <1>non sono soggette</1> a IVA"
+        }
+    },
+    "mailTemplates": {
+        "listTitle": "Modifica dei modelli di email",
+        "columns": {
+            "name": "Nome del modello",
+            "path": "Percorso",
+            "actions": "Azioni"
+        },
+        "backToList": "Torna all'elenco",
+        "backToEdit": "Torna alla modifica",
+        "createTitle": "Creazione del modello",
+        "nameLabel": "Nome del modello",
+        "pathLabel": "Percorso",
+        "editTemplate": "Modifica il modello",
+        "deleteConfirm": "Sei sicuro di voler eliminare questo modello?",
+        "deleteYes": "Sì!",
+        "toasts": {
+            "fetchError": "Si è verificato un errore durante il recupero dei modelli",
+            "errorTitle": "Errore",
+            "fetchErrorText": "Impossibile recuperare i modelli.",
+            "routingError": "Errore durante l'instradamento della richiesta",
+            "successTitle": "Operazione riuscita",
+            "created": "Modello creato",
+            "modified": "Modello modificato",
+            "deleted": "Modello eliminato"
+        },
+        "mergeTags": {
+            "application": {
+                "firstName": {"name": "Nome dell'utente", "sample": "Nome"},
+                "lastName": {"name": "Cognome dell'utente", "sample": "Cognome"},
+                "applicationId": {"name": "ID della richiesta di iscrizione", "sample": "ID della richiesta di iscrizione"},
+                "seasonLabel": {"name": "Stagione della richiesta di iscrizione", "sample": "Stagione della richiesta di iscrizione"},
+                "totalAllDuePayments": {"name": "Totale dei pagamenti dovuti", "sample": "Totale dei pagamenti dovuti"},
+                "totalPendingDuePayments": {"name": "Totale dei pagamenti dovuti residui", "sample": "Totale dei pagamenti dovuti residui"}
+            },
+            "activity": {
+                "dayInWeek": {"name": "Giorno della settimana dell'attività", "sample": "Giorno della settimana dell'attività"},
+                "startDate": {"name": "Data di inizio dell'attività", "sample": "Data di inizio dell'attività"},
+                "startHour": {"name": "Ora di inizio dell'attività", "sample": "Ora di inizio dell'attività"},
+                "end": {"name": "Ora di fine dell'attività", "sample": "Ora di fine dell'attività"},
+                "label": {"name": "Nome dell'attività", "sample": "Nome dell'attività"},
+                "teacherFirstName": {"name": "Nome dell'insegnante", "sample": "Nome dell'insegnante"},
+                "teacherLastName": {"name": "Cognome dell'insegnante", "sample": "Cognome dell'insegnante"},
+                "displayPrice": {"name": "Prezzo dell'attività", "sample": "Prezzo dell'attività"}
+            },
+            "activityInstance": {
+                "dayInWeek": {"name": "Giorno della settimana dell'attività", "sample": "Giorno della settimana dell'attività"},
+                "startDate": {"name": "Data di inizio della sessione", "sample": "Data di inizio della sessione"},
+                "startHour": {"name": "Ora di inizio della sessione", "sample": "Ora di inizio della sessione"},
+                "end": {"name": "Ora di fine della sessione", "sample": "Ora di fine della sessione"},
+                "teacherFirstName": {"name": "Nome dell'insegnante", "sample": "Nome dell'insegnante"},
+                "teacherLastName": {"name": "Cognome dell'insegnante", "sample": "Cognome dell'insegnante"}
+            },
+            "payment": {
+                "seasonLabel": {"name": "Stagione del pagamento", "sample": "Stagione del pagamento"},
+                "previsionalDate": {"name": "Data del pagamento", "sample": "Data del pagamento"},
+                "amount": {"name": "Importo del pagamento", "sample": "Importo del pagamento"},
+                "status": {"name": "Stato del pagamento", "sample": "Stato del pagamento"},
+                "paymentsLoop": {"name": "Pagamenti", "repeatRuleName": "Ripeti per ogni pagamento"}
+            },
+            "reglements": {
+                "receptionDate": {"name": "Data di ricezione del pagamento", "sample": "Data di ricezione del pagamento"},
+                "cashingDate": {"name": "Data di incasso del pagamento", "sample": "Data di incasso del pagamento"},
+                "amount": {"name": "Importo del pagamento", "sample": "Importo del pagamento"},
+                "status": {"name": "Stato del pagamento", "sample": "Stato del pagamento"},
+                "reglementsLoop": {"name": "Pagamenti ricevuti", "repeatRuleName": "Ripeti per ogni pagamento ricevuto"}
+            },
+            "utils": {
+                "buttonSchoolLink": {"name": "Pulsante verso il sito web della scuola", "sample": "Pulsante verso il sito web della scuola"}
+            },
+            "schoolLogo": {
+                "imgSchoolLogo": {"name": "Logo della scuola", "sample": "Logo della scuola"}
+            }
+        }
+    },
+    "eventsRules": {
+        "columns": {
+            "name": "Nome della regola",
+            "event": "All'evento",
+            "actions": "Azioni"
+        },
+        "deleteConfirm": "Sei sicuro di voler eliminare questa regola?",
+        "deleteYes": "Sì!",
+        "addRule": "Aggiungi una regola",
+        "addContentLabel": "Aggiungi un evento",
+        "addRuleTitle": "Aggiungi una regola",
+        "editRuleTitle": "Modifica la regola",
+        "nameLabel": "Nome della regola",
+        "addConditionLabel": "Aggiungi una condizione",
+        "addActionLabel": "Aggiungi un'azione",
+        "conditionLabel": "Condizione",
+        "actionLabel": "Azione",
+        "templateLabel": "Modello",
+        "sendCopyLabel": "Invia una copia dell'email",
+        "back": "Indietro",
+        "confirm": "Confermo",
+        "events": {
+            "user_created": "viene creato un utente",
+            "activity_accepted": "viene accettata una proposta di attività",
+            "activity_assigned": "viene assegnata un'attività",
+            "application_created": "viene creata una richiesta di iscrizione"
+        },
+        "actions": {
+            "sendSMS": "Invia un SMS",
+            "sendMail": "Invia un'email"
+        },
+        "sendOptions": {
+            "is_admin": "Agli amministratori",
+            "is_teacher": "Agli insegnanti",
+            "is_paying": "Ai paganti"
+        },
+        "toasts": {
+            "errorTitle": "Errore",
+            "routingError": "Errore durante l'instradamento della richiesta",
+            "successTitle": "Operazione riuscita",
+            "ruleCreated": "Regola creata",
+            "ruleAlreadyExists": "L'evento \"{{event}}\" ha già una regola",
+            "missingFields": "Compila tutti i campi",
+            "ruleUpdated": "Regola aggiornata",
+            "ruleDeleted": "Regola eliminata"
+        }
+    },
+    "errorHistory": {
+        "title": "Cronologia degli ultimi 20 errori",
+        "relatedObjects": "Oggetti ActiveRecord correlati",
+        "variableName": "Nome della variabile",
+        "class": "Classe",
+        "id": "Id",
+        "stackTrace": "Stack trace"
+    }
+}

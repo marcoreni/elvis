@@ -3,6 +3,7 @@ import { initReactI18next } from "react-i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 import moment from "moment";
 import "moment/locale/fr";
+import "moment/locale/it";
 
 import common_fr from "../locales/fr/common.json";
 import common_en from "../locales/en/common.json";
@@ -26,6 +27,17 @@ import parameters_fr from "../locales/fr/parameters.json";
 import parameters_en from "../locales/en/parameters.json";
 import plugins_fr from "../locales/fr/plugins.json";
 import plugins_en from "../locales/en/plugins.json";
+import common_it from "../locales/it/common.json";
+import users_it from "../locales/it/users.json";
+import evaluation_it from "../locales/it/evaluation.json";
+import payments_it from "../locales/it/payments.json";
+import formules_it from "../locales/it/formules.json";
+import planning_it from "../locales/it/planning.json";
+import activities_it from "../locales/it/activities.json";
+import courses_it from "../locales/it/courses.json";
+import activityApplications_it from "../locales/it/activityApplications.json";
+import parameters_it from "../locales/it/parameters.json";
+import plugins_it from "../locales/it/plugins.json";
 
 const resources = {
     fr: {
@@ -54,6 +66,19 @@ const resources = {
         parameters: parameters_en,
         plugins: plugins_en,
     },
+    it: {
+        common: common_it,
+        users: users_it,
+        evaluation: evaluation_it,
+        payments: payments_it,
+        formules: formules_it,
+        planning: planning_it,
+        activities: activities_it,
+        courses: courses_it,
+        activityApplications: activityApplications_it,
+        parameters: parameters_it,
+        plugins: plugins_it,
+    },
 };
 
 // Derived from `resources` so it can't drift from what's actually loaded here. Still needs to
@@ -73,7 +98,7 @@ const initialLocale =
 // Keep moment's locale tracking the active UI language. Registered *before* init() so an
 // init-time `languageChanged` emit (inline resources + the synchronous htmlTag detector resolve
 // the language during init, not in a later microtask) is not missed.
-// Only "fr" locale data is bundled below; moment.locale("xx") with no data is a silent no-op, so
+// Only "fr" and "it" locale data is bundled below; moment.locale("xx") with no data is a silent no-op, so
 // warn if a newly-added UI language has no matching moment locale.
 i18n.on("languageChanged", (lng) => {
     const target = lng || initialLocale;

@@ -1,0 +1,424 @@
+{
+    "failedImports": {
+        "title": "Importazioni non riuscite",
+        "columns": {
+            "selection": "Selezione",
+            "reason": "Motivo",
+            "firstName": "Nome",
+            "lastName": "Cognome",
+            "dueDate": "Scadenza",
+            "cashingDate": "Data di incasso",
+            "importDate": "Data di importazione",
+            "importAmount": "Importo importato",
+            "actions": "Azioni"
+        },
+        "reasonUnspecified": "non specificato",
+        "importDateFormat": "DD/MM/YYYY [alle] HH:mm",
+        "bulk": {
+            "byReason": "ELIMINA IN BLOCCO PER MOTIVO",
+            "deleteAll": "ELIMINA TUTTO ({{n}})",
+            "deleteSelected": "ELIMINA {{n}} IMPORTAZIONI",
+            "deleteAllOfReason": "ELIMINA TUTTO: {{reason}}"
+        },
+        "confirm": {
+            "title": "Eliminazione",
+            "textMany": "Vuoi davvero eliminare tutti questi tentativi?",
+            "textOne": "Vuoi davvero eliminare questo tentativo?",
+            "yes": "Sì",
+            "no": "No"
+        },
+        "importTitle": "Importazione",
+        "importConfirmText": "I dati sono corretti?",
+        "failureTitle": "Errore",
+        "importNotFound": "Questa importazione non esiste",
+        "successTitle": "Operazione riuscita"
+    },
+    "general": {
+        "tabs": {
+            "dueDates": "Scadenze",
+            "payments": "Pagamenti",
+            "schedulesWithoutPayer": "Piani senza pagante",
+            "checks": "Assegni"
+        },
+        "reminder": {
+            "defaultTitle": "Promemoria di pagamento",
+            "confirmSendTitle": "Conferma invio",
+            "successTitle": "Operazione riuscita",
+            "successText": "Messaggio inviato",
+            "errorTitle": "Errore",
+            "errorStatus": "Errore {{status}}: {{statusText}}",
+            "andNOthers": " e altri {{n}}"
+        },
+        "tableControls": {
+            "reload": "Ricarica l'elenco",
+            "resetFilters": "Reimposta i filtri",
+            "fullscreen": "Mostra la tabella a schermo intero"
+        },
+        "numberFilter": {
+            "all": "Tutti",
+            "member": "Socio",
+            "nonMember": "Non socio"
+        },
+        "seasonFilter": "STAGIONE",
+        "unknownPayer": "Sconosciuto",
+        "noPaymentMethodOption": "Nessun metodo di pagamento",
+        "selectRemaining": "Seleziona i {{n}} rimanenti",
+        "statusEdit": {
+            "title": "Modifica stato"
+        },
+        "statusEditFailed": "Non riuscito",
+        "bulkDeleteTitle": "Conferma",
+        "csvExport": {
+            "prefix": "Esporta in CSV ",
+            "scopeSelected": "le {{n}} righe selezionate)",
+            "scopeAll": "tutti i pagamenti visibili"
+        },
+        "paymentMail": {
+            "title": "Invia un'email di sollecito",
+            "successTitle": "Operazione riuscita",
+            "successText": "Email inviata",
+            "errorTitle": "Si è verificato un errore"
+        },
+        "bulkEdit": {
+            "title": "Modifica in blocco le scadenze",
+            "dueDateLabel": "Scadenza"
+        },
+        "message": {
+            "title": "Invia un promemoria",
+            "titleLabel": "Titolo",
+            "titlePlaceholder": "Il tuo titolo qui...",
+            "recipientsLabel": "Destinatari",
+            "messageLabel": "Messaggio",
+            "messagePlaceholder": "Il tuo messaggio qui...",
+            "send": "Invia"
+        },
+        "subPayments": {
+            "columns": {
+                "method": "Metodo di pagamento",
+                "reception": "Ricevuto",
+                "cashing": "Incassato",
+                "checkNumber": "N. assegno",
+                "checkIssuer": "Emittente dell'assegno",
+                "amount": "Importo"
+            },
+            "unspecified": "Non specificato",
+            "unknown": "Sconosciuto"
+        },
+        "schedulesWithoutPayer": {
+            "selectedCount": "Hai selezionato {{n}} paganti",
+            "selectRemaining": "Seleziona i {{n}} rimanenti",
+            "sendMessage": "Invia un messaggio",
+            "sendReminderTitle": "Invia un promemoria",
+            "heading": "{{n}} paganti senza un piano di pagamento per",
+            "columns": {
+                "name": "Nome",
+                "actions": "Azioni"
+            }
+        },
+        "checks": {
+            "columns": {
+                "payer": "Pagante",
+                "memberNumbers": "N. socio associati",
+                "amount": "Importo",
+                "checkNumber": "N. assegno",
+                "status": "Stato"
+            },
+            "paymentDateLabel": "Data di pagamento:",
+            "paymentDateTooltip": "Data di pagamento",
+            "allChecks": "Tutti gli assegni",
+            "clearedChecks": "Assegni incassati",
+            "unclearedChecks": "Assegni non incassati",
+            "checkCount": "Numero di assegni: {{n}}",
+            "totalAmount": "Importo totale: {{amount}}"
+        },
+        "dueDates": {
+            "columns": {
+                "validity": "Validità",
+                "number": "N.",
+                "status": "Stato",
+                "previsionalDate": "Data prevista",
+                "paymentMethod": "Metodo di pagamento della scadenza",
+                "payer": "Pagante",
+                "location": "Sede",
+                "amount": "Importo"
+            },
+            "rowCount": "{{n}} scadenze",
+            "totalDue": "Totale dovuto: {{amount}}",
+            "totalPaid": "Totale pagato: {{amount}}",
+            "selectedCount": "Hai selezionato {{n}} scadenze",
+            "sendUnpaidMail": "Invia un'email di sollecito per i pagamenti non saldati",
+            "bulkEditButton": "Modifica in blocco",
+            "bulkDeleteText": "Eliminare tutte le scadenze selezionate e i pagamenti associati?",
+            "paymentMailText": "Inviare un'email di sollecito per i pagamenti selezionati?"
+        },
+        "payments": {
+            "columns": {
+                "number": "N.",
+                "status": "Stato",
+                "cashingDate": "Data di incasso",
+                "paymentMethod": "Metodo di pagamento",
+                "payer": "Pagante",
+                "location": "Sede",
+                "amount": "Importo"
+            },
+            "statusNone": "Nessuno",
+            "noPaymentMethod": "Nessun metodo di pagamento specificato",
+            "rowCount": "{{n}} pagamenti",
+            "totalPayments": "Totale pagamenti: {{amount}}",
+            "selectedCount": "Hai selezionato {{n}} pagamenti",
+            "sendUnpaidMail": "Invia un'email di sollecito per i pagamenti non saldati",
+            "bulkDeleteText": "Eliminare tutti i pagamenti selezionati?",
+            "paymentMailText": "Inviare un'email di sollecito per i pagamenti selezionati?",
+            "subDuePayment": {
+                "number": "Numero",
+                "previsionalDate": "Data prevista",
+                "paymentMethod": "Metodo di pagamento",
+                "amount": "Importo"
+            },
+            "importResults": {
+                "title": "Risultati",
+                "text": "Riusciti: {{inserted}}, Non riusciti: {{failed}}, Ignorati: {{ignored}}"
+            }
+        }
+    },
+    "userPayments": {
+        "switchPayer": {
+            "title": "Cambia pagante",
+            "replacePayerBy": "Sostituisci il pagante {{name}} con",
+            "choosePlaceholder": "SCEGLI IL NUOVO PAGANTE"
+        },
+        "summary": {
+            "couponCreated": "La tariffa scontata è stata creata con successo",
+            "couponCreateError": "Si è verificato un errore durante la creazione della tariffa scontata",
+            "unknownFormula": "Pacchetto sconosciuto",
+            "formulaNumber": "Pacchetto n. {{id}}",
+            "columns": {
+                "activity": "Attività",
+                "formula": "Pacchetto",
+                "adherentNumber": "N. socio",
+                "student": "Studente",
+                "price": "Prezzo",
+                "unitPrice": "Prezzo unitario",
+                "prorata": "Pro rata",
+                "totalAmount": "Importo totale",
+                "discount": "Sconto",
+                "discountedTotal": "Totale scontato"
+            },
+            "formulaTooltip": "Pacchetto",
+            "stoppedOn": "(Interrotto il: {{date}})",
+            "noFormula": "Nessun pacchetto",
+            "formulaPrice": "Prezzo del pacchetto",
+            "includedInFormula": "Incluso nel pacchetto",
+            "unknownFem": "Sconosciuta",
+            "selectPrice": "Seleziona un prezzo",
+            "noPriceDefined": "nessun prezzo definito",
+            "prorataOf": "{{current}} su {{total}}",
+            "footerTotal": "Totale:",
+            "footerScheduleTotal": "Totale del piano:",
+            "footerPaidToDate": "Totale pagato finora:",
+            "footerBalance": "Saldo:",
+            "globalLocation": "Sede globale",
+            "generalInfo": "Informazioni generali",
+            "createCoupon": "Crea una tariffa scontata"
+        },
+        "paymentsList": {
+            "bulkDeleteTitle": "Eliminazione in blocco",
+            "bulkDeleteText": "Vuoi davvero eliminare queste {{n}} scadenze?",
+            "bulkDeleteConfirm": "Sì!",
+            "columns": {
+                "number": "N.",
+                "status": "Stato",
+                "method": "Metodo",
+                "reception": "Ricevuto",
+                "cashing": "Incassato",
+                "checkNumber": "N. assegno",
+                "amount": "Importo",
+                "actions": "Azioni"
+            },
+            "heading": "Pagamenti",
+            "actionsDropdown": "Azioni sui pagamenti",
+            "newPayment": "Nuovo pagamento",
+            "bulkEdit": "Modifica in blocco",
+            "bulkDelete": "Elimina in blocco",
+            "editPaymentTitle": "Modifica pagamento",
+            "newPaymentTitle": "Nuovo pagamento",
+            "paymentMethodLabel": "Metodo di pagamento",
+            "selectPaymentMethod": "Seleziona un metodo di pagamento",
+            "dueChoiceLabel": "Scelta della scadenza",
+            "selectDue": "Seleziona una scadenza",
+            "membership": "Iscrizione",
+            "dueNumber": "Scadenza n. {{n}}",
+            "amountLabel": "Importo (€)",
+            "amountPlaceholder": "XX €",
+            "statusLabel": "Stato",
+            "noStatus": "Nessuno stato",
+            "receptionDateLabel": "Data di ricezione",
+            "checkNumberLabel": "N. assegno",
+            "checkIssuerLabel": "Emittente dell'assegno",
+            "cashingDateLabel": "Data di incasso",
+            "createButton": "Crea",
+            "bulkEditTitle": "Modifica pagamenti",
+            "amountShortLabel": "Importo",
+            "checkIssuerBulkLabel": "Emittente dell'assegno",
+            "firstCheckNumberLabel": "Primo numero di assegno (i numeri successivi saranno incrementati automaticamente)",
+            "editButton": "Modifica"
+        },
+        "duePaymentsList": {
+            "columns": {
+                "number": "N.",
+                "status": "Stato",
+                "date": "Data",
+                "method": "Metodo",
+                "amount": "Importo",
+                "actions": "Azioni"
+            },
+            "heading": "Piano di pagamento",
+            "actionsDropdown": "Azioni sul piano",
+            "createSchedule": "Crea il piano",
+            "createSingleDue": "Crea una singola scadenza",
+            "generatePayments": "Genera i pagamenti",
+            "createDueTitle": "Crea una scadenza",
+            "dueForMembership": "Scadenza per le iscrizioni",
+            "previsionalDateLabel": "Data prevista",
+            "bulkEditTitle": "Modifica scadenze",
+            "editDueTitle": "Modifica scadenza n. {{n}}",
+            "newScheduleTitle": "Nuovo piano",
+            "createMembershipDue": "Crea una scadenza per l'iscrizione",
+            "numberOfDuesLabel": "Numero di scadenze",
+            "selectNumberOfDues": "Seleziona un numero di scadenze",
+            "annual": "Annuale (1)",
+            "quarterly": "Trimestrale (3)",
+            "monthly": "Mensile (10)",
+            "other": "Altro",
+            "firstDueDateLabel": "Prima scadenza",
+            "previewColumns": {
+                "number": "N.",
+                "paymentMethod": "Metodo di pagamento",
+                "date": "Data",
+                "amount": "Importo"
+            },
+            "paymentTermPreference": "Lo studente ha indicato la seguente preferenza per le modalità di pagamento:"
+        },
+        "management": {
+            "membershipOf": "Iscrizione di {{name}}",
+            "packOf": "Pacchetto di {{name}} per {{activity}} ({{kind}})",
+            "prorataUpdateFailed": "Impossibile aggiornare il pro rata",
+            "prorataUpdateError": "Si è verificato un errore durante l'aggiornamento del pro rata",
+            "locationSaved": "Modifica della sede salvata",
+            "sendUpcomingText": "Inviare i prossimi pagamenti per email?",
+            "mailSentTitle": "Email inviata",
+            "mailSentText": "L'email è stata inviata con successo",
+            "payers": "Paganti:",
+            "paymentMethod": "Metodo di pagamento",
+            "directDebit": "Addebito diretto",
+            "check": "Assegno",
+            "cash": "Contanti",
+            "numberOfDues": "Numero di scadenze",
+            "annual": "Annuale",
+            "quarterly": "Trimestrale (ottobre/gennaio/aprile)",
+            "monthly": "Mensile (indica il numero di scadenze e il primo mese)",
+            "debitDatePreference": "Per gli addebiti diretti, data preferita",
+            "day5": "Il 5 del mese",
+            "day15": "Il 15 del mese",
+            "day28": "Il 28 del mese",
+            "membershipPaidSeparately": "Iscrizione pagata separatamente",
+            "yes": "Sì",
+            "no": "No",
+            "commentsLabel": "Commenti:",
+            "heading": "Pagamenti di {{name}}",
+            "print": "Stampa",
+            "noStatus": "Nessuno stato",
+            "changeStatus": "Cambia stato",
+            "paymentsStatus": "Stato dei pagamenti",
+            "seasonLabel": "Stagione",
+            "creditNoteOn": "Nota di credito sulla stagione {{season}}",
+            "nonZeroBalanceOn": "Saldo diverso da zero sulla stagione {{season}}",
+            "noScheduleForSeason": "Nessun piano per questa stagione",
+            "paymentsBy": "Pagamenti di",
+            "noLongerPayer": "Non è più un pagante",
+            "noLongerPayerTooltip": "Questo utente non è più un pagante per questa stagione, ma compare perché esistono scadenze a suo nome.",
+            "changePayerTooltip": "Cambia pagante",
+            "desiredPaymentTerms": "Modalità di pagamento preferite: {{summary}}",
+            "printPaymentCertificate": "Stampa un certificato di pagamento",
+            "printSchedule": "Stampa il piano"
+        }
+    },
+    "terms": {
+        "info": {
+            "type": "Tipo di pagamento",
+            "weOffer_one": "Offriamo {{count}} opzione di piano di pagamento:",
+            "weOffer_other": "Offriamo {{count}} opzioni di piano di pagamento:"
+        },
+        "payer": {
+            "identificationNumber": "Numero nazionale di identificazione",
+            "paymentTerms": "Modalità di pagamento",
+            "chooseOption": "Scegli un'opzione",
+            "paymentDate": "Data di pagamento",
+            "paymentMethods": "Metodi di pagamento",
+            "payers": "Paganti"
+        },
+        "optionForm": {
+            "addDayTitle": "Aggiungi un giorno di pagamento",
+            "addDayPrompt": "Inserisci il giorno di pagamento",
+            "addDayEmpty": "Inserisci un giorno di pagamento",
+            "addDayInvalid": "Inserisci un giorno di pagamento valido",
+            "needOneDay": "Aggiungi almeno un giorno di pagamento",
+            "needMonthPerDue": "Seleziona un mese di pagamento per ogni scadenza",
+            "close": "Chiudi",
+            "editTitle": "Modifica l'opzione di piano di pagamento \"{{label}}\"",
+            "addTitle": "Aggiungi un'opzione di piano di pagamento",
+            "nameLabel": "Nome dell'opzione di piano di pagamento",
+            "numberOfDues": "Numero di scadenze",
+            "other": "Altro",
+            "associatedPricing": "Tariffa associata",
+            "associatedPricingHelp": "Seleziona il tipo di tariffa da associare a questa opzione di piano di pagamento. I tipi di tariffa si definiscono nel menu Pagamenti > impostazioni.",
+            "none": "Nessuna",
+            "selectMonths": "Seleziona i mesi di pagamento",
+            "collectionDay": "Giorno di pagamento",
+            "collectionDayHelp": "Aggiungi uno o più giorni di pagamento possibili. Lo studente potrà scegliere il giorno preferito.",
+            "paymentsNumbers": {
+                "annual": "Annuale (1)",
+                "biannual": "Semestrale (2)",
+                "quarterly": "Trimestrale (3)",
+                "monthly": "Mensile (9)"
+            }
+        },
+        "v2": {
+            "prorataUpdateError": "Si è verificato un errore durante l'aggiornamento del pro rata",
+            "fetchPaymentInfoError": "Si è verificato un errore durante il recupero delle informazioni di pagamento.",
+            "myPayments": "I miei pagamenti",
+            "paymentsOf": "Pagamenti di {{name}}",
+            "generalInfo": "Le tue informazioni generali",
+            "colActivities": "Attività",
+            "colStudent": "Studente",
+            "colProrata": "Pro rata",
+            "colAmount": "Importo",
+            "totalAmount": "Importo totale: {{amount}} €",
+            "pay": "Paga",
+            "yourPaymentTerms": "Le tue modalità di pagamento",
+            "payment": "Pagamento",
+            "notSet": "Non impostato",
+            "paymentMethod": "Metodo di pagamento",
+            "edit": "Modifica",
+            "yourDueDates": "Le tue scadenze",
+            "colDueDate": "Scadenza",
+            "colStatus": "Stato",
+            "statusValidated": "Convalidato",
+            "statusUpcoming": "In arrivo",
+            "statusLate": "In ritardo",
+            "fetchTermsError": "Si è verificato un errore durante il recupero delle modalità di pagamento.",
+            "fetchDataError": "Si è verificato un errore durante il recupero dei dati",
+            "fetchMethodsError": "Si è verificato un errore durante il recupero dei metodi di pagamento",
+            "savedText": "Le modalità di pagamento sono state salvate con successo.",
+            "saveError": "Si è verificato un errore durante il salvataggio delle modalità di pagamento.",
+            "modalWarning": "Attenzione: una volta selezionata l'opzione, non potrai più modificarla per questa stagione",
+            "modalWarning2": "Sarà comunque possibile cambiare il giorno e il metodo di pagamento.",
+            "selectOption": "Seleziona l'opzione di piano di pagamento",
+            "monthsInfo": "Il pagamento verrà effettuato nei mesi di {{months}}",
+            "selectDay": "Seleziona il giorno di pagamento",
+            "selectMethod": "Seleziona il metodo di pagamento",
+            "preferredDayInfo1": "Il tuo giorno di addebito preferito è il {{day}}.",
+            "preferredDayInfo2": "Di conseguenza, sono state generate le scadenze qui sotto (soggette a modifica da parte di un amministratore)."
+        }
+    }
+}
