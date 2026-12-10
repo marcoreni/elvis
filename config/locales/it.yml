@@ -1,0 +1,1440 @@
+---
+it:
+  activerecord:
+    attributes:
+      activity_application_status:
+        is_active: Attivo
+        is_stopping: In interruzione?
+        label: Etichetta
+      band:
+        band_type_id: Tipo di gruppo
+        blacklisted: In lista nera
+        music_genre_id: Genere musicale
+        name: Nome
+      band_type:
+        name: Nome
+      evaluation_level_ref:
+        label: Etichetta
+        value: Numero
+      flat_rate:
+        group_rate: Prezzo gruppo
+        name: Nome
+        nb_hour: Numero di ore
+        solo_duo_rate: Prezzo solo / duo
+      location:
+        label: Nome della sede
+      material:
+        name: Nome
+        prix: Prezzo di noleggio
+      music_genre:
+        name: Nome
+      payment_method:
+        is_credit_note: È una nota di credito
+        is_special: È speciale
+        label: Etichetta
+        show_payment_method_to_user: Mostrare al cliente?
+      payment_status:
+        color: Colore
+        label: Etichetta
+      room_features:
+        name: Nome
+      season:
+        closing_date_for_applications: Data di chiusura delle iscrizioni
+        date_for_teacher_planning_validation: Data di convalida del planning degli
+          insegnanti
+        end: Fine
+        is_current: Stagione corrente
+        label: Nome della stagione
+        nb_lessons: Numero di lezioni
+        next_season_id: Stagione successiva
+        opening_date_for_applications: Data di apertura delle re-iscrizioni
+        opening_date_for_new_applications: Data di apertura delle nuove iscrizioni
+        start: Inizio
+      user:
+        adherent: Socio
+        birthday: Data di nascita
+        first_name: Nome
+        is_admin: Amministratore
+        is_teacher: Insegnante
+        last_name: Cognome
+    errors:
+      models:
+        activity_ref:
+          attributes:
+            occupation_hard_limit:
+              greater_than_occupation_limit: deve essere maggiore del numero di posti
+            to_age:
+              greater_than_from_age: deve essere maggiore dell'età minima
+        activity_ref_kind:
+          attributes:
+            default_activity_ref:
+              same_family: deve appartenere alla stessa famiglia di attività
+            name:
+              blank: non può essere vuoto
+              taken: esiste già
+        adhesion_price:
+          attributes:
+            label:
+              blank: L'etichetta è obbligatoria
+            price:
+              blank: Il prezzo è obbligatorio
+              greater_than_or_equal_to: Il prezzo deve essere maggiore o uguale a
+                %{count}
+            season_id:
+              taken: Esiste già un prezzo per questa stagione
+        formule:
+          attributes:
+            base:
+              at_least_one_activity: Il pacchetto deve contenere almeno un'attività
+                o una famiglia di attività
+            number_of_items:
+              exceeds_available_activities: non può superare il numero totale di attività
+                disponibili (%{count})
+        level:
+          attributes:
+            base:
+              duplicate: Questo livello esiste già per la stagione %{season}, l'attività
+                %{activity} e l'utente %{user}
+        payer_payment_terms:
+          attributes:
+            base:
+              duplicate: 'Le condizioni di pagamento esistono già per la stagione
+                %{season} e il pagante %{payer}: aggiornale'
+        season:
+          attributes:
+            closing_date_for_applications:
+              before_season_end: deve essere precedente alla fine della stagione
+            end:
+              after_start: deve essere successiva all'inizio della stagione
+            opening_date_for_applications:
+              after_previous_season_closing: deve essere successiva alla data di chiusura
+                delle iscrizioni della stagione precedente
+              before_season_start: deve essere precedente all'inizio della stagione
+            opening_date_for_new_applications:
+              after_applications_opening: deve essere successiva alla data di apertura
+                delle re-iscrizioni
+              after_previous_season_closing: deve essere successiva alla data di chiusura
+                delle iscrizioni della stagione precedente
+              before_applications_closing: deve essere precedente alla data di chiusura
+                delle iscrizioni
+        user:
+          attributes:
+            base:
+              account_not_found: Nessun account corrispondente trovato.
+              duplicate_email: Esiste già un account con questa email.
+              duplicate_identity: Esiste già un account con questa combinazione di
+                cognome, nome e data di nascita.
+            password_confirmation:
+              confirmation: La conferma della password non corrisponde.
+    models:
+      activities_instrument:
+        one: associazione corso/strumento
+        other: associazioni corso/strumento
+      activity:
+        one: corso
+        other: corsi
+      activity_application:
+        one: richiesta di iscrizione
+        other: richieste di iscrizione
+      activity_application_status:
+        one: Stato dell'iscrizione
+        other: Stati dell'iscrizione
+      activity_instance:
+        one: lezione
+        other: lezioni
+      activity_ref:
+        one: attività
+        other: attività
+      activity_ref_cycle:
+        one: sequenza di attività
+        other: sequenze di attività
+      activity_ref_kind:
+        one: famiglia di attività
+        other: famiglie di attività
+      activity_ref_pricing:
+        one: Tariffa
+        other: Tariffe
+      activity_refs_instrument:
+        one: associazione attività/strumento
+        other: associazioni attività/strumento
+      additional_student:
+        one: studente aggiuntivo
+        other: studenti aggiuntivi
+      address:
+        one: indirizzo
+        other: indirizzi
+      adhesion:
+        one: adesione
+        other: adesioni
+      answer:
+        one: risposta
+        other: risposte
+      application_change_questionnaire:
+        one: questionario di modifica dell'iscrizione
+        other: questionari di modifica dell'iscrizione
+      band:
+        one: gruppo
+        other: gruppi
+      band_type:
+        one: tipo di gruppo
+        other: tipi di gruppo
+      bands_user:
+        one: membro del gruppo
+        other: membri del gruppo
+      comment:
+        one: commento
+        other: commenti
+      conflict:
+        one: conflitto
+        other: conflitti
+      consent_document:
+        one: documento di consenso
+        other: documenti di consenso
+      desired_activity:
+        one: attività desiderata
+        other: attività desiderate
+      desired_time_interval:
+        one: fascia oraria desiderata
+        other: fasce orarie desiderate
+      due_payment:
+        one: scadenza di pagamento
+        other: scadenze di pagamento
+      due_payment_status:
+        one: stato della scadenza di pagamento
+        other: stati delle scadenze di pagamento
+      evaluation_appointment:
+        one: appuntamento di valutazione
+        other: appuntamenti di valutazione
+      evaluation_level_ref:
+        one: riferimento del livello di valutazione
+        other: riferimenti dei livelli di valutazione
+      event_rules:
+        one: EventRules
+        other: EventRules
+      event_subscription:
+        one: iscrizione a un evento
+        other: iscrizioni a eventi
+      export_template:
+        one: modello di esportazione
+        other: modelli di esportazione
+      failed_payment_import:
+        one: importazione di pagamenti non riuscita
+        other: importazioni di pagamenti non riuscite
+      failed_payment_import_reason:
+        one: motivo di importazione di pagamenti non riuscita
+        other: motivi di importazione di pagamenti non riuscita
+      family_member_user:
+        one: familiare
+        other: familiari
+      flat_rate:
+        one: tariffa forfettaria
+        other: tariffe forfettarie
+      formule:
+        one: Pacchetto
+        other: Pacchetti
+      formule_item:
+        one: Voce
+        other: Voci
+      formule_pricing:
+        one: Tariffa
+        other: Tariffe
+      holiday:
+        one: festività
+        other: festività
+      hours_sheet:
+        one: foglio ore
+        other: fogli ore
+      instrument:
+        one: strumento
+        other: strumenti
+      level:
+        one: livello
+        other: livelli
+      location:
+        one: sede
+        other: sedi
+      material:
+        one: attrezzatura
+        other: attrezzature
+      message:
+        one: messaggio
+        other: messaggi
+      message_recipient:
+        one: destinatario del messaggio
+        other: destinatari del messaggio
+      music_genre:
+        one: genere musicale
+        other: generi musicali
+      new_student_level_questionnaire:
+        one: questionario di livello per nuovi studenti
+        other: questionari di livello per nuovi studenti
+      option:
+        one: opzione
+        other: opzioni
+      pack:
+        one: Pack
+        other: Pack
+      payer_payment_terms:
+        one: condizioni di pagamento di un pagante
+        other: condizioni di pagamento dei paganti
+      payment:
+        one: pagamento
+        other: pagamenti
+      payment_method:
+        one: metodo di pagamento
+        other: metodi di pagamento
+      payment_schedule:
+        one: piano di pagamento
+        other: piani di pagamento
+      payment_schedule_options:
+        one: opzione del piano di pagamento
+        other: opzioni del piano di pagamento
+      payment_schedule_status:
+        one: stato del piano di pagamento
+        other: stati del piano di pagamento
+      payment_status:
+        one: stato del pagamento
+        other: stati del pagamento
+      planning:
+        one: planning
+        other: planning
+      planning_conflict:
+        one: conflitto di planning
+        other: conflitti di planning
+      plugin:
+        one: plugin
+        other: plugin
+      practice_room_parameter:
+        one: parametro della sala prove
+        other: parametri della sala prove
+      practice_room_planning:
+        one: planning della sala prove
+        other: planning della sala prove
+      practice_session:
+        one: sessione di prova
+        other: sessioni di prova
+      pre_application:
+        one: pre-iscrizione
+        other: pre-iscrizioni
+      pre_application_activity:
+        one: corso assegnato nell'ambito di una re-iscrizione
+        other: corsi assegnati nell'ambito di una re-iscrizione
+      pre_application_desired_activity:
+        one: corso desiderato nell'ambito di una re-iscrizione
+        other: corsi desiderati nell'ambito di una re-iscrizione
+      pricing_category:
+        one: Categoria di prezzo
+        other: Categorie di prezzo
+      question:
+        one: domanda
+        other: domande
+      room:
+        one: sala
+        other: sale
+      room_activity:
+        one: associazione attività/sala
+        other: associazioni attività/sala
+      room_features:
+        one: caratteristica della sala
+        other: caratteristiche della sala
+      room_room_feature:
+        one: associazione sala/caratteristica
+        other: associazioni sala/caratteristica
+      school:
+        one: scuola
+        other: scuole
+      season:
+        one: stagione
+        other: stagioni
+      setting:
+        one: impostazione
+        other: impostazioni
+      student:
+        one: studente
+        other: studenti
+      student_attendance:
+        one: iscrizione a una lezione
+        other: iscrizioni alle lezioni
+      student_evaluation:
+        one: valutazione dello studente
+        other: valutazioni degli studenti
+      teacher_season:
+        one: associazione insegnante/stagione
+        other: associazioni insegnante/stagione
+      teachers_activity:
+        one: corso dell'insegnante
+        other: corsi dell'insegnante
+      teachers_activity_instance:
+        one: lezione dell'insegnante
+        other: lezioni dell'insegnante
+      teachers_activity_ref:
+        one: attività dell'insegnante
+        other: attività dell'insegnante
+      telephone:
+        one: telefono
+        other: telefoni
+      time_interval:
+        one: fascia oraria
+        other: fasce orarie
+      time_interval_preference:
+        one: preferenza oraria
+        other: preferenze orarie
+      time_slot:
+        one: fascia oraria del planning
+        other: fasce orarie del planning
+      user:
+        one: utente
+        other: utenti
+      user_address:
+        one: associazione utente/indirizzo
+        other: associazioni utente/indirizzo
+      users_instrument:
+        one: associazione utente/strumento
+        other: associazioni utente/strumento
+  activity_accepted_mailer:
+    activity_accepted:
+      subject: "%{name} - Proposta di corso accettata"
+  activity_assigned_mailer:
+    activity_assigned:
+      subject: "%{name} - Conferma di assegnazione del corso"
+  activity_proposed_mailer:
+    activity_proposed:
+      subject: "%{name} - Proposta di corso in attesa"
+  adhesion_mailer:
+    reminder_email:
+      subject: "%{name} - La tua adesione sta per scadere"
+  admin_cancelled_attendance_mailer:
+    cancelled_attendance:
+      subject: "%{name} - Corso annullato da uno studente"
+  application_mailer:
+    notify_new_application:
+      subject: "%{name} - Conferma della richiesta di iscrizione"
+      subject_no_school: Conferma della richiesta di iscrizione
+  common:
+    actions:
+      add: Aggiungi
+      back: Indietro
+      delete: Elimina
+      edit: Modifica
+      save: Salva
+      validate: Invia
+    confirm:
+      sure: Sei sicuro?
+    errors:
+      access_denied: Non sei autorizzato a farlo
+    labels:
+      actions: Azioni
+      active: Attivo
+      inactive: Inattivo
+      'no': 'No'
+      'yes': Sì
+  controllers:
+    absences:
+      days:
+        friday: Venerdì
+        monday: Lunedì
+        saturday: Sabato
+        sunday: Domenica
+        thursday: Giovedì
+        tuesday: Martedì
+        wednesday: Mercoledì
+    activities_applications:
+      default_availability_message: Seleziona più fasce orarie di disponibilità per
+        avere più opzioni di iscrizione.
+      new_for_existing_user:
+        no_next_season: 'Impossibile accedere a questo modulo: nessuna stagione successiva
+          configurata'
+      renew:
+        no_next_season: 'Impossibile rinnovare l''iscrizione: nessuna stagione successiva
+          configurata'
+      send_all_confirmation_mail:
+        already_processed: Gli utenti selezionati hanno già ricevuto l'email oppure
+          non hanno un corso assegnato/proposto
+        no_users_selected: Non hai selezionato alcun utente
+    activity_application_statuses:
+      destroy:
+        linked_applications:
+          one: Questo stato è collegato a %{count} richiesta di iscrizione, quindi
+            non può essere eliminato.
+          other: Questo stato è collegato a %{count} richieste di iscrizione, quindi
+            non può essere eliminato.
+        success: Eliminazione completata con successo.
+    activity_ref_kind:
+      destroy:
+        linked_activities: Non puoi eliminare questa famiglia perché ci sono attività
+          collegate
+    adhesion:
+      create:
+        failure: Impossibile creare l'adesione
+    formules:
+      destroy:
+        in_use_error: 'Questo pacchetto è usato da una o più iscrizioni: non può essere
+          eliminato.'
+        success: Pacchetto eliminato
+    locations:
+      destroy:
+        linked_data_error: Questa sede è collegata ad altri dati (ad esempio corsi)
+    organizations:
+      create:
+        failure: Impossibile creare l'organizzazione.
+      update_from_user:
+        failure: Impossibile aggiornare il numero di partita IVA.
+    payment_schedule_options:
+      create:
+        success: Opzione del piano di pagamento creata
+      destroy:
+        success: Opzione del piano di pagamento eliminata
+      update:
+        success: Opzione del piano di pagamento aggiornata
+    planning:
+      copy_availabilities:
+        no_next_season: 'Impossibile copiare le disponibilità: nessuna stagione successiva
+          configurata'
+      no_default_planning: Nessun planning predefinito impostato dalla scuola
+      show_availabilities_for_date:
+        no_next_season: 'Impossibile mostrare le disponibilità: nessuna stagione successiva
+          configurata'
+      show_generic:
+        no_next_season: 'Impossibile mostrare questo planning: nessuna stagione successiva
+          configurata'
+    practice:
+      band_types:
+        destroy:
+          success: Il tipo di gruppo è stato eliminato con successo.
+      bands:
+        destroy:
+          success: Il gruppo è stato eliminato con successo.
+      music_genres:
+        destroy:
+          success: Il genere musicale è stato eliminato con successo.
+    remove:
+      class_not_found: Impossibile trovare la classe.
+      destroy_multiple:
+        success: Eliminazione completata
+      generic_error: Si è verificato un errore durante l'eliminazione dell'oggetto.
+      no_elements: Nessun elemento da eliminare
+      object_not_found: Impossibile trovare l'oggetto.
+    settings:
+      plugin:
+        update_success: Aggiornamento riuscito
+    users:
+      attach_users:
+        main_account_not_found: Account principale non trovato
+      detach_user:
+        not_found: Utente non trovato
+      previsional_groups:
+        no_next_season: 'Impossibile mostrare i gruppi previsionali: nessuna stagione
+          successiva configurata'
+      reset_password:
+        email_sent: Email inviata
+  csv_exports:
+    absences_export:
+      activity: Corso / attività
+      adherent_number: Numero socio
+      date: Data
+      day: Giorno
+      day_index: Indice del giorno
+      justified: Giustificata
+      remark: Nota
+      student: Studente
+      teacher: Insegnante
+      type: Tipo
+      unjustified: Non giustificata
+    applications_list:
+      action: Azione
+      activities: Attività
+      availabilities: Disponibilità
+      comments: Commenti
+      level: Livello
+      request_number: Richiesta n.
+      season: Stagione
+      status: Stato
+    student_columns:
+      address: Indirizzo postale dello studente
+      adherent_number: Numero socio dello studente
+      age: Età dello studente
+      email: Indirizzo email dello studente
+      first_name: Nome dello studente
+      gender: Genere dello studente
+      guardian_first_name: Nome del tutore
+      guardian_last_name: Cognome del tutore
+      guardian_phone: Numero di telefono del tutore
+      last_name: Cognome dello studente
+      phone: Numero di telefono dello studente
+    users_list:
+      adherent_number: Numero socio
+      birthday: Data di nascita
+      email: Email
+      first_name: Nome
+      last_name: Cognome
+      phone: Numero di telefono
+  date:
+    formats:
+      date_month_concise: "%d %B %Y"
+      long_date: "%-d %B %Y"
+  jobs:
+    csv_importer:
+      completed: "%{count} righe elaborate - %{created} iscrizioni create e %{ignored}
+        iscrizioni esistenti ignorate."
+      handler_init_error: Si è verificato un errore durante l'inizializzazione dell'handler.
+      handler_not_found: Impossibile trovare l'handler specificato.
+      initializing: Inizializzazione
+      invalid_format: Il formato del file non è adatto. Importa un file CSV.
+      progress:
+        one: "%{count} riga elaborata"
+        other: "%{count} righe elaborate"
+      unexpected_headers: Il file CSV non ha le intestazioni previste.
+  menu:
+    absences: Monitoraggio assenze
+    activities: Attività musicali
+    activity_families: Famiglie di attività
+    activity_refs: Attività
+    adhesions: Adesioni
+    applications: Richieste di iscrizione
+    courses_list: Elenco dei corsi
+    evaluations: Valutazione
+    evaluations_management: Gestione delle valutazioni
+    evaluations_summary: Riepilogo delle valutazioni
+    formulas: Pacchetti
+    home: Home
+    inscriptions: Iscrizioni
+    instruments: Strumenti
+    logout: Esci
+    monitoring: Monitoraggio
+    my_applications: Le mie richieste di iscrizione
+    my_availabilities: Le mie disponibilità
+    my_evaluations: Le mie valutazioni
+    my_planning: Il mio planning
+    my_profile: Il mio profilo
+    new_application: Nuova iscrizione
+    packs: Pack
+    parameters: Impostazioni
+    params: Impostazioni
+    payments: Pagamenti
+    planning_rooms: Sale
+    planning_simulation: Simulazione del planning
+    planning_teachers: Insegnanti
+    plannings: Planning
+    plugins: Plugin
+    plugins_list: Elenco dei plugin
+    presences: Presenze
+    replicate_courses: Replica i corsi
+    rooms_sites: Sale e sedi
+    seasons: Gestione delle stagioni
+    students_without_slots: Studenti senza fascia oraria
+    users: Utenti
+  models:
+    activity_application:
+      pre_destroy:
+        processing_error: Questa richiesta di iscrizione non può essere eliminata
+          perché l'amministrazione la sta elaborando o deve ancora elaborarla.
+      undeletable_instruction:
+        default: eliminare la richiesta di iscrizione numero %{id}
+    adhesion:
+      label: Adesione di %{name}
+      undeletable_instruction:
+        default: eliminare l'adesione di %{name}
+    application_record:
+      build_subject:
+        feminine: "%{name}"
+        masculine: "%{name}"
+        plural: "%{name}"
+        vowel: "%{name}"
+      destroy_params:
+        deletable_message: 'Devi prima: <br/>'
+        undeletable_message: 'Impossibile eliminare perché: <br/>'
+      success_message: "%{subject}: eliminazione completata%{suffix}"
+      undeletable_instruction:
+        default: eliminare (se possibile) l'elemento collegato "%{class_name}"
+    formule:
+      included_in: "%{activity} (%{kind}) - Incluso nel pacchetto %{formula}"
+      label: Pacchetto %{formula} di %{name}
+    pack:
+      label: Pack di %{name} per %{activity} (%{kind})
+    payment:
+      undeletable_instruction:
+        has_payments: Ha già effettuato dei pagamenti
+    payment_schedule:
+      undeletable_instruction:
+        linked_payments: ci sono pagamenti collegati a questa stagione
+    pre_application:
+      undeletable_instruction:
+        pre_registered: Questo utente si è pre-iscritto. Non è possibile eliminare
+          questi dati.
+    season:
+      pre_destroy:
+        current_season_error: Impossibile eliminare la stagione corrente
+    user:
+      destroy_params:
+        undeletable_message: 'Impossibile eliminare l''utente perché: <br/>'
+      pre_destroy:
+        detach_error: Impossibile scollegare l'utente %{name}. Fallo manualmente o
+          contatta un amministratore.
+  number:
+    currency:
+      format:
+        delimiter: "."
+        format: "%n %u"
+        precision: 2
+        separator: ","
+        significant: false
+        strip_insignificant_zeros: false
+        unit: "€"
+  payment_reminder_mailer:
+    send_payment_reminder:
+      subject: "%{name} - Promemoria di pagamento"
+  reglement_reminder_mailer:
+    send_reglement_reminder:
+      subject: "%{name} - Promemoria di pagamento"
+  services:
+    tes_import_handler:
+      activity_not_identified: Impossibile identificare nel catalogo delle attività
+        quella richiesta dallo studente (%{activity} / %{instrument})
+  time:
+    formats:
+      date_month_concise: "%d %B %Y"
+      day: "%A"
+      long_date: "%-d %B %Y"
+      short_time: "%H:%M"
+  upcoming_payment_mailer:
+    upcoming_payment:
+      subject: "%{name} - Prossimo pagamento"
+  user_cancelled_attendance_mailer:
+    cancelled_attendance:
+      subject: "%{name} - Conferma di annullamento del corso"
+  views:
+    activities_applications:
+      create_import_csv:
+        errors:
+          import_disabled: L'importazione del file di iscrizioni è disattivata
+      index:
+        create: Crea un'iscrizione
+        title: Richieste di iscrizione
+    activities_instruments:
+      add_option:
+        errors:
+          student_already_assigned: Questo studente è già assegnato a un altro ruolo
+            in questo laboratorio
+      add_student:
+        errors:
+          student_already_assigned: Questo studente è già assegnato a un altro ruolo
+            in questo laboratorio
+    activity:
+      index:
+        add_course: Aggiungi un corso
+        title: Elenco dei corsi
+    activity_application_statuses:
+      edit:
+        title: Modifica uno stato di iscrizione
+      index:
+        cols:
+          label: Etichetta
+          stopping: In interruzione?
+        error_title: Errore
+        heading: Elenco degli stati di iscrizione
+        message_title: Messaggio
+        new_button: Nuovo stato
+      new:
+        title: Crea uno stato di iscrizione
+    activity_assigned_mailer:
+      activity_assigned:
+        cta_button: Vai a %{name}
+        greeting_html: Ciao <strong>%{name}</strong>,
+        proposed_slot_html: |-
+          Ti è stata proposta una fascia oraria per il corso <br />
+          <strong>"%{activity}"</strong>.
+        request_info_html: Richiesta n. <span style="color:#0079bf">%{id}</span> relativa
+          a %{first_name} %{last_name}
+        schedule_info_html: |-
+          Per la stagione <strong>%{season}</strong>, il corso si terrà: <br />
+          <strong>%{day}</strong> <br />
+          dalle <strong>%{start_time}</strong>
+          alle <strong>%{end_time}</strong> <br />
+          con l'insegnante <strong>%{teacher}</strong>
+        validate_or_refuse: Accetta o rifiuta la proposta cliccando sul pulsante qui
+          sotto.
+    activity_ref:
+      edit:
+        heading: Modifica dell'attività "%{label}"
+      index:
+        add: Aggiungi un'attività
+        destroy_error: Non puoi eliminare l'attività perché è collegata ad altri dati.
+        destroy_error_title: Errore
+        duration_hours: 'Durata: %{hours}h%{minutes}'
+        duration_minutes: 'Durata: %{minutes} minuti'
+        export: Esporta
+        heading: Elenco di riferimento delle attività
+        places: 'Posti possibili: %{limit} (max: %{hard_limit})'
+        type: 'Tipo: %{kind}'
+      new:
+        heading: Aggiungi un'attività
+    activity_ref_kind:
+      form:
+        default_activity: Attività predefinita
+        name_label: Nome
+      index:
+        heading: Famiglie di attività
+      new:
+        heading: Aggiungi una famiglia di attività
+    activity_ref_pricing:
+      create:
+        errors:
+          invalid_period: Il periodo di inizio deve essere precedente al periodo di
+            fine
+          missing_fields: Compila tutti i campi
+          overlapping_periods: I periodi si sovrappongono
+      update:
+        errors:
+          invalid_period: Il periodo di inizio deve essere precedente al periodo di
+            fine
+          missing_fields: Compila tutti i campi
+          overlapping_periods: I periodi si sovrappongono
+    adhesion:
+      index:
+        create: Nuova adesione
+        heading: Elenco delle adesioni
+      new:
+        heading: Crea un'adesione
+      update_adhesion_pricing:
+        errors:
+          not_found: Adesione non trovata o tariffa mancante
+    adhesion_mailer:
+      reminder_email:
+        expiring_notice: La tua adesione scade tra 30 giorni.
+        greeting_html: Ciao <strong>%{name}</strong>,
+        login_link: Accedi
+        subscribe_notice: per iscriverti a una nuova attività.
+    application_mailer:
+      notify_new_application:
+        acknowledgement_html: |-
+          Confermiamo di aver ricevuto la tua richiesta di iscrizione per la stagione <strong>%{season}</strong>, per lo studente <strong>%{student}</strong>
+          per l'attività <strong>%{activities}</strong>
+        application_number_html: 'Ecco il numero della richiesta: <span style="color:
+          darkred">%{id}</span>'
+        greeting: Ciao,
+    cgu:
+      index:
+        access_heading: Chi può accedere ai tuoi dati personali?
+        access_staff: Il personale di %{school_name} incaricato delle iscrizioni e
+          del monitoraggio amministrativo e didattico può accedere ai tuoi dati personali.
+        access_teachers: Gli insegnanti hanno accesso ai recapiti dei propri studenti
+          (email, telefono, indirizzo).
+        final_commitment: Infine, %{school_name} si impegna a rispettare ogni altro
+          principio previsto dalla normativa applicabile in materia di protezione
+          dei dati personali, in particolare per quanto riguarda i diritti riconosciuti
+          alle persone interessate, i periodi di conservazione dei dati personali
+          e gli obblighi relativi ai trasferimenti transfrontalieri di dati personali.
+        gdpr_intro: Il Regolamento generale sulla protezione dei dati (Regolamento
+          UE 2016/679), detto "GDPR", è entrato in vigore il 25 maggio 2018 e %{school_name}
+          si impegna a rispettarlo per tutti i trattamenti di dati personali effettuati
+          all'interno di Elvis.
+        internal_procedures: "%{school_name} attua inoltre procedure interne adeguate
+          per sensibilizzare i propri dipendenti e garantire il rispetto di queste
+          regole all'interno della propria organizzazione."
+        objective_1: Adeguare il quadro giuridico all'evoluzione della tecnologia
+          e della società
+        objective_2: Prosegue la legge francese Informatique et Libertés del 1978
+          e rafforza il controllo dei cittadini sull'uso dei dati che li riguardano.
+        objective_3: Armonizzare le regole in Europa per offrire un unico quadro giuridico
+          ai professionisti.
+        objectives_intro: 'Questo regolamento persegue 3 obiettivi:'
+        obligations_guarantee: "%{school_name} deve garantire un elevato livello di
+          protezione dei dati personali di tutti gli utenti dei suoi servizi."
+        obligations_heading: Quali sono gli obblighi di %{school_name} in materia
+          di protezione dei dati personali?
+        obligations_principles_intro: "%{school_name} deve rispettare la normativa
+          applicabile a tutti i trattamenti di dati personali che effettua. In particolare,
+          %{school_name_lower} si impegna a rispettare i seguenti principi:"
+        principle_1: i tuoi dati personali sono trattati in modo lecito, corretto
+          e trasparente (liceità, correttezza, trasparenza);
+        principle_2: i tuoi dati personali sono raccolti per finalità determinate,
+          esplicite e legittime e non sono successivamente trattati in modo incompatibile
+          con tali finalità (limitazione della finalità);
+        principle_3: i tuoi dati personali sono adeguati, pertinenti e limitati a
+          quanto necessario rispetto alle finalità per le quali sono trattati (minimizzazione
+          dei dati);
+        principle_4: i tuoi dati personali sono esatti e aggiornati, e sono adottate
+          tutte le misure ragionevoli per cancellare o rettificare senza ritardo i
+          dati inesatti rispetto alle finalità per le quali sono trattati (esattezza).
+        purpose_1: Elaborare la tua richiesta di iscrizione
+        purpose_2: Trovare il corso migliore per lo studente
+        purpose_3: Garantire il monitoraggio didattico e amministrativo nel corso
+          di una stagione scolastica
+        purposes_heading: Quali sono le finalità?
+        registration_heading: Nell'ambito di un'iscrizione sulla piattaforma Elvis
+        rights_guarantee: "%{school_name} garantisce agli utenti il diritto di opposizione,
+          di accesso e di rettifica dei dati che li riguardano"
+        rights_heading: I tuoi diritti
+        rights_how_to_email: Inviando un messaggio all'indirizzo
+        rights_how_to_question: Come puoi esercitare i tuoi diritti?
+        security_measures: "%{school_name} attua misure tecniche e organizzative adeguate
+          per garantire un livello di sicurezza adeguato al rischio inerente ai suoi
+          trattamenti, soddisfare i requisiti normativi e tutelare i diritti e i dati
+          delle persone interessate fin dalla progettazione dei propri trattamenti."
+        storage_azure_prefix: Elvis è ospitato sull'infrastruttura Microsoft Azure
+        storage_azure_suffix: situata in Francia e gestita da Sixmon.
+        storage_heading: Dove sono archiviati i tuoi dati?
+        storage_sixmon: Elvis è un software sviluppato da Sixmon, azienda con sede
+          a Le Havre
+        title: Informativa sulla privacy e sul trattamento dei dati personali.
+    desired_activity:
+      find_by_user_and_activity:
+        errors:
+          not_found: Richiesta di iscrizione non trovata
+      update_prorata:
+        errors:
+          exceeds_sessions: Il prorata non può superare il numero di lezioni previste
+          negative_prorata: Il prorata non può essere negativo
+    devise:
+      mailer:
+        confirmation_instructions:
+          account_created_html: Il tuo account è stato creato sulla piattaforma <strong>%{app_name}</strong>.
+          confirm_button: Conferma il mio account
+          greeting_html: Ciao <strong>%{name}</strong>,
+          instruction: 'Conferma la tua email e crea una password tramite il link
+            qui sotto:'
+        reset_password_instructions:
+          greeting_html: Ciao <strong>%{name}</strong>,
+          instruction: 'Hai richiesto di reimpostare la tua password. Per cambiarla,
+            clicca sul pulsante qui sotto:'
+          instruction_2: Se non hai fatto tu questa richiesta, puoi ignorare questa
+            email. La tua password resterà invariata finché non cliccherai sul link.
+      passwords:
+        edit:
+          password_confirmation_label: Conferma
+          title: Cambia la tua password
+        new:
+          login_label: Email
+          submit: Invia un'email di recupero
+          subtitle: Reimposta tramite email
+      registrations:
+        edit:
+          password_confirmation_label: Conferma la nuova password
+          password_length_hint:
+            one: La password deve contenere almeno %{count} carattere
+            other: La password deve contenere almeno %{count} caratteri
+          submit: Aggiorna
+          title: Modifica il mio profilo
+        new:
+          closed_body: Le iscrizioni online per la nuova stagione sono attualmente
+            chiuse. Puoi contattarci per telefono per gestire la tua richiesta.
+          heading: Iscrizioni
+          new_applications_notice_html: Per le nuove iscrizioni, torna su questa pagina
+            il %{date}.
+          personal_space_link: area personale
+          pre_application_notice_html: Il periodo di re-iscrizione online è aperto.
+            Se sei già socio, puoi accedere alla tua %{link}.
+        registration:
+          birthday_label: La tua data di nascita
+          first_name_label: Il tuo nome
+          last_name_label: Il tuo cognome
+          password_confirmation_label: Conferma la password
+      sessions:
+        new:
+          login_label: Email o numero socio
+          no_account_body: Puoi creare il tuo account cliccando sul pulsante qui sotto
+          no_account_title: Non hai un account?
+          remember_me: Rimani connesso
+          title: Accedi al tuo account
+      shared:
+        links:
+          confirmation_link: Non hai ricevuto l'email di conferma?
+          sign_in_link: Link alla pagina di accesso
+          unlock_link: Non hai ricevuto l'email di sblocco?
+    errors:
+      base_renderer_error:
+        heading: Errore %{code}
+    evaluation_appointments:
+      incomplete:
+        heading: Nuovi studenti senza fascia oraria di valutazione
+    evaluation_level_ref:
+      edit:
+        heading: Modifica del livello "%{label}"
+      index:
+        add_level: Aggiungi un livello
+        heading: Livelli di valutazione
+      new:
+        heading: Aggiungi un livello
+    events_rules:
+      index:
+        heading: Elenco degli eventi
+    failed_payment_imports:
+      index:
+        heading: Importazioni di pagamenti non riuscite
+    formules:
+      edit:
+        heading: Modifica un pacchetto
+      index:
+        heading: Pacchetti
+      new:
+        heading: Crea un pacchetto
+    instruments:
+      form:
+        label_field: Nome dello strumento
+      index:
+        heading: Strumenti
+      new:
+        heading: Aggiungi uno strumento
+    layouts:
+      application:
+        base_seasons_created:
+          text: Sono state create 3 stagioni predefinite in base alla data corrente
+          title: Messaggio
+        help_center: Centro assistenza
+        my_planning: Il mio planning
+        other_accounts: 'Altri account:'
+        powered_by: powered by
+        terms_link: Informativa sulla privacy (Condizioni d'uso)
+        version: versione %{number}
+        version_dev: versione dev
+    locations:
+      edit:
+        title: Modifica sede
+      index:
+        cols:
+          name: Nome
+        create_button: Nuova sede
+        error_title: Errore
+        title: Sedi
+      new:
+        title: Nuova sede
+    oidc/authorizations:
+      new:
+        authorize: Autorizza
+        deny: Nega
+        heading: Autorizzi %{client} ad accedere a queste informazioni?
+        requested_information: Informazioni richieste
+    parameters:
+      activity_application_parameters:
+        index:
+          heading: Impostazioni delle iscrizioni
+      csv_parameters:
+        edit:
+          heading: 'Impostazioni avanzate: esportazioni CSV'
+      formules_parameters:
+        edit:
+          heading: 'Impostazioni: Pacchetti'
+      index:
+        cards:
+          csv:
+            text: Configura le tue esportazioni CSV.
+            title: Esportazioni CSV
+          emails:
+            text: Configura il server di posta in uscita, l'indirizzo del mittente
+              e i destinatari.
+            title: Email
+          languages:
+            text: Scegli la lingua predefinita dell'installazione e le lingue offerte
+              agli utenti.
+            title: Lingue
+          notifications:
+            text: Configura e modifica i tuoi modelli di email.
+            title: Notifiche
+          packages:
+            text: Attiva o disattiva la visualizzazione dei pacchetti.
+            title: Pacchetti
+          school:
+            text: 'Imposta le informazioni generali della tua scuola: nome, indirizzo
+              postale, ecc.'
+            title: La tua scuola
+          teachers:
+            text: Gestisci i permessi sul planning e le informazioni mostrate allo
+              studente.
+            title: Insegnanti
+        edit: Modifica
+        heading: Impostazioni
+        sections:
+          général: Generale
+          personnalisation: Personalizzazione
+      localization_parameters:
+        index:
+          heading: Lingue
+      mails_parameters:
+        edit:
+          heading: 'Impostazioni avanzate: Email'
+      planning_parameters:
+        index:
+          heading: Impostazioni del planning
+      rooms_parameters:
+        index:
+          heading: Elenco delle sedi
+          new_site: Crea una nuova sede
+      rules_parameters:
+        edit:
+          heading: Regolamento interno
+      school_parameters:
+        edit:
+          no_name: Nessun nome
+      teachers_parameters:
+        edit:
+          heading: Impostazioni dei diritti degli insegnanti
+    partials:
+      mailer:
+        users_info_partial:
+          adherent_number_hint_html: Questo numero ti permette di accedere a %{app_name}
+          adherent_number_html: 'Il tuo numero identificativo: <b>%{number}</b>'
+    payment_method:
+      edit:
+        heading: Modifica di un metodo di pagamento
+      form:
+        built_in_notice: Essendo un metodo di pagamento predefinito, non puoi modificarne
+          il nome.
+      index:
+        create: Crea un metodo di pagamento
+        heading: Metodi di pagamento
+      new:
+        heading: Creazione di un metodo di pagamento
+    payment_statuses:
+      edit:
+        heading: Modifica di uno stato di pagamento
+      index:
+        create: Crea uno stato di pagamento
+        heading: Stati di pagamento
+      new:
+        heading: Nuovo stato di pagamento
+    payments:
+      index:
+        heading: Monitoraggio dei pagamenti
+    planning:
+      actions:
+        edit: Modifica
+        lock_the_planning: Blocca il planning
+        unlock_the_planning: Sblocca il planning
+      index_for_rooms:
+        empty: Nessuna sala registrata.
+        heading: Planning delle sale
+        new_room: Crea una nuova sala
+      index_for_teachers:
+        heading: Planning degli insegnanti
+      show:
+        my_planning: Il mio planning
+        planning_of: Planning di
+      show_availabilities:
+        eval_text: La mia disponibilità per le valutazioni della stagione %{season}.
+        eval_title: Valutazioni dei nuovi studenti
+        heading: La mia disponibilità
+        next_season_text: La mia disponibilità per i corsi della stagione %{season}.
+        next_season_title: Corsi della prossima stagione
+      show_availabilities_for_date:
+        copy_link_label: Copia il planning della stagione corrente
+        copy_link_message: Vuoi davvero importare il planning della stagione corrente?
+          Tutte le modifiche per la prossima stagione verranno eliminate.
+        eval_range: Valutazioni dal %{from} al %{to}
+        heading: 'La mia disponibilità:'
+        lock_link_message: Vuoi davvero bloccare il planning? Per qualsiasi modifica
+          dovrai contattare un membro dello staff.
+      show_for_conflict:
+        heading: Risoluzione dei conflitti
+      show_for_room:
+        heading: Planning della sala
+      show_generic:
+        change_teacher: Cambia insegnante
+        my_availabilities_for: La mia disponibilità per %{season}
+        planning_of_user: Planning di %{first_name} %{last_name}
+      validation_alert:
+        admin: Gli insegnanti hanno tempo fino al %{date} per convalidare il proprio
+          planning. Sono stati avvisati.
+        teacher: Hai tempo fino al %{date} per convalidare il tuo planning!
+        warning: Attenzione
+    practice:
+      band_types:
+        edit:
+          title: Modifica tipo di gruppo
+        index:
+          cols:
+            name: Nome
+          create_button: Nuovo tipo di gruppo
+          title: Tipi di gruppo
+        new:
+          title: Nuovo tipo di gruppo
+      bands:
+        index:
+          cols:
+            band: Gruppo
+            music_genre: Genere musicale
+            type: Tipo di gruppo
+          create_button: Nuovo gruppo
+          title: Gruppi
+          view: Visualizza
+        new:
+          title: Nuovo gruppo
+        show:
+          band_type_label: 'Tipo di gruppo:'
+          blacklisted_label: 'In lista nera:'
+          music_genre_label: 'Genere musicale:'
+          name_label: 'Nome:'
+      flat_rates:
+        edit:
+          title: Modifica tariffa forfettaria
+        index:
+          cols:
+            group_rate: Prezzo gruppo
+            name: Nome
+            nb_hours: Numero di ore
+            solo_duo_rate: Prezzo solo / duo
+          create_button: Nuova tariffa forfettaria
+          title: Tariffe forfettarie
+        new:
+          title: Nuova tariffa forfettaria
+      materials:
+        edit:
+          title: Modifica attrezzatura
+        index:
+          cols:
+            name: Nome
+            rental_price: Prezzo di noleggio
+          create_button: Nuova attrezzatura
+          title: Attrezzatura
+        new:
+          title: Nuova attrezzatura
+      music_genres:
+        edit:
+          title: Modifica genere musicale
+        index:
+          cols:
+            name: Nome
+          create_button: Nuovo genere musicale
+          title: Generi musicali
+        new:
+          title: Nuovo genere musicale
+        show:
+          name_label: 'Nome:'
+      room_features:
+        edit:
+          title: Modifica caratteristica
+        form:
+          active_label: 'Attiva:'
+        index:
+          cols:
+            name: Nome
+          create_button: Nuova caratteristica
+          title: Caratteristiche delle sale
+        new:
+          title: Nuova caratteristica
+    registrations:
+      create:
+        errors:
+          missing_fields: Tutti i campi sono obbligatori.
+    rooms:
+      edit:
+        activities_title: Attività
+        image_title: Immagine
+        location_title: Sede
+        title: Modifica sala "%{label}"
+      edit_activities:
+        title: 'Attività della sala: %{label}'
+      index:
+        activities_label: 'Attività:'
+        add_room: Aggiungi una sala
+        delete_disabled_title: Ci sono attività collegate a questa sala, quindi non
+          puoi eliminarla. Elimina prima le attività.
+        features_label: 'Caratteristiche:'
+        floor: Piano %{number}
+        ground_floor: Piano terra
+        location_line: 'Sede: %{location}, piano %{floor}'
+        planning_button: Planning
+        room_kind: Sala %{kind}
+        title: Elenco di riferimento delle sale
+      index_with_overlap:
+        errors:
+          invalid_interval: Inizio o fine non validi
+      new:
+        activities_title: Attività
+        change_image: Cambia
+        choose_image: Scegli un'immagine
+        location_title: Sede
+        title: Aggiungi una sala
+    scripts:
+      replicate_week_activities:
+        description: Questa pagina permette di replicare tutti i corsi di una settimana
+          modello su un periodo specifico. Il periodo può essere un singolo giorno
+          o un intervallo di date. Festività e vacanze scolastiche sono escluse dalla
+          replica per impostazione predefinita, ma puoi scegliere di includerle.
+        heading: Replica i corsi di una settimana su un intervallo di date
+    seasons:
+      destroy:
+        errors:
+          cannot_delete_current: La stagione attiva non può essere eliminata
+      edit:
+        autosave_notice: Ogni modifica apportata alla tabella viene salvata immediatamente,
+          anche senza premere i pulsanti di salvataggio.
+        heading: Modifica "%{label}"
+        warning: 'Attenzione:'
+      form:
+        for_the_season: Per la stagione
+        no_next_season: "<nessuna>"
+        save_error_body: Correggi i campi evidenziati in rosso qui sotto.
+        save_error_title: Impossibile salvare la stagione.
+      index:
+        create: Crea una nuova stagione
+        heading: Gestione delle stagioni
+      new:
+        heading: Nuova stagione
+      update_holidays:
+        errors:
+          invalid_date: Data non valida.
+          missing_params: Tutti i campi sono obbligatori.
+          not_found: Nessun periodo di festività corrispondente trovato.
+          save_failed: Impossibile salvare le modifiche.
+          start_after_end: La data di fine deve essere uguale o successiva alla data
+            di inizio.
+    sessions:
+      create:
+        errors:
+          invalid_login: Login o password non corretti.
+          invalid_login_suffix: o password non corretti.
+      pick_user:
+        submit: Accedi
+        title_html: Scegli l'account per %{email}
+    settings:
+      plugin:
+        submit: Applica
+        title: Plugin - %{name}
+    shared:
+      form_errors:
+        heading: "%{count} errore/i hanno impedito di salvare questo record:"
+    student_evaluations_stats:
+      stats:
+        heading: Riepilogo delle valutazioni - %{season}
+    students:
+      index:
+        from_date: dal %{date}
+        group: gruppo %{name}
+        lesson_slot: "%{day} dalle %{start} alle %{end}: lezione di %{activity}"
+        room: sala %{name}
+        title: Elenco dei corsi di %{teacher}
+        until_date: fino al %{date}
+    teachers:
+      index:
+        heading: Informazioni sugli insegnanti
+    users:
+      _family:
+        activities_heading: Attività
+        add_contact: Aggiungi un contatto
+        edit_family_link: Modifica il legame familiare
+        empty_state_heading: Nessun familiare aggiunto
+        empty_state_html: Se vuoi iscrivere un familiare a un'attività, clicca sul
+          pulsante <b>aggiungi un nuovo membro</b>, poi sul pulsante <b>pre-iscrivi</b>
+          corrispondente
+        family_link_heading: Legame familiare
+        heading: 'Nucleo familiare:'
+        legal_referent_title: Tutore legale
+        no_family_link_heading: Nessun legame familiare
+        paying_title: Pagante
+        preregister_action: Pre-iscrivi
+        profile_heading: Profilo
+        relation_attached: Utente collegato
+        subtitle_other: Persone le cui iscrizioni sono gestite da %{name}
+        subtitle_self: Persone di cui gestisci le iscrizioni
+        to_call_title: Da contattare per primo
+        view_action: Visualizza
+      adherent_card:
+        civility_mr: Sig.
+        civility_mrs: Sig.ra
+        course: "> Corso di %{activity} (%{civility} %{last_name})"
+        room_at_location: Sala %{room} presso %{location} / %{day}, %{time}
+        title: Tessera socio
+      attach_view:
+        attached_notice: Questo account è collegato a
+        heading: Account collegati per
+      create_account:
+        email_prompt_confirm: È la tua email?
+        email_prompt_missing: Completa la tua email
+        password_confirmation_label: Conferma la tua password
+        password_label: Password
+      edit_activities:
+        heading: Attività di %{name}
+      edit_password:
+        already_set_notice: Password già impostata, accedi con il tuo login/password
+        confirm_password_label: Conferma la nuova password
+        heading: Imposta la tua password
+        new_password_label: Nuova password
+        redirect_link: Vai alla pagina di accesso
+      evaluate:
+        heading: Valutazioni degli studenti
+        info_notice: Queste valutazioni serviranno a iscrivere gli studenti alla prossima
+          stagione
+      first_login:
+        email_prompt_confirm: È la tua email?
+        email_prompt_missing: Completa la tua email
+        heading: Benvenuto!
+      index:
+        create_user: Crea un utente
+        heading: Elenco degli utenti
+        import_users: Importa utenti
+      new:
+        activities_label: Attività
+        attached_account_label: Account collegato
+        confirm_email_label: Invia un'email di conferma
+        heading: Crea un nuovo utente
+        submit: Crea
+      presence_sheet:
+        heading: Foglio presenze
+        next_day_title: Giorno successivo
+        next_week_title: Settimana successiva
+        previous_day_title: Giorno precedente
+        previous_week_title: Settimana precedente
+        teacher_heading: 'Insegnante: %{name}'
+      previsional_groups:
+        continues_next_season: Lo studente prosegue la prossima stagione
+        group_change_informed: Cambio di gruppo, informato
+        group_change_uninformed: Cambio di gruppo, non informato
+        heading: Simulazione del planning
+        info_notice: Questa anteprima è generata a partire dalle risposte sui cambi
+          di gruppo. Queste risposte si trovano nei questionari di valutazione degli
+          studenti compilati dall'insegnante a fine anno.
+        legend_heading: Legenda
+        no_group_change: Nessun cambio di gruppo
+        stops_next_season: Lo studente non prosegue la prossima stagione
+        uncertain: Lo studente è indeciso
+      season_activities:
+        heading: Valutazione dello studente
+        info_notice: I livelli mostrati sono quelli consigliati per la prossima stagione
+          (%{season}).
+      show:
+        address_label:
+          one: Indirizzo
+          other: Indirizzi
+        adhesion_valid_until: Adesione valida fino al
+        age_years:
+          one: "%{count} anno"
+          other: "%{count} anni"
+        application_request_action: Richiesta di iscrizione
+        attached_badge: Utente collegato
+        attached_to_label: Collegato all'utente
+        delete_user_additional_message: Gli eventuali utenti collegati verranno scollegati
+          automaticamente e riceveranno un'email per creare la propria password (se
+          hanno un'email diversa da quella di questo account).
+        delete_user_button: Elimina questo utente
+        delete_user_confirm: Verranno eliminati l'utente, i suoi legami familiari
+          e la sua adesione. Sei sicuro?
+        edit_password_action: Modifica password
+        edit_profile_action: Modifica profilo
+        email_label: Email
+        error_title: Errore
+        expires_in_days:
+          one: Scade tra %{count} giorno
+          other: Scade tra %{count} giorni
+        hours_sheet_action: Foglio ore
+        member_number: Socio n. %{number}
+        no_activity: Nessuna attività
+        no_phone: Nessun numero di telefono
+        payments_action: Pagamenti
+        phone_label: Telefono
+        planning_action: Planning
+        preregistrations_action: Pre-iscrizioni
+        register_action: Iscrivi
+        reset_password_button: Reimposta password
+        reset_password_error: Impossibile reimpostare la password. Riprova.
+        reset_password_success: È stata inviata un'email all'utente per reimpostare
+          la password.
+        season_courses_action: Corsi della stagione
+        stopped_on: Interrotto il
+        student_badge: Studente
+        tab_absences: Assenze
+        tab_activities: Attività
+        tab_family: Legami familiari
+        unknown_schedule: Orario sconosciuto
+        user_badge: Utente
+      upload_csv:
+        heading: Importa la tua community
