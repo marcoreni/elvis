@@ -50,23 +50,45 @@ RSpec.describe HelpCenter do
   end
 
   describe "placeholder articles" do
-    let(:expected_placeholders) do
+    let(:expected_placeholders) { %w[guide-premiers-pas ajouter-un-payeur ajouter-un-payeur-a-un-eleve] }
+
+    %w[fr en it].each do |locale|
+      it "leaves exactly the 3 unwritten articles as placeholders in #{locale}" do
+        articles = described_class.content(locale)["categories"].flat_map { |c| c["articles"] }
+        placeholder_ids = articles.select { |a| described_class.coming_soon?(a) }.map { |a| a["id"] }
+
+        expect(placeholder_ids).to match_array(expected_placeholders)
+      end
+    end
+  end
+
+  describe "freshly written planning and payment articles" do
+    let(:written_ids) do
       %w[
-        guide-premiers-pas gerer-les-paiements-d-un-utilisateur gerer-les-paiements-des-utilisateurs
-        exporter-les-reglements-format-csv ajouter-un-payeur ajouter-un-payeur-a-un-eleve
+        gerer-les-saisons consulter-le-planning-d-un-professeur creer-un-cours
+        comment-consulter-le-planning-des-salles-de-cours voir-la-liste-des-cours
+        comment-consulter-la-feuille-d-heures-d-un-professeur gerer-les-paiements-d-un-utilisateur
+        gerer-les-paiements-des-utilisateurs comment-ajouter-des-types-de-tarifs exporter-les-reglements-format-csv
       ]
     end
 
     %w[fr en it].each do |locale|
-      it "leaves exactly the 6 planning articles and 6 other articles as placeholders in #{locale}" do
-        categories = described_class.content(locale)["categories"]
-        articles = categories.flat_map { |c| c["articles"] }
-        placeholder_ids = articles.select { |a| described_class.coming_soon?(a) }.map { |a| a["id"] }
-        planning_ids = categories.find { |c| c["id"] == "planning" }["articles"].map { |a| a["id"] }
+      it "has an intro or steps, never a placeholder, for each of them in #{locale}" do
+        articles = described_class.content(locale)["categories"].flat_map { |c| c["articles"] }.index_by { |a| a["id"] }
 
-        expect(placeholder_ids).to match_array(planning_ids + expected_placeholders)
-        expect(planning_ids.size).to eq(6)
+        written_ids.each do |id|
+          article = articles.fetch(id)
+          expect(described_class.coming_soon?(article)).to be(false), "#{locale}/#{id} is still a placeholder"
+          expect(article["steps"]).to be_present, "#{locale}/#{id} has no steps"
+        end
       end
+    end
+
+    it "keeps all six planning articles in the planning category, filled in" do
+      planning = described_class.content("fr")["categories"].find { |c| c["id"] == "planning" }
+
+      expect(planning["articles"].size).to eq(6)
+      expect(planning["articles"].none? { |a| described_class.coming_soon?(a) }).to be(true)
     end
   end
 end

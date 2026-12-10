@@ -254,8 +254,49 @@ categories:
               - "Clicca sul menu Pagamento poi su Impostazioni, scheda \"Modalità di pagamento\". Spunta la casella \"Mostra le modalità di pagamento nel percorso di iscrizione\". Aggiungi le modalità di pagamento che proponi cliccando sul pulsante \"Aggiungi una modalità di pagamento\"."
       - id: gerer-les-paiements-d-un-utilisateur
         title: "Gestire i pagamenti di un utente"
+        intro: "Dal profilo del tuo allievo, clicca sul pulsante \"Pagamenti\"."
+        steps:
+          - title: "La pagina dei pagamenti di un utente"
+            paragraphs:
+              - "La pagina \"Pagamenti relativi a ...\" raccoglie tutto ciò che riguarda il pagamento di un allievo o di un pagante: il riepilogo delle attività e delle tariffe, il piano rateale e i pagamenti. Il pulsante \"Stampa\" in alto nella pagina permette di stampare la pagina. Lo stato del piano rateale è mostrato a destra: clicca su \"Cambia stato\" per modificarlo."
+          - title: "Scegliere la stagione e il pagante"
+            paragraphs:
+              - "Seleziona la stagione interessata. Le scadenze e i pagamenti vengono mostrati per ogni pagante. Quando all'allievo sono associati più paganti, il pulsante \"Cambia pagante\" permette di sostituirne uno."
+          - title: "Il riepilogo delle tariffe"
+            paragraphs:
+              - "Per ogni attività, la tabella indica: il pacchetto, il numero di socio, l'allievo, la tariffa, il prezzo unitario, il pro rata, l'importo totale, lo sconto e l'importo totale scontato. Seleziona la tariffa di ciascuna attività nella colonna \"Tariffa\"."
+              - "Sotto la tabella trovi il totale, il totale del piano rateale, il totale pagato finora e il saldo. Il pulsante \"Crea un tasso di sconto\" permette di creare uno sconto."
+          - title: "Il piano rateale"
+            paragraphs:
+              - "Il pulsante \"Azioni piano rateale\" permette di creare il piano rateale, creare una scadenza singola o generare i pagamenti (vedi l'articolo \"Creare un piano rateale\"). Puoi modificare le scadenze una per una o con una modifica di massa, ed eliminarle."
+          - title: "I pagamenti"
+            paragraphs:
+              - "Il pulsante \"Azioni pagamenti\" permette di aggiungere un nuovo pagamento, modificare più pagamenti in una volta (modifica di massa) oppure eliminarli (eliminazione di massa) (vedi l'articolo \"Gestire i pagamenti\")."
+          - title: "Stampare un'attestazione o il piano rateale"
+            paragraphs:
+              - "Per ogni pagante, puoi stampare un'attestazione di pagamento o il piano rateale."
       - id: gerer-les-paiements-des-utilisateurs
         title: "Gestire i pagamenti degli utenti"
+        intro: "Clicca su \"Pagamenti\" nel menu a sinistra, poi su \"Pagamenti\"."
+        steps:
+          - title: "Il monitoraggio dei pagamenti"
+            paragraphs:
+              - "La pagina \"Monitoraggio dei pagamenti\" raccoglie i pagamenti di tutti i tuoi utenti in quattro schede: \"Scadenze\", \"Pagamenti\", \"Piani rateali senza pagante\" e \"Assegni\". Nelle schede \"Scadenze\" e \"Pagamenti\" puoi filtrare per stagione con l'elenco a discesa \"STAGIONE\"."
+          - title: "Scheda Scadenze"
+            paragraphs:
+              - "La tabella indica la validità, il numero, lo stato, la data prevista, il metodo di pagamento, il pagante, la sede e l'importo di ogni scadenza. Vengono mostrati il totale delle scadenze e il totale dei pagamenti. Seleziona delle scadenze per modificarle in massa (pulsante \"Modifica di massa\"), eliminarle o inviare un'email di sollecito per i pagamenti non saldati."
+          - title: "Scheda Pagamenti"
+            paragraphs:
+              - "La tabella indica il numero, lo stato, la data di incasso, il metodo di pagamento, il pagante, la sede e l'importo di ogni pagamento. Puoi filtrare la tabella, modificare lo stato di un pagamento, selezionare dei pagamenti per eliminarli o inviare un'email di sollecito per i pagamenti non saldati. Questa scheda permette anche di esportare i pagamenti (vedi l'articolo \"Esportare i pagamenti (formato CSV)\")."
+          - title: "Scheda Piani rateali senza pagante"
+            paragraphs:
+              - "Questa scheda elenca i paganti che non hanno un piano rateale per la stagione. Seleziona dei paganti e clicca su \"Invia un messaggio\" per inviare loro un promemoria."
+          - title: "Scheda Assegni"
+            paragraphs:
+              - "Questa scheda elenca gli assegni con il pagante, i numeri di socio associati, l'importo, il numero dell'assegno e lo stato. Puoi visualizzare tutti gli assegni, gli assegni riscontrati o gli assegni non riscontrati. Vengono mostrati il numero di assegni e l'importo totale."
+          - title: "Gestire i pagamenti di un utente"
+            paragraphs:
+              - "Per gestire i pagamenti di un solo utente, consulta l'articolo \"Gestire i pagamenti di un utente\"."
       - id: comment-parametrer-le-montant-des-frais-d-adhesion
         title: "Come impostare l'importo della quota associativa"
         steps:
@@ -277,6 +318,17 @@ categories:
               - "Clicca sul pulsante \"Crea\" in alto a destra dello schermo."
       - id: exporter-les-reglements-format-csv
         title: "Esportare i pagamenti (formato CSV)"
+        intro: "Clicca su \"Pagamenti\" nel menu a sinistra, poi su \"Pagamenti\" e sulla scheda \"Pagamenti\"."
+        steps:
+          - title: "Scegliere i pagamenti da esportare"
+            paragraphs:
+              - "Se lo desideri, filtra la tabella (ad esempio con l'elenco a discesa \"STAGIONE\"). Per esportare solo alcuni pagamenti, selezionali nella tabella. Senza selezione, vengono esportati tutti i pagamenti visibili."
+          - title: "Avviare l'esportazione"
+            paragraphs:
+              - "Clicca sul pulsante di esportazione in alto a destra della tabella. Al passaggio del mouse indica \"Esporta in CSV\" seguito dal numero di righe selezionate, oppure da \"tutti i pagamenti visibili\". Viene scaricato un file \"Export_paiements_\" seguito dalla data e dall'ora."
+          - title: "Contenuto del file"
+            paragraphs:
+              - "Ogni riga del file corrisponde a un pagamento. Le colonne sono: data di incasso, titolare del conto, numero/i di socio, importo iniziale, operazione (+, -, 0), corsi, tesseramento e totale. Una riga dei totali viene aggiunta alla fine del file."
       - id: ajouter-un-payeur
         title: "Aggiungere un pagante"
       - id: creer-un-echeancier
@@ -421,13 +473,114 @@ categories:
     articles:
       - id: gerer-les-saisons
         title: "Gestire le stagioni"
+        intro: "Clicca su \"Planning\" nel menu a sinistra, poi su \"Gestione delle stagioni\"."
+        steps:
+          - title: "Elenco delle stagioni"
+            paragraphs:
+              - "Questa pagina elenca tutte le stagioni della tua scuola, con nome, inizio, fine, stato e stagione successiva. La stagione in corso è contrassegnata come \"Attiva\"; per le altre stagioni è disponibile il pulsante \"Attiva\"."
+          - title: "Creare una stagione"
+            paragraphs:
+              - "Clicca sul pulsante \"Crea una nuova stagione\" in alto a destra dello schermo. Compila: il nome della stagione, il numero di lezioni, l'inizio e la fine della stagione, la data di apertura delle re-iscrizioni, la data di apertura delle nuove iscrizioni, la data di chiusura delle iscrizioni, la data di convalida del planning da parte degli insegnanti (facoltativa) e la stagione successiva. Clicca su Salva."
+              - "Se la zona dei giorni festivi e l'accademia della tua scuola sono note a Elvis, le vacanze scolastiche e i giorni festivi vengono importati automaticamente alla creazione della stagione. Per il dettaglio delle date di iscrizione, consulta l'articolo \"Come impostare le date di iscrizione\"."
+          - title: "Modificare una stagione"
+            paragraphs:
+              - "Clicca sul pulsante \"Modifica\" della stagione interessata per modificarne le informazioni. A destra, la tabella \"Vacanze e giorni festivi\" permette di aggiungere, modificare o eliminare un periodo, oppure di importare le vacanze e i giorni festivi."
+              - "Le modifiche effettuate in questa tabella vengono salvate direttamente, anche senza cliccare sul pulsante di salvataggio del modulo."
+          - title: "Attivare una stagione"
+            paragraphs:
+              - "È attiva una sola stagione alla volta. Per cambiare la stagione in corso, clicca sul pulsante \"Attiva\" della stagione desiderata: si apre una procedura guidata in due fasi."
+              - "Fase 1: configurazione delle vacanze. Importa le vacanze oppure aggiungile manualmente. Fase 2: date della stagione. Verifica l'inizio e la fine della stagione, le date di apertura delle re-iscrizioni e delle nuove iscrizioni e la data di chiusura delle iscrizioni; il numero di lezioni viene calcolato automaticamente. Clicca poi su \"Attiva la stagione\"."
+              - "Se non hai configurato alcuna vacanza, Elvis ti chiede di confermare che vuoi continuare. Se non esiste ancora una stagione successiva, viene creata automaticamente; potrai modificarla in seguito."
+          - title: "Eliminare una stagione"
+            paragraphs:
+              - "Clicca sul pulsante di eliminazione della stagione interessata, poi conferma. La stagione attiva non può essere eliminata: attiva prima un'altra stagione."
       - id: consulter-le-planning-d-un-professeur
         title: "Consultare il planning di un insegnante"
+        intro: "Clicca su \"Planning\" nel menu a sinistra, poi su \"Insegnanti\"."
+        steps:
+          - title: "Elenco degli insegnanti"
+            paragraphs:
+              - "Questa pagina mostra una tabella con un planning per ogni insegnante: il suo numero, la data dell'ultima modifica, il cognome e il nome dell'insegnante. Puoi ordinare la tabella e filtrare per cognome e nome."
+          - title: "Aprire il planning di un insegnante"
+            paragraphs:
+              - "Clicca sulla riga dell'insegnante per aprire il suo planning. Dalla pagina del planning, clicca sul nome dell'insegnante in alto nello schermo per passare al planning di un altro insegnante."
+              - "Nella colonna \"Azioni\", il pulsante \"Profilo\" apre la scheda dell'insegnante e il pulsante \"Simulazione gruppi\" apre la simulazione dei gruppi di questo insegnante."
+          - title: "Leggere il planning"
+            paragraphs:
+              - "Il planning viene mostrato sotto forma di calendario che puoi consultare per mese, per settimana o per giorno. Clicca su una fascia oraria per visualizzarne il dettaglio."
+          - title: "Bloccare o sbloccare il planning"
+            paragraphs:
+              - "Come amministratore, clicca sul pulsante \"Blocca il planning\" in alto a destra per impedire all'insegnante di modificare il proprio planning. Lo stesso pulsante diventa \"Sblocca il planning\" quando il planning è bloccato."
       - id: creer-un-cours
         title: "Creare un corso"
+        intro: "Clicca su \"Planning\" nel menu a sinistra, poi su \"Elenco dei corsi\". Clicca quindi sul pulsante \"Aggiungi un corso\" in alto a destra dello schermo."
+        steps:
+          - title: "Le fasi di creazione"
+            paragraphs:
+              - "La creazione di un corso si svolge in quattro fasi: scelta dell'attività, scelta della fascia oraria, scelta dell'insegnante e scelta della sede. Usa i pulsanti \"Fase successiva\" e \"Fase precedente\" per spostarti tra le fasi. Un riepilogo delle tue scelte resta visibile durante l'inserimento."
+          - title: "Fase 1: scelta dell'attività"
+            paragraphs:
+              - "Seleziona l'attività del corso. Puoi filtrare l'elenco per famiglia di attività. Se l'attività non esiste ancora, clicca su \"Crea un'attività\" (oppure su \"Aggiungi una famiglia di attività\" per creare una nuova famiglia)."
+          - title: "Fase 2: scelta della fascia oraria"
+            paragraphs:
+              - "La stagione in corso è selezionata per impostazione predefinita. Puoi modificare le date di inizio e di fine del periodo in cui il corso verrà creato. Scegli poi il giorno della settimana (dal lunedì al sabato) e l'orario del corso (dalle ... alle ...)."
+              - "Il corso viene creato con ricorrenza settimanale, escluse le vacanze scolastiche. Se le vacanze della stagione non sono state inserite, viene mostrato un avviso con un link alla gestione delle stagioni."
+          - title: "Fase 3: scelta dell'insegnante"
+            paragraphs:
+              - "Seleziona l'insegnante. Vengono proposti solo gli insegnanti che insegnano l'attività scelta. Elvis ti avvisa se l'insegnante non ha inserito disponibilità, se non è disponibile per tutta la fascia oraria scelta o se ha già un corso in quella fascia."
+          - title: "Fase 4: scelta della sede"
+            paragraphs:
+              - "Seleziona l'aula del corso. Puoi filtrare le aule per sede. Se necessario, puoi aggiungere una sede o un'aula da questa fase."
+          - title: "Confermare la creazione del corso"
+            paragraphs:
+              - "Una volta compilate tutte le fasi, conferma la creazione del corso. Viene mostrato il messaggio \"Il tuo corso è stato creato\": puoi quindi cliccare su \"Crea un altro corso\" oppure su \"Vedi l'elenco dei corsi\"."
       - id: comment-consulter-le-planning-des-salles-de-cours
         title: "Come consultare il planning delle aule"
+        intro: "Clicca su \"Planning\" nel menu a sinistra, poi su \"Aule\"."
+        steps:
+          - title: "Elenco delle aule"
+            paragraphs:
+              - "Questa pagina mostra tutte le aule sotto forma di miniature, con la loro foto e il loro nome. Per aggiungere un'aula, clicca sul pulsante \"Crea una nuova aula\" in alto a destra (vedi l'articolo \"Come creare un'aula\")."
+          - title: "Aprire il planning di un'aula"
+            paragraphs:
+              - "Clicca sulla miniatura di un'aula per visualizzarne il planning. Dalla pagina del planning, clicca sul nome dell'aula in alto nello schermo per passare al planning di un'altra aula."
+              - "Puoi accedere al planning di un'aula anche dal menu \"Aule e sedi\": clicca sul nome della sede, poi sul pulsante \"Planning\" dell'aula."
+          - title: "Leggere il planning dell'aula"
+            paragraphs:
+              - "Il planning dell'aula viene mostrato sotto forma di calendario, in sola lettura. Clicca su una fascia oraria per visualizzarne il dettaglio."
       - id: voir-la-liste-des-cours
         title: "Vedere l'elenco dei corsi"
+        intro: "Clicca su \"Planning\" nel menu a sinistra, poi su \"Elenco dei corsi\"."
+        steps:
+          - title: "La tabella dei corsi"
+            paragraphs:
+              - "Questa pagina elenca i corsi della tua scuola. Per ogni corso, la tabella indica: il giorno, gli orari, il gruppo, l'attività, l'insegnante, l'aula, la sede, l'occupazione, l'età, il livello e la stagione. Il numero di corsi visualizzati è indicato in alto nella tabella."
+              - "Puoi filtrare ogni colonna. Per la colonna \"Occupazione\" puoi visualizzare tutti i corsi, i corsi vuoti, non vuoti, non pieni o pieni. Clicca sul pulsante ❌ per reimpostare i filtri."
+          - title: "La data di riferimento"
+            paragraphs:
+              - "Il pulsante calendario permette di scegliere una data di riferimento per il numero di allievi. Non è un filtro sui corsi: tutti i corsi restano visualizzati, cambiano solo i numeri della colonna \"Occupazione\". Per impostazione predefinita, la data è quella del giorno precedente. Clicca sul pulsante ? per visualizzare la guida dettagliata."
+          - title: "Azioni su un corso"
+            paragraphs:
+              - "Nella colonna \"Azione\", clicca sul pulsante \"Visualizza\" per mostrare il corso, su \"Esporta le informazioni di contatto\" per esportare le informazioni di contatto degli allievi del corso, oppure su \"Elimina\" per eliminare il corso. Per eliminare un corso, puoi eliminare tutte le sue ricorrenze oppure selezionare le ricorrenze da eliminare. Un corso già svolto che ha allievi iscritti non può essere eliminato."
+          - title: "Selezionare più corsi"
+            paragraphs:
+              - "Spunta più corsi per usare i pulsanti \"Scarica l'elenco degli allievi\" e \"Invia un messaggio\". Il pulsante \"Esporta in CSV\" esporta la tabella."
+          - title: "Aggiungere un corso"
+            paragraphs:
+              - "Clicca sul pulsante \"Aggiungi un corso\" in alto a destra (vedi l'articolo \"Creare un corso\"). Questo pulsante non è disponibile per gli insegnanti che non sono amministratori."
       - id: comment-consulter-la-feuille-d-heures-d-un-professeur
         title: "Come consultare il foglio ore di un insegnante"
+        intro: "Vai alla scheda di un insegnante, cliccando sul menu \"Planning\", poi su \"Insegnanti\" e sul pulsante \"Profilo\" dell'insegnante interessato. Clicca poi sul pulsante \"Foglio ore\"."
+        steps:
+          - title: "Chi può consultare il foglio ore"
+            paragraphs:
+              - "Il pulsante \"Foglio ore\" è visibile solo agli amministratori, nella scheda di un insegnante."
+          - title: "Scegliere il mese"
+            paragraphs:
+              - "Il foglio ore mostra un mese alla volta. Usa le frecce per passare al mese precedente o successivo, il pulsante di aggiornamento per tornare al mese in corso, oppure gli elenchi a discesa per scegliere un mese e un anno."
+          - title: "Leggere il foglio ore"
+            paragraphs:
+              - "La tabella è organizzata per settimana. Comprende una colonna per ogni attività insegnata dall'insegnante nel mese, poi le colonne TOTALE, SOSTITUTO e SOSTITUITO. La riga TOTALI riporta i totali del mese. Le ore sono calcolate a partire dalle fasce orarie convalidate del planning dell'insegnante."
+          - title: "Le sostituzioni"
+            paragraphs:
+              - "La colonna SOSTITUTO indica le ore svolte dall'insegnante in sostituzione di un collega. La colonna SOSTITUITO indica le ore dei suoi corsi che sono state svolte da un sostituto; il numero di ore conteggiate per l'insegnante assente è indicato tra parentesi. Queste ore sono incluse nel conteggio delle attività."

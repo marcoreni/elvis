@@ -254,8 +254,49 @@ categories:
               - "Click the Payment menu then Settings, \"Payment terms\" tab. Tick the box \"Show payment terms in the enrolment flow\". Add the payment terms you offer by clicking the \"Add a payment term\" button."
       - id: gerer-les-paiements-d-un-utilisateur
         title: "Manage a user's payments"
+        intro: "From your student's profile, click the \"Payments\" button."
+        steps:
+          - title: "A user's payments page"
+            paragraphs:
+              - "The \"Payments for ...\" page brings together everything related to a student's or payer's payment: the summary of activities and prices, the payment schedule and the payments. The \"Print\" button at the top of the page lets you print the page. The status of the payment schedule is shown on the right: click \"Change status\" to change it."
+          - title: "Choose the season and the payer"
+            paragraphs:
+              - "Select the season concerned. Due dates and payments are displayed for each payer. When several payers are associated with the student, the \"Change payer\" button lets you replace one of them."
+          - title: "The price summary"
+            paragraphs:
+              - "For each activity, the table shows: the package, the member number, the student, the price, the unit price, the prorata, the total amount, the discount and the total amount after discount. Select the price of each activity in the \"Price\" column."
+              - "Below the table you will find the total, the schedule total, the total paid to date and the balance. The \"Create a discount rate\" button lets you create a discount."
+          - title: "The payment schedule"
+            paragraphs:
+              - "The \"Schedule actions\" button lets you create the payment schedule, create a single due date or generate the payments (see the article \"Create a payment schedule\"). You can edit the due dates one by one or with a bulk edit, and delete them."
+          - title: "The payments"
+            paragraphs:
+              - "The \"Payment actions\" button lets you add a new payment, edit several payments at once (bulk edit) or delete them (bulk delete) (see the article \"Manage payments\")."
+          - title: "Print a certificate or the payment schedule"
+            paragraphs:
+              - "For each payer, you can print a payment certificate or the payment schedule."
       - id: gerer-les-paiements-des-utilisateurs
         title: "Manage users' payments"
+        intro: "Click \"Payments\" in the left-hand menu, then \"Payments\"."
+        steps:
+          - title: "Payment tracking"
+            paragraphs:
+              - "The \"Payment tracking\" page brings together the payments of all your users in four tabs: \"Due dates\", \"Payments\", \"Schedules without a payer\" and \"Cheques\". In the \"Due dates\" and \"Payments\" tabs, you can filter by season with the \"SEASON\" drop-down list."
+          - title: "Due dates tab"
+            paragraphs:
+              - "The table shows the validity, number, status, expected date, payment method, payer, location and amount of each due date. The total due dates and the total payments are displayed. Select due dates to edit them in bulk (\"Bulk edit\" button), delete them or send a follow-up email for unpaid payments."
+          - title: "Payments tab"
+            paragraphs:
+              - "The table shows the number, status, cashing date, payment method, payer, location and amount of each payment. You can filter the table, change a payment's status, select payments to delete them or send a follow-up email for unpaid payments. This tab also lets you export payments (see the article \"Export payments (CSV format)\")."
+          - title: "Schedules without a payer tab"
+            paragraphs:
+              - "This tab lists the payers who have no payment schedule for the season. Select payers and click \"Send a message\" to send them a reminder."
+          - title: "Cheques tab"
+            paragraphs:
+              - "This tab lists cheques with the payer, the associated member numbers, the amount, the cheque number and the status. You can display all cheques, cleared cheques or uncleared cheques. The number of cheques and the total amount are displayed."
+          - title: "Manage a user's payments"
+            paragraphs:
+              - "To manage the payments of a single user, see the article \"Manage a user's payments\"."
       - id: comment-parametrer-le-montant-des-frais-d-adhesion
         title: "How to set the membership fee amount"
         steps:
@@ -277,6 +318,17 @@ categories:
               - "Click the \"Create\" button at the top right of your screen."
       - id: exporter-les-reglements-format-csv
         title: "Export payments (CSV format)"
+        intro: "Click \"Payments\" in the left-hand menu, then \"Payments\" and the \"Payments\" tab."
+        steps:
+          - title: "Choose the payments to export"
+            paragraphs:
+              - "If you wish, filter the table (for example with the \"SEASON\" drop-down list). To export only some payments, select them in the table. With no selection, all visible payments are exported."
+          - title: "Start the export"
+            paragraphs:
+              - "Click the export button at the top right of the table. When you hover over it, it shows \"Export to CSV\" followed by the number of selected rows, or \"all visible payments\". A file named \"Export_paiements_\" followed by the date and time is downloaded."
+          - title: "File contents"
+            paragraphs:
+              - "Each row of the file corresponds to one payment. The columns are: cashing date, bank account holder, member number(s), initial amount, operation (+, -, 0), courses, membership and total. A totals row is added at the end of the file."
       - id: ajouter-un-payeur
         title: "Add a payer"
       - id: creer-un-echeancier
@@ -421,13 +473,114 @@ categories:
     articles:
       - id: gerer-les-saisons
         title: "Manage seasons"
+        intro: "Click \"Plannings\" in the left-hand menu, then \"Season management\"."
+        steps:
+          - title: "List of seasons"
+            paragraphs:
+              - "This page lists all the seasons of your school, with their name, start, end, status and next season. The current season is marked \"Active\"; for the other seasons, an \"Activate\" button is offered."
+          - title: "Create a season"
+            paragraphs:
+              - "Click the \"Create a new season\" button at the top right of your screen. Fill in: the season name, the number of lessons, the start and end of the season, the re-registration opening date, the new registration opening date, the registration closing date, the date by which teachers must validate the planning (optional) and the next season. Click Save."
+              - "If your school's public holiday zone and academy are known to Elvis, school holidays and public holidays are imported automatically when the season is created. For details on the registration dates, see the article \"How to set the registration dates\"."
+          - title: "Edit a season"
+            paragraphs:
+              - "Click the \"Edit\" button of the season concerned to change its information. On the right, the \"Holidays & public holidays\" table lets you add, edit or delete a period, or import holidays and public holidays."
+              - "Changes made in this table are saved immediately, even without clicking the form's save button."
+          - title: "Activate a season"
+            paragraphs:
+              - "Only one season is active at a time. To change the current season, click the \"Activate\" button of the season you want: a two-step wizard opens."
+              - "Step 1: holiday setup. Import the holidays or add them manually. Step 2: season dates. Check the start and end of the season, the re-registration and new registration opening dates and the registration closing date; the number of lessons is calculated automatically. Then click \"Activate season\"."
+              - "If you have not set up any holidays, Elvis asks you to confirm that you want to continue. If there is no next season yet, it is created automatically; you can edit it afterwards."
+          - title: "Delete a season"
+            paragraphs:
+              - "Click the delete button of the season concerned, then confirm. The active season cannot be deleted: activate another season first."
       - id: consulter-le-planning-d-un-professeur
         title: "View a teacher's planning"
+        intro: "Click \"Plannings\" in the left-hand menu, then \"Teachers\"."
+        steps:
+          - title: "List of teachers"
+            paragraphs:
+              - "This page shows a table with one planning per teacher: its number, the date of the last change, and the teacher's last and first name. You can sort the table and filter on last name and first name."
+          - title: "Open a teacher's planning"
+            paragraphs:
+              - "Click the teacher's row to open their planning. From the planning page, click the teacher's name at the top of the screen to switch to another teacher's planning."
+              - "In the \"Actions\" column, the \"Profile\" button opens the teacher's profile and the \"Group simulation\" button opens the group simulation for that teacher."
+          - title: "Read the planning"
+            paragraphs:
+              - "The planning is displayed as a calendar that you can view by month, week or day. Click a slot to display its details."
+          - title: "Lock or unlock the planning"
+            paragraphs:
+              - "As an administrator, click the \"Lock the planning\" button at the top right to prevent the teacher from changing their planning. The same button becomes \"Unlock the planning\" when the planning is locked."
       - id: creer-un-cours
         title: "Create a course"
+        intro: "Click \"Plannings\" in the left-hand menu, then \"Course list\". Then click the \"Add a course\" button at the top right of your screen."
+        steps:
+          - title: "The creation steps"
+            paragraphs:
+              - "Creating a course takes four steps: choosing the activity, choosing the slot, choosing the teacher and choosing the location. Use the \"Next step\" and \"Previous step\" buttons to move between steps. A summary of your choices stays displayed while you fill in the form."
+          - title: "Step 1: choose the activity"
+            paragraphs:
+              - "Select the course's activity. You can filter the list by activity family. If the activity does not exist yet, click \"Create an activity\" (or \"Add an activity family\" to create a new family)."
+          - title: "Step 2: choose the slot"
+            paragraphs:
+              - "The current season is selected by default. You can change the start and end dates of the period during which the course will be created. Then choose the day of the week (Monday to Saturday) and the time of the course (from ... to ...)."
+              - "The course is created with a weekly recurrence, excluding school holidays. If the season's holidays have not been entered, an alert is displayed with a link to season management."
+          - title: "Step 3: choose the teacher"
+            paragraphs:
+              - "Select the teacher. Only teachers who teach the chosen activity are offered. Elvis warns you if the teacher has not entered any availability, is not available for the whole chosen slot, or already has a course in that slot."
+          - title: "Step 4: choose the location"
+            paragraphs:
+              - "Select the course's room. You can filter rooms by location. If needed, you can add a location or a room from this step."
+          - title: "Confirm the course creation"
+            paragraphs:
+              - "Once all the steps are filled in, confirm the creation of the course. The message \"Your course has been created\" is displayed: you can then click \"Create another course\" or \"See the course list\"."
       - id: comment-consulter-le-planning-des-salles-de-cours
         title: "How to view the classroom planning"
+        intro: "Click \"Plannings\" in the left-hand menu, then \"Classrooms\"."
+        steps:
+          - title: "List of rooms"
+            paragraphs:
+              - "This page displays all the classrooms as thumbnails, with their photo and name. To add a room, click the \"Create a new classroom\" button at the top right (see the article \"How to create a room\")."
+          - title: "Open a room's planning"
+            paragraphs:
+              - "Click a room's thumbnail to display its planning. From the planning page, click the room's name at the top of the screen to switch to another room's planning."
+              - "You can also reach a room's planning from the \"Rooms and sites\" menu: click the name of the location, then the room's \"Planning\" button."
+          - title: "Read the room's planning"
+            paragraphs:
+              - "The room's planning is displayed as a read-only calendar. Click a slot to display its details."
       - id: voir-la-liste-des-cours
         title: "View the course list"
+        intro: "Click \"Plannings\" in the left-hand menu, then \"Course list\"."
+        steps:
+          - title: "The course table"
+            paragraphs:
+              - "This page lists your school's courses. For each course, the table shows: the day, the schedule, the group, the activity, the teacher, the room, the location, the occupancy, the age, the level and the season. The number of courses displayed is shown at the top of the table."
+              - "You can filter each column. For the \"Occupancy\" column, you can display all courses, empty courses, non-empty courses, non-full courses or full courses. Click the ❌ button to reset the filters."
+          - title: "The reference date"
+            paragraphs:
+              - "The calendar button lets you choose a reference date for student numbers. It is not a filter on courses: all courses remain displayed, only the numbers in the \"Occupancy\" column change. By default, the date is the previous day. Click the ? button to display the detailed help."
+          - title: "Actions on a course"
+            paragraphs:
+              - "In the \"Actions\" column, click the \"View\" button to display the course, \"Export contact information\" to export the contact information of the course's students, or \"Delete\" to delete the course. To delete a course, you can delete all its recurrences or select the recurrences to delete. A past course that has enrolled students cannot be deleted."
+          - title: "Select several courses"
+            paragraphs:
+              - "Tick several courses to use the \"Download the student list\" and \"Send a message\" buttons. The \"Export to CSV\" button exports the table."
+          - title: "Add a course"
+            paragraphs:
+              - "Click the \"Add a course\" button at the top right (see the article \"Create a course\"). This button is not offered to teachers who are not administrators."
       - id: comment-consulter-la-feuille-d-heures-d-un-professeur
         title: "How to view a teacher's timesheet"
+        intro: "Go to a teacher's profile by clicking the \"Plannings\" menu, then \"Teachers\" and the \"Profile\" button of the teacher concerned. Then click the \"Hours sheet\" button."
+        steps:
+          - title: "Who can view the hours sheet"
+            paragraphs:
+              - "The \"Hours sheet\" button is only visible to administrators, on a teacher's profile."
+          - title: "Choose the month"
+            paragraphs:
+              - "The hours sheet displays one month at a time. Use the arrows to go to the previous or next month, the refresh button to return to the current month, or the drop-down lists to choose a month and a year."
+          - title: "Read the hours sheet"
+            paragraphs:
+              - "The table is organised by week. It has one column per activity taught by the teacher during the month, followed by the TOTAL, SUBSTITUTE and SUBSTITUTED columns. The TOTALS row gives the totals for the month. Hours are calculated from the validated slots in the teacher's planning."
+          - title: "Replacements"
+            paragraphs:
+              - "The SUBSTITUTE column shows the hours the teacher worked as a replacement for a colleague. The SUBSTITUTED column shows the hours of their own courses that were taught by a substitute; the number of hours counted for the absent teacher is shown in brackets. These hours are included in the activities count."

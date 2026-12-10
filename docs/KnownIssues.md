@@ -715,7 +715,11 @@ content need a human editorial pass, not a code fix:
 - The Help Center nav link is still admin-only (pre-existing, unrelated to PR #197), but the content
   itself covers topics relevant to students and teachers too (registration, payments, etc.) — worth a
   product decision on whether to show the link more broadly now that there's real content behind it.
-- Planning (6 articles) and a number of Paiement/Utilisateurs/Inscriptions articles show a "coming
-  soon" placeholder — confirmed unrecoverable from any archive (Wayback Machine, Common Crawl,
+- Three articles ("Premiers pas", "Ajouter un payeur" and "Ajouter un payeur à un élève") still show a
+  "coming soon" placeholder — confirmed unrecoverable from any archive (Wayback Machine, Common Crawl,
   archive.today all checked, nothing exists for them anywhere) — these need to be written from
-  scratch, not translated from a lost source.
+  scratch, not translated from a lost source. The Planning articles and the Paiement articles
+  "Gérer les paiements d'un utilisateur", "Gérer les paiements des utilisateurs" and "Exporter les
+  règlements (format CSV)" are no longer gaps: they were freshly written against the current
+  Planning/Paiement code (they are new documentation, not recovered content, so they deserve a
+  product/UX read-through like any new copy).
