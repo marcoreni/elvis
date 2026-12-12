@@ -47,8 +47,10 @@ class ParametersController < ApplicationController
 
     # save bank holidays zone
     bankHolidaysZone = Parameter.find_or_create_by(label: "BANK_HOLIDAYS_ZONE", value_type: "string")
-    bankHolidaysZone.value = school_params["bankHolidaysZone"]
-    bankHolidaysZone.save
+    if school_params["bankHolidaysZone"].present?
+      bankHolidaysZone.value = school_params["bankHolidaysZone"]
+      bankHolidaysZone.save
+    end
 
     # captcha score
     min_captcha_score = Parameter.find_or_create_by label: "recaptcha.score_min", value_type: "float"
@@ -65,7 +67,7 @@ class ParametersController < ApplicationController
       zone = "" if zone == value
     end
 
-    if (zone.empty? || academy.empty?) && school_params["street"] != "" && school_params["postalCode"] != "" && school_params["city"] != ""
+    if school_params["countryCode"] == "FR" && (zone.empty? || academy.empty?) && school_params["street"] != "" && school_params["postalCode"] != "" && school_params["city"] != ""
       address = "#{school_params['street']} #{school_params['postalCode']} #{school_params['city']}"
       location = Holidays::SchoolHolidays.fetch_location_for_address(address)
 
