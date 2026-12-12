@@ -7,7 +7,8 @@ class UserListener < BaseListener
     event_ids ||= []
 
     event_ids << EventHandler.user.create.subscribe(true) do |sender:, args:|
-      break if args[:controller_params].nil?
+      # `next`, not `break`: this runs async via Proc#call, where `break` raises LocalJumpError.
+      next if args[:controller_params].nil?
 
       ctr_params = args[:controller_params].as_json
 
