@@ -832,6 +832,44 @@ describe("SchoolParameters — holidays-zone selects are FR-only", () => {
     });
 
     test.each([
+        ["MQ", "Martinique"],
+        ["GP", "Guadeloupe"],
+    ])(
+        "both holidays-zone selects and the heading still render for overseas territory %s",
+        async (code, name) => {
+            await i18n.changeLanguage("fr");
+            const { container } = render(
+                <SchoolParameters
+                    {...baseProps}
+                    countries={[...baseProps.countries, [name, code]]}
+                    schoolAddress={{
+                        ...baseProps.schoolAddress,
+                        country: code,
+                    }}
+                />
+            );
+
+            expect(
+                screen.getByRole("heading", {
+                    name: tP("fr")("editParameters.school.holidaysHeading"),
+                })
+            ).toBeInTheDocument();
+            expect(
+                hasLabel(
+                    container,
+                    tP("fr")("editParameters.school.bankHolidaysZoneLabel")
+                )
+            ).toBe(true);
+            expect(
+                hasLabel(
+                    container,
+                    tP("fr")("editParameters.school.schoolHolidaysZoneLabel")
+                )
+            ).toBe(true);
+        }
+    );
+
+    test.each([
         ["BE", baseProps.countries],
         ["IT", countriesWithIT],
     ])(

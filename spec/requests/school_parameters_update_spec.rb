@@ -79,4 +79,24 @@ RSpec.describe "School parameters update", type: :request do
       post "/parameters/school", params: fr_params
     end
   end
+
+  context "with a French overseas territory school" do
+    let(:mq_params) do
+      base_params.merge(countryCode: "MQ", bankHolidaysZone: "martinique", academy: "", zone: "",
+                        zone_set_by_user: "false")
+    end
+
+    it "writes a non-blank bankHolidaysZone" do
+      post "/parameters/school", params: mq_params
+
+      expect(Parameter.find_by(label: "BANK_HOLIDAYS_ZONE").value).to eq("martinique")
+    end
+
+    it "still geocodes when academy/zone are empty and the address is complete" do
+      expect(Holidays::SchoolHolidays).to receive(:fetch_location_for_address)
+        .with("1 rue de la Paix 75002 Paris").and_return(nil)
+
+      post "/parameters/school", params: mq_params
+    end
+  end
 end

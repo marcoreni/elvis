@@ -12,6 +12,22 @@ const SIRET_RNA_PATTERNS = {
     BE: /^[0-9]{10}$/,
 };
 
+// Countries using the French school-holidays zone system (France + overseas territories).
+const FRENCH_ZONE_COUNTRY_CODES = new Set([
+    "FR",
+    "GF",
+    "PF",
+    "GP",
+    "MQ",
+    "YT",
+    "NC",
+    "RE",
+    "BL",
+    "MF",
+    "PM",
+    "WF",
+]);
+
 export default function SchoolParameters(props) {
     const { t } = useTranslation("parameters");
     const [academy, setAcademy] = useState((props.school || {}).academy);
@@ -40,11 +56,11 @@ export default function SchoolParameters(props) {
         formData.append("postalCode", data.postalCode);
         formData.append("countryCode", data.countryCode);
         formData.append("picture", file);
-        // The holidays-zone selects only render for FR schools (see the countryCode
-        // guard below) — outside FR, `register(...)` never attaches, so `data.*` would be
-        // `undefined` here and FormData would stringify that to the literal "undefined".
-        // Send blanks instead so a non-FR save clears any stored zone/academy.
-        if (countryCode === "FR") {
+        // The holidays-zone selects only render for French-zone countries (see
+        // FRENCH_ZONE_COUNTRY_CODES) — elsewhere `register(...)` never attaches, so
+        // `data.*` would be `undefined` and FormData would send the literal "undefined".
+        // Send blanks instead; the backend ignores blanks and keeps the stored zone/academy.
+        if (FRENCH_ZONE_COUNTRY_CODES.has(countryCode)) {
             formData.append("bankHolidaysZone", data.bankHolidaysZone);
         } else {
             formData.append("bankHolidaysZone", "");
@@ -57,7 +73,7 @@ export default function SchoolParameters(props) {
             "activities_not_subject_to_vat",
             data.activitiesNotSubjectToVat
         );
-        if (countryCode === "FR") {
+        if (FRENCH_ZONE_COUNTRY_CODES.has(countryCode)) {
             formData.append("zone_set_by_user", data.zone_set_by_user);
             formData.append("academy", academy);
             formData.append("zone", zone || data.zone);
@@ -358,7 +374,7 @@ export default function SchoolParameters(props) {
                     sense for a French school; hidden entirely otherwise (see docs/KnownIssues.md
                     history / the SIRET-RNA country-conditional precedent above for BE handling,
                     which does NOT apply here: BE does not use the French académie system).*/}
-                {countryCode === "FR" && (
+                {FRENCH_ZONE_COUNTRY_CODES.has(countryCode) && (
                     <div className="param">
                         <h3 className="mb-4" style={{ color: "black" }}>
                             {t("editParameters.school.holidaysHeading")}
@@ -537,9 +553,9 @@ export default function SchoolParameters(props) {
                             className="m-l-sm"
                             htmlFor={"activitiesNotSubjectToVat"}
                         >
-                            {/* prettier-ignore -- Trans matches its translation string's <1> marker
-                                to this JSX's child index; letting prettier split the leading text
-                                and insert an explicit {" "} shifts <u> to index 2 and breaks it. */}
+                            {/* Trans matches its translation string's <1> marker to this JSX's
+                                child index; letting prettier split the leading text and insert an
+                                explicit {" "} shifts <u> to index 2 and breaks it. */}
                             {/* prettier-ignore */}
                             <Trans i18nKey="editParameters.school.activitiesNotVatLabel" ns="parameters">
                                 Les activités musicales <u>ne sont pas assujetties</u> à la TVA
