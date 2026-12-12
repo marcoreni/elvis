@@ -610,23 +610,13 @@ after the current `tab=` param to match — on a URL where `tab` is the last/onl
 regex doesn't match and the reload silently lands back on the original tab/URL instead of
 `?tab=family`. Not confirmed to produce this exact symptom; a `frontend-specialist` task if pursued.
 
-### Holidays zone and SIRET/RNA fields on `/parameters/school` assume a French school
-
-`SchoolParameters.jsx`'s `schoolHolidaysZoneLabel`/`bankHolidaysZoneLabel` selects (`:330-353`) list
-`props.zones`/`props.bankHolidaysZones` — French academic zones (A/B/C) and bank-holiday zones,
-including overseas territories like "Guyane" — regardless of the school's own country, with no
-broader internationalization story yet for a school configured outside France/Belgium. (The
-SIRET/RNA field on the same page no longer has this problem: outside FR/BE it's now a freeform,
-generically-labeled field — see `isSiretRnaCountry` in `SchoolParameters.jsx`.) Worth a dedicated
-product discussion, not a quick fix.
-
 ### Native `<select>` elements render with no spacing around the dropdown arrow
 
-E.g. the `schoolHolidaysZoneLabel` select on `/parameters/school` (`SchoolParameters.jsx:364-381`,
+E.g. the `schoolHolidaysZoneLabel` select on `/parameters/school` (`SchoolParameters.jsx:402-419`,
 screenshotted with "guyane" selected): plain `<select className="form-control">` with no Bootstrap
 `custom-select` class, so the native arrow sits flush against the right edge with no padding. Likely
 affects every bare `<select className="form-control">` in the app (several more in this same file:
-`:309`, `:340`, `:458`), not just this one — a global CSS nit tied to the still-pending Bootstrap 4→5
+`:334`, `:376`, `:511`), not just this one — a global CSS nit tied to the still-pending Bootstrap 4→5
 migration rather than a one-off.
 
 ### PaymentHelper's payment-summary path has no formula handling at all

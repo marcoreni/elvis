@@ -796,3 +796,147 @@ describe("SchoolParameters — siretRna country-gated validation", () => {
         ).toBe(false);
     });
 });
+
+// ============================================================================================
+// 9. Holidays-zone selects (bankHolidaysZone / zone) — FR-only (fix/holidays-zone-hide-outside-fr).
+//
+//    Unlike the SIRET/RNA country gate above, BE gets NO exception here: French académie
+//    zones (A/B/C, incl. overseas territories) and French bank-holiday zones don't map to
+//    Belgium's own system, so both selects — and the "Vacances et jours fériés" <h3> heading
+//    above them — only render when countryCode === "FR".
+// ============================================================================================
+describe("SchoolParameters — holidays-zone selects are FR-only", () => {
+    const countriesWithIT = [...baseProps.countries, ["Italie", "IT"]];
+
+    test("both holidays-zone selects and the heading render for country FR", async () => {
+        await i18n.changeLanguage("fr");
+        const { container } = render(<SchoolParameters {...baseProps} />);
+
+        expect(
+            screen.getByRole("heading", {
+                name: tP("fr")("editParameters.school.holidaysHeading"),
+            })
+        ).toBeInTheDocument();
+        expect(
+            hasLabel(
+                container,
+                tP("fr")("editParameters.school.bankHolidaysZoneLabel")
+            )
+        ).toBe(true);
+        expect(
+            hasLabel(
+                container,
+                tP("fr")("editParameters.school.schoolHolidaysZoneLabel")
+            )
+        ).toBe(true);
+    });
+
+    test.each([
+        ["BE", baseProps.countries],
+        ["IT", countriesWithIT],
+    ])(
+        "neither holidays-zone select nor the heading render for country %s",
+        async (country, countries) => {
+            await i18n.changeLanguage("fr");
+            const { container } = render(
+                <SchoolParameters
+                    {...baseProps}
+                    countries={countries}
+                    schoolAddress={{ ...baseProps.schoolAddress, country }}
+                />
+            );
+
+            expect(
+                screen.queryByRole("heading", {
+                    name: tP("fr")("editParameters.school.holidaysHeading"),
+                })
+            ).not.toBeInTheDocument();
+            expect(
+                hasLabel(
+                    container,
+                    tP("fr")("editParameters.school.bankHolidaysZoneLabel")
+                )
+            ).toBe(false);
+            expect(
+                hasLabel(
+                    container,
+                    tP("fr")("editParameters.school.schoolHolidaysZoneLabel")
+                )
+            ).toBe(false);
+        }
+    );
+
+    test("switching the country <select> live from FR to BE hides both selects without remounting, and back to FR shows them again", async () => {
+        await i18n.changeLanguage("fr");
+        const { container } = render(<SchoolParameters {...baseProps} />);
+
+        expect(
+            hasLabel(
+                container,
+                tP("fr")("editParameters.school.bankHolidaysZoneLabel")
+            )
+        ).toBe(true);
+
+        fireEvent.change(container.querySelector('[name="countryCode"]'), {
+            target: { value: "BE" },
+        });
+
+        expect(
+            hasLabel(
+                container,
+                tP("fr")("editParameters.school.bankHolidaysZoneLabel")
+            )
+        ).toBe(false);
+        expect(
+            hasLabel(
+                container,
+                tP("fr")("editParameters.school.schoolHolidaysZoneLabel")
+            )
+        ).toBe(false);
+
+        fireEvent.change(container.querySelector('[name="countryCode"]'), {
+            target: { value: "FR" },
+        });
+
+        expect(
+            hasLabel(
+                container,
+                tP("fr")("editParameters.school.bankHolidaysZoneLabel")
+            )
+        ).toBe(true);
+    });
+
+    test('submitting with country BE does not send the literal string "undefined" for bankHolidaysZone or zone', async () => {
+        await i18n.changeLanguage("fr");
+        global.fetch = vi
+            .fn()
+            .mockResolvedValue({ ok: true, json: () => Promise.resolve({}) });
+        const { container } = render(
+            <SchoolParameters
+                {...baseProps}
+                schoolAddress={{ ...baseProps.schoolAddress, country: "BE" }}
+            />
+        );
+
+        const set = (name, value) =>
+            fireEvent.change(container.querySelector(`[name="${name}"]`), {
+                target: { value },
+            });
+        set("name", "My School");
+        set("email", "school@example.com");
+        set("contactPhone", "0601020304");
+        set("street", "1 rue de la Paix");
+        set("city", "Paris");
+        set("postalCode", "75001");
+        set("siretRna", "1234567890"); // 10 digits -> valid BE SIRET/RNA pattern
+
+        fireEvent.submit(container.querySelector("form"));
+
+        await waitFor(() => expect(global.fetch).toHaveBeenCalled());
+        const body = global.fetch.mock.calls[0][1].body;
+        expect(body.get("bankHolidaysZone")).toBe("");
+        expect(body.get("zone")).toBe("");
+        expect(body.get("academy")).toBe("");
+        expect(body.get("zone_set_by_user")).toBe("false");
+    });
+});
