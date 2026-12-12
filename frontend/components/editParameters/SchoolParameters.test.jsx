@@ -590,3 +590,160 @@ describe("SchoolParameters — phone format validation", () => {
         ).not.toBeInTheDocument();
     });
 });
+
+// ============================================================================================
+// 8. siretRna — isSiretRnaCountry gate (fix/siret-rna-non-fr-be): FR/BE still enforce the strict
+//    pattern; any other country accepts freeform text with no pattern error, but required-ness
+//    is unchanged everywhere. The label also switches between siretRnaLabel and the new generic
+//    businessRegistrationNumberLabel based on countryCode.
+// ============================================================================================
+describe("SchoolParameters — siretRna country-gated validation", () => {
+    const countriesWithIT = [...baseProps.countries, ["Italie", "IT"]];
+
+    const fillOtherRequired = (container) => {
+        const set = (name, value) =>
+            fireEvent.change(container.querySelector(`[name="${name}"]`), {
+                target: { value },
+            });
+        set("name", "My School");
+        set("email", "school@example.com");
+        set("contactPhone", "0601020304");
+        set("street", "1 rue de la Paix");
+        set("city", "Paris");
+        set("postalCode", "75001");
+    };
+
+    test.each(["fr", "en"])(
+        "FR: an invalid non-14-digit siretRna renders the translated siretRnaError (country=FR) and blocks onSubmit in %s",
+        async (lng) => {
+            await i18n.changeLanguage(lng);
+            const { container } = render(<SchoolParameters {...baseProps} />);
+            fillOtherRequired(container);
+            fireEvent.change(container.querySelector('[name="siretRna"]'), {
+                target: { value: "not-a-siret" },
+            });
+
+            fireEvent.submit(container.querySelector("form"));
+
+            await screen.findByText(
+                tP(lng)("editParameters.school.siretRnaError", {
+                    country: "FR",
+                })
+            );
+            expect(swal.fire).not.toHaveBeenCalled();
+        }
+    );
+
+    test("IT: any non-empty freeform siretRna is accepted, renders no siretRnaError, and onSubmit fires", async () => {
+        await i18n.changeLanguage("fr");
+        const { container } = render(
+            <SchoolParameters
+                {...baseProps}
+                countries={countriesWithIT}
+                schoolAddress={{ ...baseProps.schoolAddress, country: "IT" }}
+            />
+        );
+        fillOtherRequired(container);
+        fireEvent.change(container.querySelector('[name="siretRna"]'), {
+            target: { value: "not-a-siret-at-all" },
+        });
+
+        fireEvent.submit(container.querySelector("form"));
+
+        await waitFor(() => expect(swal.fire).toHaveBeenCalled());
+        expect(
+            screen.queryByText(
+                tP("fr")("editParameters.school.siretRnaError", {
+                    country: "IT",
+                })
+            )
+        ).not.toBeInTheDocument();
+    });
+
+    test("IT: an empty siretRna still blocks onSubmit (required unchanged) but renders no siretRnaError", async () => {
+        await i18n.changeLanguage("fr");
+        const { container } = render(
+            <SchoolParameters
+                {...baseProps}
+                countries={countriesWithIT}
+                schoolAddress={{ ...baseProps.schoolAddress, country: "IT" }}
+            />
+        );
+        fillOtherRequired(container);
+        fireEvent.change(container.querySelector('[name="siretRna"]'), {
+            target: { value: "" },
+        });
+
+        fireEvent.submit(container.querySelector("form"));
+
+        // required-ness still blocks submit: no loading swal fired.
+        await waitFor(() => expect(swal.fire).not.toHaveBeenCalled());
+        expect(
+            screen.queryByText(
+                tP("fr")("editParameters.school.siretRnaError", {
+                    country: "IT",
+                })
+            )
+        ).not.toBeInTheDocument();
+    });
+
+    test.each(["fr", "en"])(
+        "IT: the label shows businessRegistrationNumberLabel (not siretRnaLabel) in %s",
+        async (lng) => {
+            await i18n.changeLanguage(lng);
+            const { container } = render(
+                <SchoolParameters
+                    {...baseProps}
+                    countries={countriesWithIT}
+                    schoolAddress={{
+                        ...baseProps.schoolAddress,
+                        country: "IT",
+                    }}
+                />
+            );
+
+            expect(
+                hasLabel(
+                    container,
+                    tP(lng)(
+                        "editParameters.school.businessRegistrationNumberLabel"
+                    )
+                )
+            ).toBe(true);
+            expect(
+                hasLabel(
+                    container,
+                    tP(lng)("editParameters.school.siretRnaLabel")
+                )
+            ).toBe(false);
+        }
+    );
+
+    test("changing the country <select> to IT after initial render (FR default) updates the label live to businessRegistrationNumberLabel", async () => {
+        await i18n.changeLanguage("fr");
+        const { container } = render(
+            <SchoolParameters {...baseProps} countries={countriesWithIT} />
+        );
+
+        // Initial render: FR default -> siretRnaLabel shown.
+        expect(
+            hasLabel(container, tP("fr")("editParameters.school.siretRnaLabel"))
+        ).toBe(true);
+
+        fireEvent.change(container.querySelector('[name="countryCode"]'), {
+            target: { value: "IT" },
+        });
+
+        expect(
+            hasLabel(
+                container,
+                tP("fr")(
+                    "editParameters.school.businessRegistrationNumberLabel"
+                )
+            )
+        ).toBe(true);
+        expect(
+            hasLabel(container, tP("fr")("editParameters.school.siretRnaLabel"))
+        ).toBe(false);
+    });
+});

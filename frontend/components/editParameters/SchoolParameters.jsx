@@ -12,6 +12,9 @@ export default function SchoolParameters(props) {
     const [academy, setAcademy] = useState((props.school || {}).academy);
     const [zone, setZone] = useState((props.school || {}).zone);
     const [imageUrl, setPicture] = useState(props.picture_url);
+    const [countryCode, setCountryCode] = useState(
+        props.schoolAddress.country || "FR"
+    );
     const {
         register,
         formState: { errors },
@@ -129,6 +132,13 @@ export default function SchoolParameters(props) {
         setValue("zone_set_by_user", true);
     }
 
+    // Strict SIRET/RNA pattern validation only makes sense for FR/BE. Any other country gets a
+    // freeform "business registration number" field — see docs/KnownIssues.md (removed) and the
+    // PR that added this check.
+    function isSiretRnaCountry(countryCode) {
+        return countryCode === "FR" || countryCode === "BE";
+    }
+
     function getSiretOrRnaPatternByCountry(countryCode) {
         const siretForCountry = (() => {
             switch (countryCode) {
@@ -146,12 +156,17 @@ export default function SchoolParameters(props) {
     }
 
     function validateSiretRna(value) {
-        const pattern = getSiretOrRnaPatternByCountry(getValues("countryCode"));
+        const country = getValues("countryCode");
+        if (!isSiretRnaCountry(country)) {
+            return true;
+        }
+
+        const pattern = getSiretOrRnaPatternByCountry(country);
         if (pattern.test(value.replace(/\s/g, ""))) {
             return true;
         } else {
             return t("editParameters.school.siretRnaError", {
-                country: getValues("countryCode"),
+                country,
             });
         }
     }
@@ -311,7 +326,10 @@ export default function SchoolParameters(props) {
                             name="countryCode"
                             {...register("countryCode", { required: true })}
                             defaultValue={props.schoolAddress.country || "FR"}
-                            onChange={addressChange}
+                            onChange={(e) => {
+                                setCountryCode(e.target.value);
+                                addressChange();
+                            }}
                         >
                             {props.countries.map((country) => (
                                 <option value={country[1]} key={country[1]}>
@@ -417,7 +435,11 @@ export default function SchoolParameters(props) {
                     </h3>
                     <div className="form-group">
                         <label>
-                            {t("editParameters.school.siretRnaLabel")}{" "}
+                            {isSiretRnaCountry(countryCode)
+                                ? t("editParameters.school.siretRnaLabel")
+                                : t(
+                                      "editParameters.school.businessRegistrationNumberLabel"
+                                  )}{" "}
                             <span className="text-danger">*</span> :
                         </label>
                         <input
@@ -432,6 +454,7 @@ export default function SchoolParameters(props) {
                         />
                         <p className="text-danger">
                             {errors.siretRna &&
+                                isSiretRnaCountry(getValues("countryCode")) &&
                                 t("editParameters.school.siretRnaError", {
                                     country: getValues("countryCode"),
                                 })}
