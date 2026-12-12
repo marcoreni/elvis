@@ -610,33 +610,6 @@ after the current `tab=` param to match — on a URL where `tab` is the last/onl
 regex doesn't match and the reload silently lands back on the original tab/URL instead of
 `?tab=family`. Not confirmed to produce this exact symptom; a `frontend-specialist` task if pursued.
 
-See also the newly-logged, confirmed-but-unrelated "`UserListener`'s `break` crashes the async
-`user.create` job outside a request context" entry below, found while chasing this one down.
-
-### `UserListener`'s `break` crashes the async `user.create` job outside a request context
-
-`UserListener.subscribe` (`app/listeners/user_listener.rb:9-10`) registers an **async** subscriber
-(`EventHandler.user.create.subscribe(true) { |sender:, args:| break if args[:controller_params].nil?
-... }`). Async subscribers run via `BaseEventJob#perform` (`app/jobs/base_event_job.rb`), which calls
-the stored block with plain `Proc#call` from inside an ActiveJob job — by then the `subscribe` method
-that originally defined the block has long returned, so `break` raises `LocalJumpError: break from
-proc-closure` instead of short-circuiting. Confirmed via `EventHandler.user.create.trigger(sender:
-nil, args: { model: ..., controller_params: nil, changes: nil })`: the triggering call itself returns
-normally (the job really is asynchronous and doesn't interrupt the caller), but the job then fails
-with that `LocalJumpError`, logged by ActiveJob's instrumentation.
-
-This fires whenever `args[:controller_params]` is `nil`, i.e. whenever a `User` is created outside an
-HTTP request (console/`rails runner`, rake tasks, other background jobs) in an environment where
-`ApplicationRecord`'s `after_commit :commit_callback` is registered (gated on `Rails.env.kubernetes?`
-— the Dockerized instance, not local `development`/`test`). Any such console/background-created user
-silently never runs the rest of the listener (the `notification.user_created` trigger and the
-`Adhesions::CreateAdhesion` call for an `adherent`), with only a log line to show it happened. It does
-**not** affect the normal browser-driven flows (`UsersController#create`, `#update_family`, etc.) —
-those always run inside a request with real `params`, so `controller_params` is never nil and `break`
-is never reached. Found while investigating (and ruling out as the cause of) the family-link display
-bug above. Fix would be replacing `break` with `next`/an explicit early `return` from the block, or
-restructuring so the guard doesn't rely on non-local control flow from a detached `Proc`.
-
 ### Holidays zone and SIRET/RNA fields on `/parameters/school` assume a French school
 
 `SchoolParameters.jsx`'s `schoolHolidaysZoneLabel`/`bankHolidaysZoneLabel` selects (`:330-353`) list
