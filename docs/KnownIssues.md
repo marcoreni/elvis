@@ -612,11 +612,11 @@ regex doesn't match and the reload silently lands back on the original tab/URL i
 
 ### Native `<select>` elements render with no spacing around the dropdown arrow
 
-E.g. the `schoolHolidaysZoneLabel` select on `/parameters/school` (`SchoolParameters.jsx:418-435`,
+E.g. the `schoolHolidaysZoneLabel` select on `/parameters/school` (`SchoolParameters.jsx:427-444`,
 screenshotted with "guyane" selected): plain `<select className="form-control">` with no Bootstrap
 `custom-select` class, so the native arrow sits flush against the right edge with no padding. Likely
 affects every bare `<select className="form-control">` in the app (several more in this same file:
-`:350`, `:392`, `:527`), not just this one — a global CSS nit tied to the still-pending Bootstrap 4→5
+`:358`, `:401`), not just this one — a global CSS nit tied to the still-pending Bootstrap 4→5
 migration rather than a one-off.
 
 ### PaymentHelper's payment-summary path has no formula handling at all
@@ -673,3 +673,27 @@ Known gaps in the recovered content (left for a human pass):
   règlements (format CSV)" are no longer gaps: they were freshly written against the current
   Planning/Paiement code (they are new documentation, not recovered content, so they deserve a
   product/UX read-through like any new copy).
+
+## SIRET/RNA strict validation doesn't cover French overseas territories
+
+`SchoolParameters.jsx`'s `SIRET_RNA_PATTERNS`/`isSiretRnaCountry` only treat `FR`/`BE` as having a
+real strict SIRET/RNA pattern (per the original SIRET/RNA product decision — see git history, PRs
+#200/#203); every other `countryCode`, including France's own overseas territories (Martinique,
+Guadeloupe, Réunion, etc. — which the holidays-zone fix now correctly treats as French for zone
+purposes, since they use the same SIRET system as metropolitan France), falls back to the generic
+freeform/relabeled validation instead of the strict 14-digit French SIRET pattern they actually use.
+Pre-existing since PR #200, not something a later PR changed — surfaced by comparison while fixing
+the holidays-zone country list. Fix, if pursued: extend `SIRET_RNA_PATTERNS` to also match on the
+same country-code set the holidays-zone fix uses (`Holidays::SchoolHolidays::FRENCH_ZONE_COUNTRY_CODES`
+backend-side, the mirrored JS `Set` frontend-side).
+
+## School zone/academy can render as a blank read-only display instead of an editable select
+
+`SchoolParameters.jsx` seeds `zone`/`academy` React state directly from `props.school.zone`/`.academy`
+(no `|| ""` normalization), which can be `null` for a French-zone school never yet geocoded (e.g. a
+brand-new school). The editable-select-vs-read-only-display check only treats `zone === ""` as unset,
+not `null` — so a never-geocoded school shows a blank "Académie : " read-only line with no way to pick
+a zone, until the admin edits the address fields enough to trigger a live geocode lookup. Pre-existing,
+unrelated to the holidays-zone country-gating fix — surfaced while reviewing that same code area. Fix,
+if pursued: normalize the initial `useState` seed the same way the submit-response path already does
+(`json.zone || ""`), or widen the check to `zone === "" || zone === null`.
