@@ -1,0 +1,433 @@
+title: "Centre d'aide"
+intro: "Retrouvez ici les guides pour prendre en main Elvis et gérer votre école de musique."
+coming_soon: "Contenu bientôt disponible."
+contents_heading: "Sommaire"
+categories:
+  - id: activites-musicales
+    title: "Activités musicales"
+    articles:
+      - id: creer-une-famille-d-activite
+        title: "Créer une famille d'activité"
+        intro: "Pour créer une famille d'activité, cliquez sur Activités musicales dans votre menu à gauche, puis sur Familles d'activités."
+        steps:
+          - title: "Famille d'activité"
+            paragraphs:
+              - "Une famille d'activité permet de créer un référentiel pour vos cours. Par exemple : vous allez créer une famille d'activité qui va s'appeler GUITARE et ensuite vous ajouterez dans ce référentiel tous les cours de cette famille : à savoir les cours de guitare collectif, les cours de guitare 1h, etc. Vous pouvez créer autant de familles d'activité que vous le souhaitez."
+          - title: "Ajouter une famille d'activités"
+            paragraphs:
+              - "Cliquez sur le bouton Créer."
+          - title: "Renseigner une famille d'activité"
+            paragraphs:
+              - "Renseignez une nouvelle famille d'activité puis cliquez sur sauvegarder. Une fois cette étape terminée, vous pouvez ainsi créer les activités de cette famille."
+      - id: comment-creer-une-activite
+        title: "Comment créer une activité"
+        steps:
+          - title: "Gérer les activités"
+            paragraphs:
+              - "Les activités sont tous les différents types de cours proposés par votre école."
+          - title: "Ajouter une activité"
+            paragraphs:
+              - "Pour créer une activité, cliquez sur \"Activités musicales\" puis sur \"Activités\". Voici les informations que vous devez renseigner pour la création d'une activité : le nom de l'activité, la famille de l'activité, le nombre de places disponibles, les places (avec surbooking), l'âge minimum, l'âge maximum, une image si vous le souhaitez. Cliquez ensuite sur l'onglet Inscription."
+          - title: "Ajouter un prix à l'activité"
+            paragraphs:
+              - "Cliquez sur l'onglet \"Tarifs\" de l'activité. Sélectionnez une saison. Renseignez le prix pour les tarifs. Cliquez sur valider."
+          - title: "Créer un atelier"
+            paragraphs:
+              - "Un atelier est un cours proposant de jouer en groupe avec différents instruments. Depuis une activité, cliquez sur l'onglet \"Atelier\". Pour créer un atelier cochez la case \"Ce cours est un atelier\". Pour finaliser la création d'un atelier vous devez sélectionner les instruments utilisés durant cet atelier. Cliquez sur le bouton + à droite de l'instrument que vous souhaitez ajouter. Cliquez sur \"valider\". Lors de l'inscription à un atelier, l'élève a une nouvelle étape \"Instruments\" qui s'affiche dans son parcours d'inscription. Il peut alors choisir l'instrument qu'il pratique pour ce cours d'atelier."
+      - id: comment-creer-un-site
+        title: "Comment créer un site"
+        steps:
+          - title: "Créer un site"
+            paragraphs:
+              - "Votre école dispose de plusieurs lieux pour dispenser ses cours ? Vous pouvez en ajouter des supplémentaires. Une fois le site créé, vous pouvez y ajouter autant de salles que vous le souhaitez."
+          - title: "Créer un site"
+            paragraphs:
+              - "Pour créer un site, sélectionnez dans le menu de gauche \"Salles et sites\"."
+          - title: "Créer un site"
+            paragraphs:
+              - "Cliquez sur \"Créer un nouveau site\" en haut à droite de votre écran."
+          - title: "Renseignez le nom du site"
+            paragraphs:
+              - "Remplissez le champ avec le nom de votre site puis cliquez sur sauvegarder."
+          - title: "Votre site est créé"
+            paragraphs:
+              - "Bravo ! Vous avez créé votre site. Vous pouvez maintenant créer des salles pour ce site."
+      - id: comment-creer-une-salle
+        title: "Comment créer une salle"
+        steps:
+          - title: "Créer une salle"
+            paragraphs:
+              - "Pour créer une salle, sélectionnez dans le menu de gauche \"Salles et sites\"."
+          - title: "Créer une salle"
+            paragraphs:
+              - "Cliquez sur le nom du site sur lequel vous souhaitez ajouter une salle."
+          - title: "Créer une salle"
+            paragraphs:
+              - "Cliquez sur le bouton \"Ajouter une salle\" en haut à droite pour créer une salle."
+          - title: "Créer une salle"
+            paragraphs:
+              - "Les champs à remplir pour créer une salle sont : un nom de la salle ; un type de la salle (ce texte s'affiche sur le référentiel du site, la page avec toutes les salles, et permet de vous indiquer une information supplémentaire. Par exemple : si c'est une salle de répétition ou une salle de cours) ; un étage ; une image pour la salle ; les activités associées à cette salle. Vous pouvez associer autant d'activités que vous le souhaitez. Cliquez ensuite sur ajouter."
+          - title: "Votre salle est créée"
+            paragraphs:
+              - "Bravo ! Vous avez créé votre salle."
+      - id: comment-ajouter-un-instrument
+        title: "Comment ajouter un instrument"
+        steps:
+          - title: "Gérer les instruments"
+            paragraphs:
+              - "Cette liste d'instruments permet de créer des ateliers. Vous souhaitez créer un cours avec un groupe de différents joueurs d'instrument ? Renseignez les instruments qui seront disponibles dans ce cours."
+          - title: "Créer un instrument"
+            paragraphs:
+              - "Cliquez sur \"Instruments\" dans le menu \"Activités musicales\". Cliquez sur le bouton \"Créer\". Renseignez le nom de l'instrument puis cliquez sur valider."
+      - id: comment-creer-une-formule
+        title: "Comment créer une formule ?"
+        steps:
+          - title: "C'est quoi une formule ?"
+            paragraphs:
+              - "Les formules vous permettent de regrouper plusieurs activités sous un tarif unique. Par exemple, si votre école propose une formule incluant à la fois une pratique collective et une pratique individuelle, vous pouvez définir un seul prix couvrant ces deux activités."
+          - title: "Créer une formule"
+            paragraphs:
+              - "Cliquez sur \"Activités musicales\" dans le menu de gauche puis sur \"Formules\". Cliquez ensuite sur le bouton \"Créer une formule\"."
+          - title: "Saisir les informations de la formule"
+            paragraphs:
+              - "Renseignez les différentes informations de la formule : le nom de la formule ; une description pour la formule, par exemple : Formule Découverte (6-10 ans), initiation ludique à la musique : éveil musical, chant, percussions et découverte d’un instrument (piano, guitare ou violon). Développement de l’écoute, du rythme et des bases du solfège ; les activités présentes au sein de la formule et le nombre d'activités que l'élève doit sélectionner lors de l'inscription (vous pouvez sélectionner une famille d'activité ou alors des activités précises) ; un tarif associé. La formule a été créée."
+          - title: "Inscription sur une formule"
+            paragraphs:
+              - "Si vous avez créé une formule, une nouvelle étape va apparaître dans le parcours d'inscription \"Choix de la formule\". L'élève pourra sélectionner une ou plusieurs formules et choisir les activités au sein de la formule."
+  - id: administrateur
+    title: "Administrateur"
+    articles:
+      - id: comment-editer-mon-profil
+        title: "Comment éditer mon profil"
+        steps:
+          - title: "Éditer mon profil"
+            paragraphs:
+              - "Cliquez sur l'icône rouage en haut à droite de votre photo ou sur votre photo pour accéder à l'édition de votre profil."
+          - title: "Éditer mon profil"
+            paragraphs:
+              - "Renseignez les informations générales et de contact de votre profil : votre nom, votre prénom, votre date de naissance, votre genre, votre email, votre numéro, votre adresse. Cliquez sur enregistrer."
+      - id: comment-editer-les-informations-de-mon-ecole
+        title: "Comment éditer les informations de mon école"
+        intro: "Cliquez sur l'icône rouage dans le menu de gauche."
+      - id: comment-ajouter-le-logo-de-mon-ecole
+        title: "Comment ajouter le logo de mon école"
+        steps:
+          - title: "Ajouter le logo de mon école"
+            paragraphs:
+              - "Cliquez sur \"sélectionner\" ou cliquez-glissez le logo de votre école dans la zone dédiée. Cliquez sur enregistrer."
+      - id: comment-modifier-les-coordonnees-de-l-ecole
+        title: "Comment modifier les coordonnées de l'école"
+        steps:
+          - title: "Modifier les coordonnées de mon école"
+            paragraphs:
+              - "Renseignez l'adresse de l'école, le mail et le téléphone du contact."
+  - id: inscriptions
+    title: "Inscriptions"
+    articles:
+      - id: comment-gerer-les-inscriptions-a-un-cours
+        title: "Comment gérer les inscriptions à un cours"
+        steps:
+          - title: "Les inscriptions"
+            paragraphs:
+              - "Les inscriptions se déroulent en trois étapes. Au moment de l'ouverture des inscriptions, les élèves sont invités à s'inscrire sur Elvis : ils choisissent l'activité souhaitée et soumettent leur disponibilité. Les professeurs, quant à eux, renseignent leur disponibilité depuis leur interface. Les membres de l'équipe pédagogique créent les cours sur Elvis en fonction des disponibilités des professeurs, puis traitent les demandes d'inscription pour que chaque élève ait un cours attribué. Pour inscrire un élève à un cours, il y a deux possibilités :"
+          - title: "L'élève s'inscrit depuis son interface"
+            paragraphs:
+              - "Les élèves peuvent s'inscrire directement depuis la solution."
+          - title: "L'élève a déjà un compte"
+            paragraphs:
+              - "Il lui suffit de renseigner son adresse mail ou son numéro d'adhérent et son mot de passe, puis de cliquer sur \"Connexion\"."
+          - title: "Inscription d'un élève par un membre de l'équipe pédagogique"
+            paragraphs:
+              - "Pour inscrire un élève, cliquez sur \"Nouvelle inscription\" depuis le menu \"Inscriptions\"."
+          - title: "Sélectionner une saison"
+            paragraphs:
+              - "Sélectionnez en haut l'année scolaire sur laquelle vous voulez inscrire l'élève."
+          - title: "Étape 1 : sélectionner ou créer un élève"
+            paragraphs:
+              - "Renseignez le nom et le prénom de l'élève. Si l'élève existe, sélectionnez-le, sinon créez-le. Cliquez ensuite sur \"étape suivante\"."
+          - title: "Étape 2 : renseigner les informations de l'élève"
+            paragraphs:
+              - "Sur cette étape, renseignez les différentes informations demandées. Les informations générales : la date de naissance, le genre. Les informations de contact : cochez la case si l'élève est payeur, puis renseignez l'email, le numéro de téléphone et l'adresse."
+              - "Vous pouvez renseigner des informations supplémentaires : cochez la case si l'élève est un professeur, cochez la case de consentement si l'élève est d'accord, cochez oui ou non pour l'autorisation d'utilisation de l'image si l'élève accepte, et cochez oui ou non pour l'envoi d'une newsletter par l'école à l'élève. Cliquez sur \"étape suivante\"."
+          - title: "Étape 3 : choisir une activité"
+            paragraphs:
+              - "Sélectionnez une ou plusieurs activités en fonction du choix de l'élève en cliquant sur le bouton \"+\" de l'activité. Le prix affiché ne correspond pas au montant à payer par l'élève. Ce prix est indicatif et correspond au prix le plus élevé d'une activité dans une famille d'activité. Par exemple : si nous avons une famille d'activité GUITARE avec deux activités, Guitare 1h avec un prix de 350 € et Guitare collectif avec un prix de 450 €, le prix affiché sera 450 €. Le prix sera revu en fonction du choix de paiement de l'élève et de ses éventuels tarifs préférentiels sur sa page des règlements. Cliquez sur \"étape suivante\"."
+          - title: "Étape 4 : renseigner les préférences horaires de l'élève"
+            paragraphs:
+              - "Cette étape est facultative. Vous pouvez renseigner les préférences horaires de l'élève pour trouver plus facilement des cours qui correspondent à son emploi du temps et à votre planning de cours. Pour ajouter ses disponibilités, renseignez le jour et la plage horaire, puis cliquez sur \"créer la disponibilité\". Répétez l'opération autant de fois que nécessaire. Puis cliquez sur \"étape suivante\"."
+          - title: "Finaliser l'inscription"
+            paragraphs:
+              - "Ceci est un récapitulatif de votre inscription. Si vous souhaitez modifier des informations, vous pouvez revenir aux étapes précédentes en cliquant sur \"étape précédente\" en bas à droite de votre écran ou sur le nom de l'étape dans la timeline. Vous pouvez laisser un commentaire sur le résumé de l'inscription. Pour terminer l'inscription, cliquez sur \"terminer l'inscription\"."
+      - id: comment-parametrer-les-dates-d-inscriptions
+        title: "Comment paramétrer les dates d'inscriptions"
+        steps:
+          - title: "Ouverture des inscriptions"
+            paragraphs:
+              - "Pour ouvrir les inscriptions, rendez-vous sur la page \"Gestion des saisons\" dans le menu \"Planning\"."
+          - title: "Éditer la saison concernée"
+            paragraphs:
+              - "Pour gérer les inscriptions d'une saison, cliquez sur le bouton \"éditer\" de la saison à paramétrer."
+          - title: "Paramétrer les dates d'inscription"
+            paragraphs:
+              - "Pour paramétrer les dates d'inscription d'une année scolaire, vous devez renseigner ces informations. La date d'ouverture des réinscriptions : ouvre l'inscription aux élèves déjà inscrits à une activité sur l'année scolaire précédente. La date d'ouverture des nouvelles inscriptions : ouvre l'inscription aux futurs élèves. La date de clôture des inscriptions : les élèves ne pourront plus s'inscrire à cette année scolaire après cette date. La date de validation du planning par les professeurs : les professeurs ont jusqu'à cette date pour donner leur disponibilité et valider leur planning."
+      - id: comment-parametrer-l-inscription-d-une-activite
+        title: "Comment paramétrer l'inscription d'une activité"
+        steps:
+          - title: "Paramétrer l'inscription d'une activité"
+            paragraphs:
+              - "Depuis l'onglet Inscription, gérez les réinscriptions de l'activité. Vous pouvez indiquer si vous souhaitez proposer la même activité ou différentes activités. Si aucune sélection n'est faite, l'élève qui se réinscrira pourra être affecté à toutes les activités que vous proposez. Si un élève suit un cours d'éveil 4/5 ans, vous pouvez spécifier que lors de la réinscription sur la prochaine année le cours d'éveil 5/6 ans lui sera proposé."
+              - "Vous avez différentes options que vous pouvez choisir pour vos activités pour l'inscription. La visibilité : la case \"Ce cours peut être sélectionné lors d'une inscription\" est cochée par défaut. Cette activité sera donc disponible à l'inscription et vous pourrez y affecter des élèves. En fonction des deux premières cases cochées, vous pouvez y ajouter : la case \"Ce cours peut être sélectionné lors d'une inscription, uniquement par les permanents\", seuls les administrateurs verront cette activité dans le processus d'inscription et pourront y affecter un élève. Cette fonctionnalité peut être utilisée pour les formations professionnelles. La case \"Ce cours est peu demandé, il risque de ne pas ouvrir dans une saison\" : un message apparaît au moment de l'inscription, indiquant que l'inscription à cette activité est soumise à un nombre minimum d'élèves par cours. Le choix des cours : la case \"Proposer des créneaux de cours aux élèves\" permet de proposer à l'inscription des élèves des créneaux de cours déterminés (jour et heure) pour l'activité. L'élève ne saisit pas ses disponibilités si cette case est cochée. L'évaluation : si vous cochez \"Ce cours nécessite une évaluation pour les nouveaux élèves\", un nouvel élève s'inscrivant à une activité passera une évaluation avec un professeur pour s'assurer de son niveau et l'inscrire à l'activité ayant le niveau correspondant."
+      - id: gerer-les-demandes-d-inscription
+        title: "Gérer les demandes d'inscription"
+        intro: "Cliquez sur \"Demandes d'inscription\" depuis le menu \"Inscriptions\"."
+        steps:
+          - title: "Liste des demandes d'inscription"
+            paragraphs:
+              - "Sur cette page vous retrouverez toutes les demandes d'inscription de vos élèves."
+          - title: "Traiter une demande d'inscription"
+            paragraphs:
+              - "Pour attribuer un cours à un élève, le premier onglet \"Cours suggérés\" soumet automatiquement un ou plusieurs cours correspondant à sa disponibilité, au type de cours demandé et en fonction de l'ancienne activité. Si vous considérez que le cours correspond à la demande de l'élève, cliquez sur le bouton \"sélectionner\". Si vous n'êtes pas sûr de votre choix, vous pouvez mettre une option pour ce cours. S'il n'y a aucun cours suggéré, cliquez sur le deuxième onglet \"Tous les cours de ...\" pour voir la liste de tous vos cours proposés."
+          - title: "Accéder à une demande d'inscription"
+            paragraphs:
+              - "Cliquez sur la ligne de la demande d'inscription pour y accéder."
+          - title: "Exporter les demandes d'inscription (fichier CSV)"
+            paragraphs:
+              - "Cliquez sur le bouton ⬇️ pour exporter toutes les informations de ce tableau en CSV."
+          - title: "Envoyer un mail en masse pour l'attribution des cours"
+            paragraphs:
+              - "Vous avez fini de traiter toutes vos demandes d'inscription ? Vous pouvez envoyer un mail en envoi groupé à tous les élèves pour leur confirmer leur attribution à un cours. Cliquez sur le bouton 📧 en haut à gauche du tableau. Ce mail contient ces informations : rappel de l'heure du cours, le nom du cours, la saison concernée et le professeur dispensant le cours."
+          - title: "Envoyer un mail de confirmation à l'élève"
+            paragraphs:
+              - "Pour confirmer l'attribution d'un cours à un élève, cliquez sur le bouton 📧 en haut à gauche de votre écran pour envoyer un mail à l'élève pour le prévenir de l'attribution de son cours avec un rappel de l'heure du cours, le nom du cours, la saison concernée et le professeur dispensant le cours. Vous souhaitez prévenir la totalité des élèves en même temps ? Vous pouvez faire un mail groupé depuis la page \"Demandes d'inscription\". Les mails seront envoyés à toutes les demandes d'inscription ayant un statut \"cours attribué\"."
+          - title: "Accéder aux autres demandes d'inscription"
+            paragraphs:
+              - "Cliquez sur le bouton \"Autres demandes\" pour accéder aux demandes d'inscription pour un autre cours pour le même élève. Cliquez sur le cours que vous souhaitez afficher, vous serez redirigé vers la page de la demande d'inscription du cours concerné."
+          - title: "Demande d'inscription d'un élève"
+            paragraphs:
+              - "Sur cette page, retrouvez les informations de l'élève : son prénom, son nom, son âge et son n° d'adhérent ainsi que l'activité demandée. Cliquez sur son nom de famille pour afficher toutes les informations de l'élève ainsi que le nom du responsable légal, du payeur et de la personne à contacter en premier. Vous pouvez aussi cliquer sur le bouton 👤 pour afficher la fiche de l'élève. Cliquez sur le bouton € pour afficher la page des règlements de l'élève."
+          - title: "Indiquer un référent et un statut"
+            paragraphs:
+              - "En haut à droite de votre écran, sélectionnez un référent (membre de l'équipe pédagogique uniquement) qui s'est occupé de cette demande d'inscription : cela permettra de filtrer la liste des demandes d'inscription en utilisant le nom du référent. Vous pouvez modifier le statut de la demande d'inscription, sélectionnez le statut souhaité. Par défaut, la demande est \"en attente de traitement\". Vous pouvez paramétrer les statuts d'inscription."
+          - title: "Tableau des demandes d'inscription"
+            paragraphs:
+              - "En cliquant sur le bouton ⚙️, vous pouvez sélectionner les colonnes du tableau que vous souhaitez faire apparaître. En cliquant sur le bouton ❌, vous réinitialisez les filtres du tableau. Au clic sur le bouton 🔁, vous rafraîchissez votre page. Au clic sur le bouton 📅, vous afficherez les élèves qui n'ont pas renseigné de créneaux de disponibilité au moment de leur inscription."
+          - title: "Afficher les statistiques des demandes d'inscription"
+            paragraphs:
+              - "Cliquez sur le bouton en haut à droite du tableau pour afficher ces statistiques : nombre total d'adhérents / nombre de demandes, les demandes en attente de traitement, les demandes en cours de traitement, les demandes traitées."
+          - title: "Afficher la liste des élèves ayant arrêté une activité"
+            paragraphs:
+              - "Cliquez sur le bouton en haut à droite pour voir la liste des élèves ayant arrêté une activité. Depuis son interface, un élève peut indiquer l'arrêt de son activité et la raison."
+          - title: "Annuler la demande d'un arrêt de cours"
+            paragraphs:
+              - "Si un élève revient sur sa décision d'arrêt d'une activité, cliquez sur le bouton 🗑️ pour annuler son arrêt."
+      - id: parametrer-les-statuts-d-inscription
+        title: "Paramétrer les statuts d'inscription"
+        intro: "Cliquez sur \"Inscriptions\" et sur le sous-menu \"Statuts d'inscription\"."
+        steps:
+          - title: "Créer un nouveau statut"
+            paragraphs:
+              - "Renseignez le champ libellé. Cochez la case \"arrêt\" si ce statut indique l'arrêt d'un élève sur une activité. Le statut \"arrêtée\" a été renseigné pour signifier que l'élève ne suit plus le cours. La case \"arrêt\" a donc été cochée. Cochez la case \"actif\" pour activer ce statut d'inscription. Cliquez sur sauvegarder pour créer le statut."
+              - "Les statuts d'inscription permettent de donner un statut à vos demandes d'inscription. Par défaut, 5 statuts sont déjà créés : En attente de traitement, Attente résultat évaluation, Cours attribué, Arrêtée, Demande non satisfaite. Si ces statuts ne vous conviennent pas vous pouvez en créer, les modifier ou les supprimer."
+          - title: "Créer un nouveau statut"
+            paragraphs:
+              - "Cliquez sur le bouton en haut à droite \"Créer un nouveau statut\"."
+          - title: "Éditer ou supprimer un statut d'inscription"
+            paragraphs:
+              - "Pour éditer un statut déjà créé, cliquez sur le bouton bleu éditer à droite du statut d'inscription concerné. Pour supprimer un statut d'inscription, cliquez sur le bouton poubelle à droite du statut d'inscription concerné."
+  - id: paiement
+    title: "Paiement"
+    articles:
+      - id: gerer-le-parametrage-des-paiements
+        title: "Gérer le paramétrage des paiements"
+        steps:
+          - title: "Gérer les méthodes de paiement"
+            paragraphs:
+              - "Cliquez sur le menu Paiement puis sur Paramétrage. Les méthodes de paiement sont utilisées pour préciser comment les paiements sont effectués. Cette page permet de les éditer. Des méthodes de paiement sont proposées par défaut. Vous pouvez les personnaliser et, si besoin, ajouter vos propres méthodes de paiement."
+          - title: "Gérer les types de tarifs"
+            paragraphs:
+              - "Les types de tarifs sont utilisés pour attribuer des tarifs différents à une même activité. Vous pouvez décider de la logique de tarification : par exemple, selon la périodicité de règlement (annuel ou mensuel), selon le revenu familial ou bien selon le nombre d'adhérents dans la famille. Cette page permet d'éditer les types de tarifs. Des types sont proposés par défaut. Vous pouvez les personnaliser et ajouter ceux dont vous avez besoin pour représenter votre politique tarifaire. Quant aux tarifs d'une activité, ils sont gérés dans la page \"Activités\"."
+          - title: "Gérer le prix de l'adhésion"
+            paragraphs:
+              - "Cliquez sur le menu Paiement puis sur Paramétrage. Il est possible d'activer ou non les frais d'adhésion. Pour les activer, cochez la case \"Activer les frais d'adhésion\". Cliquez sur le bouton \"Ajouter\" pour ajouter les frais d'adhésion souhaités."
+          - title: "Afficher les modalités de paiement"
+            paragraphs:
+              - "Cliquez sur le menu Paiement puis sur Paramétrage, onglet \"Modalités de paiement\". Cochez la case \"Afficher les modalités de paiement dans le parcours d'inscription\". Ajoutez les modalités de paiement que vous proposez en cliquant sur le bouton \"Ajouter une modalité de paiement\"."
+      - id: gerer-les-paiements-d-un-utilisateur
+        title: "Gérer les paiements d'un utilisateur"
+      - id: gerer-les-paiements-des-utilisateurs
+        title: "Gérer les paiements des utilisateurs"
+      - id: comment-parametrer-le-montant-des-frais-d-adhesion
+        title: "Comment paramétrer le montant des frais d'adhésion"
+        steps:
+          - title: "Paramétrer le montant des frais d'adhésion"
+            paragraphs:
+              - "Renseignez le montant de l'adhésion dans le champ correspondant. Il sera visible sur la page règlement de chaque élève."
+              - "Cliquez sur l'icône rouage dans le menu de gauche."
+      - id: comment-ajouter-des-types-de-tarifs
+        title: "Comment ajouter des types de tarifs"
+        steps:
+          - title: "Ajouter des types de tarif"
+            paragraphs:
+              - "Cliquez sur \"Paramétrage\" dans le menu \"Paiement\"."
+          - title: "Renseigner le libellé"
+            paragraphs:
+              - "Renseignez le nom du tarif que vous souhaitez enregistrer. Par exemple : tarif annuel, mensuel ou préférentiel. Sur chaque activité, vous pouvez indiquer le prix de chaque type de tarif."
+          - title: "Ajouter un type de tarif"
+            paragraphs:
+              - "Cliquez sur le bouton \"Créer\" en haut à droite de votre écran."
+      - id: exporter-les-reglements-format-csv
+        title: "Exporter les règlements (format CSV)"
+      - id: ajouter-un-payeur
+        title: "Ajouter un payeur"
+      - id: creer-un-echeancier
+        title: "Créer un échéancier"
+        intro: "Depuis le profil de votre élève, cliquez sur le bouton \"Règlements\"."
+        steps:
+          - title: "Sélectionner un tarif pour l'activité"
+            paragraphs:
+              - "Pour toutes les activités, indiquez le type de tarif (mensuel ou annuel, etc.)."
+          - title: "Remplissez les informations de l'échéancier"
+            paragraphs:
+              - "Choisissez le nombre d'échéances, la date de la première échéance et le mode de paiement souhaité. Cliquez sur \"✅ Valider\"."
+          - title: "Créer l'échéancier"
+            paragraphs:
+              - "Cliquez sur le bouton \"Actions échéancier\" puis sur \"Créer l'échéancier\"."
+      - id: gerer-les-paiements
+        title: "Gérer les paiements"
+        intro: "Depuis le profil de votre élève, cliquez sur le bouton \"Règlements\"."
+        steps:
+          - title: "Nouveau règlement"
+            paragraphs:
+              - "Cliquez sur le bouton \"Actions règlements\" puis sur \"Nouveau règlement\"."
+          - title: "Renseigner les informations du règlement"
+            paragraphs:
+              - "Choisissez le mode de paiement (paramétrable), le choix de l'échéance, le montant, le statut (paramétrable) et la date d'encaissement."
+  - id: utilisateurs
+    title: "Utilisateurs"
+    articles:
+      - id: presentation-des-utilisateurs
+        title: "Présentation des utilisateurs"
+        steps:
+          - title: "Le membre de l'équipe pédagogique (administrateur)"
+            paragraphs:
+              - "L'administrateur a accès à toutes les fonctionnalités de la plateforme. Il peut : ajouter des utilisateurs (des membres de l'équipe pédagogique, des professeurs et des élèves), ajouter des activités musicales, gérer les adhérents, gérer les demandes d'inscription et les nouvelles inscriptions, gérer le planning des cours, suivre les règlements, ajouter des salles, suivre les évaluations et gérer les informations de son école."
+          - title: "L'élève"
+            paragraphs:
+              - "Il peut accéder à son profil et à ses demandes d'inscription."
+          - title: "Le professeur"
+            paragraphs:
+              - "Il peut accéder à son profil, son planning, ses feuilles de présence, ses disponibilités et ses évaluations."
+      - id: ajouter-des-utilisateurs
+        title: "Ajouter des utilisateurs"
+        steps:
+          - title: "Ajouter un utilisateur"
+            paragraphs:
+              - "Pour commencer à utiliser notre solution, vous devez ajouter des utilisateurs."
+          - title: "Ajouter un membre de l'équipe pédagogique"
+            paragraphs:
+              - "Effectuez un clic sur \"créer un utilisateur\" en haut à droite de votre écran."
+          - title: "Votre utilisateur est créé"
+            paragraphs:
+              - "Bravo ! Vous avez créé votre utilisateur. Vous pouvez recommencer autant de fois que vous avez d'utilisateurs à ajouter sur la plateforme."
+          - title: "Renseigner les informations"
+            paragraphs:
+              - "Pour créer ce nouvel utilisateur, remplissez les différents champs du formulaire : le nom, le prénom, la date de naissance, l'email, un mot de passe. Cochez la case \"Professeur\". Vous pouvez sélectionner la ou les activités proposées par ce professeur. Si vous le souhaitez, en cochant la case \"Envoyer un mail de confirmation\", la personne ajoutée sera prévenue par email de la création de son compte sur la plateforme. Pour finaliser la création du compte, cliquez sur \"création\"."
+          - title: "Ajouter un élève"
+            paragraphs:
+              - "Effectuez un clic sur \"créer un utilisateur\" en haut à droite de votre écran."
+          - title: "Ajouter un professeur"
+            paragraphs:
+              - "Effectuez un clic sur \"créer un utilisateur\" en haut à droite de votre écran."
+          - title: "Renseigner les informations"
+            paragraphs:
+              - "Pour créer ce nouvel utilisateur, remplissez les différents champs du formulaire : le nom, le prénom, la date de naissance, l'email, un mot de passe. Cochez la case \"Administrateur\". À savoir : les membres de l'équipe pédagogique sont considérés comme administrateurs sur la plateforme. Si vous le souhaitez, en cochant la case \"Envoyer un mail de confirmation\", la personne ajoutée sera prévenue par email de la création de son compte sur la plateforme. Pour finaliser la création du compte, cliquez sur \"création\"."
+          - title: "Renseigner les informations"
+            paragraphs:
+              - "Pour créer ce nouvel utilisateur, remplissez les différents champs du formulaire : le nom, le prénom, la date de naissance, l'email, un mot de passe. Si vous le souhaitez, en cochant la case \"Envoyer un mail de confirmation\", la personne ajoutée sera prévenue par email de la création de son compte sur la plateforme. Pour finaliser la création du compte, cliquez sur \"création\"."
+          - title: "Votre utilisateur est créé"
+            paragraphs:
+              - "Bravo ! Vous avez créé votre utilisateur. Vous pouvez recommencer autant de fois que vous avez d'utilisateurs à ajouter sur la plateforme."
+          - title: "Suivez les étapes de l'import"
+            paragraphs:
+              - "Dans un premier temps, téléchargez notre fichier CSV d'exemple pour comprendre comment renseigner les différents attributs de vos utilisateurs. Les en-têtes du fichier CSV à lire doivent être les suivants : Prenom, Nom, Date de naissance, Email, Adresse, Code postal, Ville, Telephone, Role. Il est primordial de ne pas ajouter d'accentuation aux en-têtes pour des soucis de compatibilité. Chaque ligne succédant les en-têtes de votre fichier représente un utilisateur. Seuls les attributs Prenom, Nom, Date de naissance et Email doivent être obligatoirement remplis. À noter que l'en-tête Role correspond aux différents types d'utilisateur possibles. Pour créer un administrateur, écrivez \"administrateur\" sous cet en-tête. Pour créer un professeur, renseignez \"professeur\". Si vous souhaitez créer un utilisateur sans privilèges, laissez le champ vide. Une fois toutes les informations renseignées, sélectionnez votre fichier CSV rempli en cliquant sur \"Choisir Fichier\". Enfin, cliquez sur le bouton \"Importer\" pour réaliser l'importation."
+          - title: "Importer plusieurs utilisateurs"
+            paragraphs:
+              - "Depuis le menu Communauté, cliquez sur Utilisateurs. Effectuez un clic sur le bouton \"Importer utilisateurs\" en haut à droite de votre écran."
+      - id: ajouter-un-membre-de-sa-famille
+        title: "Ajouter un membre de sa famille"
+        steps:
+          - title: "Ajoutez une personne à contacter, un payeur ou un responsable légal"
+            paragraphs:
+              - "Le regroupement familial permet de déterminer un payeur, un responsable légal et un membre de la famille à contacter en priorité. Exemple : si un élève est mineur, vous pourrez indiquer ses parents ou ses grands-parents. Si plusieurs enfants de la même fratrie sont élèves, vous pouvez faire un regroupement familial depuis la solution."
+          - title: "Ajoutez un membre de sa famille"
+            paragraphs:
+              - "Cliquez sur le bouton \"ajouter un membre\" depuis la page profil de l'élève ou du parent (ou autre) concerné. Le lien familial peut être fait dans les deux sens : de l'élève au parent ou du parent (ou autre) à l'élève."
+          - title: "Remplissez les informations du contact"
+            paragraphs:
+              - "Saisissez le nom, le prénom et la date de naissance de la personne. Si la personne n'existe pas dans Elvis, ajoutez-la en remplissant ses informations. Cliquez sur le bouton \"utiliser le profil\"."
+          - title: "Indiquez les relations avec l'élève"
+            paragraphs:
+              - "Renseignez le lien familial de l'élève et les informations du contact. Vous pouvez indiquer si le contact est payeur, représentant légal, la première personne à contacter et s'il accompagne l'élève à l'école."
+      - id: comment-reinitialiser-son-mot-de-passe-oublie
+        title: "Comment réinitialiser son mot de passe oublié"
+        steps:
+          - title: "Comment réinitialiser son mot de passe"
+            paragraphs:
+              - "Sur la page de connexion, cliquez sur \"Mot de passe oublié ?\"."
+          - title: "Comment réinitialiser votre mot de passe"
+            paragraphs:
+              - "Vous pouvez le réinitialiser en renseignant votre nom, votre prénom et votre date de naissance, ou bien votre email ou votre numéro d'adhérent. Cliquez sur le bouton \"Envoyer un mail de récupération\". Vous recevrez un mail qui vous permettra de changer de mot de passe."
+      - id: comment-gerer-les-adhesions
+        title: "Comment gérer les adhésions"
+        steps:
+          - title: "La gestion des adhésions"
+            paragraphs:
+              - "Si votre école est une association, vos membres peuvent être adhérents et vous avez la possibilité de créer des adhésions dans Elvis. Une adhésion est créée dans ces deux cas : à la création d'un utilisateur de type adhérent, et lors de l'inscription d'un élève à une activité."
+          - title: "Créer une adhésion"
+            paragraphs:
+              - "Cliquez sur \"Utilisateurs\" dans le menu \"Communauté\"."
+          - title: "Créer une adhésion"
+            paragraphs:
+              - "Cliquez sur le bouton \"créer un utilisateur\" en haut à droite de votre écran."
+          - title: "Créer une adhésion"
+            paragraphs:
+              - "Remplissez les champs suivants : nom, prénom, date de naissance, email, mot de passe. Cochez la case \"Adhérent\". Cochez la case \"Envoyer un mail de confirmation\" si vous souhaitez que la personne reçoive un email pour la prévenir de la création de son compte sur Elvis. Cliquez sur le bouton \"Création\"."
+      - id: exporter-la-liste-de-tous-les-eleves
+        title: "Exporter la liste de tous les élèves"
+        intro: "Cliquez sur le menu \"Plannings\" puis sur \"Liste des cours\"."
+        steps:
+          - title: "Exporter la liste des élèves"
+            paragraphs:
+              - "Cliquez sur le deuxième bouton en haut à gauche. Vous exporterez ces informations pour tous les élèves au format CSV : le n° d'adhérent, le nom, le prénom, le sexe, l'âge, l'adresse mail, l'adresse postale, le n° de téléphone, le prénom du responsable légal, le nom du responsable légal et le n° de téléphone du responsable légal."
+      - id: ajouter-un-payeur-a-un-eleve
+        title: "Ajouter un payeur à un élève"
+      - id: attribuer-des-activites-a-un-professeur
+        title: "Attribuer des activités à un professeur"
+        intro: "Rendez-vous sur la fiche d'un professeur en recherchant le professeur dans le moteur de recherche ou en cliquant sur le menu \"Plannings\", cliquez sur \"Professeur\" puis sur le bouton \"👤 Profil\" du professeur concerné."
+        steps:
+          - title: "Ajouter une activité au professeur"
+            paragraphs:
+              - "Depuis la fiche du professeur, cliquez sur le bouton \"éditer\" à droite des activités."
+          - title: "Sélectionner l'activité"
+            paragraphs:
+              - "Sélectionnez l'activité que vous souhaitez attribuer au professeur. Cliquez sur mettre à jour."
+  - id: premiers-pas
+    title: "Premiers pas"
+    articles:
+      - id: guide-premiers-pas
+        title: "Premiers pas"
+  - id: planning
+    title: "Planning"
+    articles:
+      - id: gerer-les-saisons
+        title: "Gérer les saisons"
+      - id: consulter-le-planning-d-un-professeur
+        title: "Consulter le planning d'un professeur"
+      - id: creer-un-cours
+        title: "Créer un cours"
+      - id: comment-consulter-le-planning-des-salles-de-cours
+        title: "Comment consulter le planning des salles de cours"
+      - id: voir-la-liste-des-cours
+        title: "Voir la liste des cours"
+      - id: comment-consulter-la-feuille-d-heures-d-un-professeur
+        title: "Comment consulter la feuille d'heures d'un professeur"

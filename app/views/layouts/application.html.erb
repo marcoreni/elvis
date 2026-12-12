@@ -163,7 +163,7 @@
 
           <% if @current_user.is_admin %>
             <div class="col-sm-3 text-right pull-right">
-              <a target="_blank" class="btn btn-rounded btn-info m-t-sm" href="https://elvis.stonly.com/" rel="noopener"><%= t("views.layouts.application.help_center") %>
+              <a target="_blank" class="btn btn-rounded btn-info m-t-sm" href="<%= help_center_path %>" rel="noopener"><%= t("views.layouts.application.help_center") %>
                 <i class="fas fa-question"></i> </a>
             </div>
           <% end %>

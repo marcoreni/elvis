@@ -1,0 +1,433 @@
+title: "Help center"
+intro: "Find guides here to get started with Elvis and manage your music school."
+coming_soon: "Content coming soon."
+contents_heading: "Contents"
+categories:
+  - id: activites-musicales
+    title: "Music activities"
+    articles:
+      - id: creer-une-famille-d-activite
+        title: "Create an activity family"
+        intro: "To create an activity family, click Music activities in the left-hand menu, then Activity families."
+        steps:
+          - title: "Activity family"
+            paragraphs:
+              - "An activity family lets you build a reference list for your courses. For example: you create an activity family called GUITAR, then add to it all the courses of that family: group guitar courses, 1-hour guitar courses, and so on. You can create as many activity families as you like."
+          - title: "Add an activity family"
+            paragraphs:
+              - "Click the Create button."
+          - title: "Fill in an activity family"
+            paragraphs:
+              - "Enter the name of the new activity family, then click Save. Once this is done, you can create the activities of this family."
+      - id: comment-creer-une-activite
+        title: "How to create an activity"
+        steps:
+          - title: "Manage activities"
+            paragraphs:
+              - "Activities are all the different types of courses offered by your school."
+          - title: "Add an activity"
+            paragraphs:
+              - "To create an activity, click \"Music activities\" then \"Activities\". Here is the information you must fill in to create an activity: the activity name, the activity family, the number of available spots, the spots (with overbooking), the minimum age, the maximum age, and an image if you wish. Then click the Registration tab."
+          - title: "Add a price to the activity"
+            paragraphs:
+              - "Click the activity's \"Pricing\" tab. Select a season. Enter the price for each rate. Click Submit."
+          - title: "Create a workshop"
+            paragraphs:
+              - "A workshop is a course where students play together in a group with different instruments. From an activity, click the \"Workshop\" tab. To create a workshop, tick the box \"This course is a workshop\". To finish creating a workshop, you must select the instruments used during this workshop. Click the + button to the right of the instrument you want to add. Click \"Submit\". When registering for a workshop, the student gets a new \"Instruments\" step in their registration flow. They can then choose the instrument they play for this workshop course."
+      - id: comment-creer-un-site
+        title: "How to create a location"
+        steps:
+          - title: "Create a location"
+            paragraphs:
+              - "Does your school have several places where it teaches? You can add more. Once the location is created, you can add as many rooms to it as you like."
+          - title: "Create a location"
+            paragraphs:
+              - "To create a location, select \"Rooms and sites\" in the left-hand menu."
+          - title: "Create a location"
+            paragraphs:
+              - "Click \"Create a new location\" at the top right of your screen."
+          - title: "Enter the location name"
+            paragraphs:
+              - "Fill in the field with the name of your location, then click Save."
+          - title: "Your location is created"
+            paragraphs:
+              - "Congratulations! You have created your location. You can now create rooms for this location."
+      - id: comment-creer-une-salle
+        title: "How to create a room"
+        steps:
+          - title: "Create a room"
+            paragraphs:
+              - "To create a room, select \"Rooms and sites\" in the left-hand menu."
+          - title: "Create a room"
+            paragraphs:
+              - "Click the name of the location where you want to add a room."
+          - title: "Create a room"
+            paragraphs:
+              - "Click the \"Add a room\" button at the top right to create a room."
+          - title: "Create a room"
+            paragraphs:
+              - "The fields to fill in to create a room are: a room name; a room type (this text is shown on the location overview, the page listing all the rooms, and lets you give extra information, for example whether it is a practice room or a classroom); a floor; an image for the room; the activities associated with this room. You can associate as many activities as you like. Then click Add."
+          - title: "Your room is created"
+            paragraphs:
+              - "Congratulations! You have created your room."
+      - id: comment-ajouter-un-instrument
+        title: "How to add an instrument"
+        steps:
+          - title: "Manage instruments"
+            paragraphs:
+              - "This list of instruments is used to create workshops. Want to create a course with a group of players of different instruments? Enter the instruments that will be available in this course."
+          - title: "Create an instrument"
+            paragraphs:
+              - "Click \"Instruments\" in the \"Music activities\" menu. Click the \"Create\" button. Enter the instrument name, then click Submit."
+      - id: comment-creer-une-formule
+        title: "How to create a package?"
+        steps:
+          - title: "What is a package?"
+            paragraphs:
+              - "Packages let you group several activities under a single price. For example, if your school offers a package that includes both a group practice and an individual practice, you can set a single price covering both activities."
+          - title: "Create a package"
+            paragraphs:
+              - "Click \"Music activities\" in the left-hand menu then \"Packages\". Then click the \"Create a package\" button."
+          - title: "Enter the package information"
+            paragraphs:
+              - "Fill in the package details: the package name; a description for the package, for example: Discovery Package (ages 6-10), a playful introduction to music: musical awakening, singing, percussion and discovery of an instrument (piano, guitar or violin). Development of listening, rhythm and the basics of music theory; the activities included in the package and the number of activities the student must select when registering (you can select an activity family or specific activities); an associated price. The package has been created."
+          - title: "Registering for a package"
+            paragraphs:
+              - "If you have created a package, a new \"Package choice\" step will appear in the registration flow. The student can select one or more packages and choose the activities within the package."
+  - id: administrateur
+    title: "Administrator"
+    articles:
+      - id: comment-editer-mon-profil
+        title: "How to edit my profile"
+        steps:
+          - title: "Edit my profile"
+            paragraphs:
+              - "Click the gear icon at the top right next to your photo, or click your photo, to edit your profile."
+          - title: "Edit my profile"
+            paragraphs:
+              - "Fill in the general and contact information of your profile: your last name, your first name, your date of birth, your gender, your email, your number, your address. Click Save."
+      - id: comment-editer-les-informations-de-mon-ecole
+        title: "How to edit my school's information"
+        intro: "Click the gear icon in the left-hand menu."
+      - id: comment-ajouter-le-logo-de-mon-ecole
+        title: "How to add my school's logo"
+        steps:
+          - title: "Add my school's logo"
+            paragraphs:
+              - "Click \"select\" or drag and drop your school's logo into the dedicated area. Click Save."
+      - id: comment-modifier-les-coordonnees-de-l-ecole
+        title: "How to change the school's contact details"
+        steps:
+          - title: "Change my school's contact details"
+            paragraphs:
+              - "Enter the school's address, and the contact's email and phone number."
+  - id: inscriptions
+    title: "Registrations"
+    articles:
+      - id: comment-gerer-les-inscriptions-a-un-cours
+        title: "How to manage registrations for a course"
+        steps:
+          - title: "Registrations"
+            paragraphs:
+              - "Registration takes place in three stages. When registrations open, students are invited to register on Elvis: they choose the activity they want and submit their availability. Teachers, for their part, enter their availability from their own interface. Teaching team members create the courses on Elvis based on teachers' availability, then process the enrollment requests so that every student is assigned a course. There are two ways to register a student for a course:"
+          - title: "The student registers from their own interface"
+            paragraphs:
+              - "Students can register directly from the solution."
+          - title: "The student already has an account"
+            paragraphs:
+              - "They just need to enter their email address or member number and their password, then click \"Log in\"."
+          - title: "Registering a student as a teaching team member"
+            paragraphs:
+              - "To register a student, click \"New registration\" from the \"Registrations\" menu."
+          - title: "Select a season"
+            paragraphs:
+              - "At the top, select the school year for which you want to register the student."
+          - title: "Step 1: select or create a student"
+            paragraphs:
+              - "Enter the student's last name and first name. If the student already exists, select them; otherwise create them. Then click \"Next step\"."
+          - title: "Step 2: enter the student's information"
+            paragraphs:
+              - "In this step, fill in the information requested. General information: date of birth, gender. Contact information: tick the box if the student is a payer, then enter the email, phone number and address."
+              - "You can enter additional information: tick the box if the student is a teacher, tick the consent box if the student agrees, tick yes or no for the image use authorization if the student agrees, and tick yes or no for the school sending a newsletter to the student. Click \"Next step\"."
+          - title: "Step 3: choose an activity"
+            paragraphs:
+              - "Select one or more activities according to the student's choice by clicking the \"+\" button of the activity. The price displayed is not the amount the student will pay. It is an indicative price and corresponds to the highest price of an activity in an activity family. For example: if we have a GUITAR activity family with two activities, Guitar 1h priced at €350 and Group guitar priced at €450, the price displayed will be €450. The price will be adjusted according to the student's payment choice and any preferential rates on their payments page. Click \"Next step\"."
+          - title: "Step 4: enter the student's time preferences"
+            paragraphs:
+              - "This step is optional. You can enter the student's time preferences to more easily find courses that fit their schedule and your course planning. To add their availability, enter the day and the time range, then click \"Create availability\". Repeat as many times as needed. Then click \"Next step\"."
+          - title: "Finalize the registration"
+            paragraphs:
+              - "This is a summary of your registration. If you want to change any information, you can go back to the previous steps by clicking \"Previous step\" at the bottom right of your screen or the name of the step in the timeline. You can leave a comment on the registration summary. To complete the registration, click \"Finish registration\"."
+      - id: comment-parametrer-les-dates-d-inscriptions
+        title: "How to set the registration dates"
+        steps:
+          - title: "Opening registrations"
+            paragraphs:
+              - "To open registrations, go to the \"Season management\" page in the \"Planning\" menu."
+          - title: "Edit the relevant season"
+            paragraphs:
+              - "To manage a season's registrations, click the \"Edit\" button on the season you want to configure."
+          - title: "Set the registration dates"
+            paragraphs:
+              - "To set the registration dates for a school year, you must fill in this information. The re-registration opening date: opens registration to students already enrolled in an activity in the previous school year. The new registration opening date: opens registration to prospective students. The registration closing date: students can no longer register for this school year after this date. The planning validation date for teachers: teachers have until this date to provide their availability and validate their planning."
+      - id: comment-parametrer-l-inscription-d-une-activite
+        title: "How to configure registration for an activity"
+        steps:
+          - title: "Configure registration for an activity"
+            paragraphs:
+              - "From the Registration tab, manage re-registrations for the activity. You can choose whether to offer the same activity or different activities. If no selection is made, a student re-registering can be assigned to any of the activities you offer. If a student takes a 4/5-year-olds early-learning course, you can specify that when re-registering for the next year, the 5/6-year-olds early-learning course will be offered to them."
+              - "You have several options to choose from for your activities at registration. Visibility: the box \"This course can be selected during a registration\" is ticked by default. This activity will therefore be available at registration and you will be able to assign students to it. Depending on the first two boxes ticked, you can add: the box \"This course can be selected during a registration, by staff members only\", only administrators will see this activity in the registration process and be able to assign a student to it. This feature can be used for professional training. The box \"This course is in low demand, it may not open in a season\": a message appears at registration, stating that registration for this activity is subject to a minimum number of students per course. Course choice: the box \"Offer course slots to students\" lets you offer specific course slots (day and time) for the activity at student registration. The student does not enter their availability if this box is ticked. Evaluation: if you tick \"This course requires an evaluation for new students\", a new student registering for an activity will take an evaluation with a teacher to confirm their level and register them for the activity with the matching level."
+      - id: gerer-les-demandes-d-inscription
+        title: "Manage enrollment requests"
+        intro: "Click \"Enrollment requests\" from the \"Registrations\" menu."
+        steps:
+          - title: "List of enrollment requests"
+            paragraphs:
+              - "On this page you will find all your students' enrollment requests."
+          - title: "Process an enrollment request"
+            paragraphs:
+              - "To assign a course to a student, the first tab \"Suggested courses\" automatically suggests one or more courses matching their availability, the type of course requested and their previous activity. If you consider that the course matches the student's request, click the \"select\" button. If you are not sure of your choice, you can place an option on this course. If there is no suggested course, click the second tab \"All courses of ...\" to see the list of all the courses you offer."
+          - title: "Open an enrollment request"
+            paragraphs:
+              - "Click the enrollment request's row to open it."
+          - title: "Export enrollment requests (CSV file)"
+            paragraphs:
+              - "Click the ⬇️ button to export all the information in this table as CSV."
+          - title: "Send a bulk email for course assignments"
+            paragraphs:
+              - "Have you finished processing all your enrollment requests? You can send a bulk email to all students to confirm their assignment to a course. Click the 📧 button at the top left of the table. This email contains the following information: a reminder of the course time, the course name, the season concerned and the teacher giving the course."
+          - title: "Send a confirmation email to the student"
+            paragraphs:
+              - "To confirm the assignment of a course to a student, click the 📧 button at the top left of your screen to send an email to the student notifying them of their course assignment, with a reminder of the course time, the course name, the season concerned and the teacher giving the course. Want to notify all students at once? You can send a bulk email from the \"Enrollment requests\" page. The emails will be sent to all enrollment requests with a \"course assigned\" status."
+          - title: "Open the other enrollment requests"
+            paragraphs:
+              - "Click the \"Other requests\" button to access the enrollment requests for another course for the same student. Click the course you want to display, and you will be redirected to the enrollment request page for that course."
+          - title: "A student's enrollment request"
+            paragraphs:
+              - "On this page, find the student's information: first name, last name, age and member no., as well as the requested activity. Click their last name to display all the student's information along with the name of the legal guardian, the payer and the first person to contact. You can also click the 👤 button to display the student's record. Click the € button to display the student's payments page."
+          - title: "Set a referent and a status"
+            paragraphs:
+              - "At the top right of your screen, select a referent (teaching team members only) who handled this enrollment request: this lets you filter the list of enrollment requests by referent name. You can change the status of the enrollment request by selecting the status you want. By default, the request is \"pending processing\". You can configure the enrollment statuses."
+          - title: "Enrollment requests table"
+            paragraphs:
+              - "By clicking the ⚙️ button, you can choose which table columns to display. By clicking the ❌ button, you reset the table filters. By clicking the 🔁 button, you refresh your page. By clicking the 📅 button, you will display the students who did not enter any availability slots when they registered."
+          - title: "Show enrollment request statistics"
+            paragraphs:
+              - "Click the button at the top right of the table to display these statistics: total number of members / number of requests, requests pending processing, requests being processed, processed requests."
+          - title: "Show the list of students who stopped an activity"
+            paragraphs:
+              - "Click the button at the top right to see the list of students who stopped an activity. From their own interface, a student can indicate that they are stopping their activity and give the reason."
+          - title: "Cancel a course stop request"
+            paragraphs:
+              - "If a student changes their mind about stopping an activity, click the 🗑️ button to cancel the stop."
+      - id: parametrer-les-statuts-d-inscription
+        title: "Configure enrollment statuses"
+        intro: "Click \"Registrations\" and then the \"Enrollment statuses\" submenu."
+        steps:
+          - title: "Create a new status"
+            paragraphs:
+              - "Fill in the label field. Tick the \"stop\" box if this status indicates that a student has stopped an activity. The \"stopped\" status was set up to mean that the student no longer attends the course, so its \"stop\" box is ticked. Tick the \"active\" box to activate this enrollment status. Click Save to create the status."
+              - "Enrollment statuses let you give a status to your enrollment requests. By default, 5 statuses are already created: Pending processing, Awaiting evaluation result, Course assigned, Stopped, Request not fulfilled. If these statuses do not suit you, you can create, edit or delete them."
+          - title: "Create a new status"
+            paragraphs:
+              - "Click the \"Create a new status\" button at the top right."
+          - title: "Edit or delete an enrollment status"
+            paragraphs:
+              - "To edit an existing status, click the blue edit button to the right of the relevant enrollment status. To delete an enrollment status, click the trash button to the right of the relevant enrollment status."
+  - id: paiement
+    title: "Payment"
+    articles:
+      - id: gerer-le-parametrage-des-paiements
+        title: "Manage payment settings"
+        steps:
+          - title: "Manage payment methods"
+            paragraphs:
+              - "Click the Payment menu then Settings. Payment methods are used to specify how payments are made. This page lets you edit them. Some payment methods are provided by default. You can customize them and, if needed, add your own payment methods."
+          - title: "Manage price types"
+            paragraphs:
+              - "Price types are used to assign different prices to the same activity. You can decide on the pricing logic: for example, by payment frequency (annual or monthly), by family income, or by the number of members in the family. This page lets you edit price types. Some types are provided by default. You can customize them and add the ones you need to reflect your pricing policy. As for an activity's prices, they are managed on the \"Activities\" page."
+          - title: "Manage the membership price"
+            paragraphs:
+              - "Click the Payment menu then Settings. You can choose whether or not to enable membership fees. To enable them, tick the box \"Enable membership fees\". Click the \"Add\" button to add the membership fees you want."
+          - title: "Show payment terms"
+            paragraphs:
+              - "Click the Payment menu then Settings, \"Payment terms\" tab. Tick the box \"Show payment terms in the enrolment flow\". Add the payment terms you offer by clicking the \"Add a payment term\" button."
+      - id: gerer-les-paiements-d-un-utilisateur
+        title: "Manage a user's payments"
+      - id: gerer-les-paiements-des-utilisateurs
+        title: "Manage users' payments"
+      - id: comment-parametrer-le-montant-des-frais-d-adhesion
+        title: "How to set the membership fee amount"
+        steps:
+          - title: "Set the membership fee amount"
+            paragraphs:
+              - "Enter the membership amount in the corresponding field. It will be visible on each student's payments page."
+              - "Click the gear icon in the left-hand menu."
+      - id: comment-ajouter-des-types-de-tarifs
+        title: "How to add price types"
+        steps:
+          - title: "Add price types"
+            paragraphs:
+              - "Click \"Settings\" in the \"Payment\" menu."
+          - title: "Enter the label"
+            paragraphs:
+              - "Enter the name of the price you want to save. For example: annual, monthly or preferential price. On each activity, you can enter the price of each price type."
+          - title: "Add a price type"
+            paragraphs:
+              - "Click the \"Create\" button at the top right of your screen."
+      - id: exporter-les-reglements-format-csv
+        title: "Export payments (CSV format)"
+      - id: ajouter-un-payeur
+        title: "Add a payer"
+      - id: creer-un-echeancier
+        title: "Create a payment schedule"
+        intro: "From your student's profile, click the \"Payments\" button."
+        steps:
+          - title: "Select a price for the activity"
+            paragraphs:
+              - "For every activity, indicate the price type (monthly or annual, etc.)."
+          - title: "Fill in the payment schedule information"
+            paragraphs:
+              - "Choose the number of due dates, the date of the first due date and the payment method you want. Click \"✅ Submit\"."
+          - title: "Create the payment schedule"
+            paragraphs:
+              - "Click the \"Schedule actions\" button then \"Create the schedule\"."
+      - id: gerer-les-paiements
+        title: "Manage payments"
+        intro: "From your student's profile, click the \"Payments\" button."
+        steps:
+          - title: "New payment"
+            paragraphs:
+              - "Click the \"Payment actions\" button then \"New payment\"."
+          - title: "Enter the payment information"
+            paragraphs:
+              - "Choose the payment method (configurable), the due date, the amount, the status (configurable) and the collection date."
+  - id: utilisateurs
+    title: "Users"
+    articles:
+      - id: presentation-des-utilisateurs
+        title: "Users overview"
+        steps:
+          - title: "The teaching team member (administrator)"
+            paragraphs:
+              - "The administrator has access to all the platform's features. They can: add users (teaching team members, teachers and students), add music activities, manage members, manage enrollment requests and new registrations, manage the course planning, track payments, add rooms, track evaluations and manage their school's information."
+          - title: "The student"
+            paragraphs:
+              - "They can access their profile and their enrollment requests."
+          - title: "The teacher"
+            paragraphs:
+              - "They can access their profile, their planning, their attendance sheets, their availability and their evaluations."
+      - id: ajouter-des-utilisateurs
+        title: "Add users"
+        steps:
+          - title: "Add a user"
+            paragraphs:
+              - "To start using our solution, you need to add users."
+          - title: "Add a teaching team member"
+            paragraphs:
+              - "Click \"Create a user\" at the top right of your screen."
+          - title: "Your user is created"
+            paragraphs:
+              - "Congratulations! You have created your user. You can repeat this as many times as you have users to add to the platform."
+          - title: "Enter the information"
+            paragraphs:
+              - "To create this new user, fill in the form fields: last name, first name, date of birth, email, a password. Tick the \"Teacher\" box. You can select the activities offered by this teacher. If you wish, by ticking the \"Send a confirmation email\" box, the person you added will be notified by email that their account has been created on the platform. To finish creating the account, click \"Create\"."
+          - title: "Add a student"
+            paragraphs:
+              - "Click \"Create a user\" at the top right of your screen."
+          - title: "Add a teacher"
+            paragraphs:
+              - "Click \"Create a user\" at the top right of your screen."
+          - title: "Enter the information"
+            paragraphs:
+              - "To create this new user, fill in the form fields: last name, first name, date of birth, email, a password. Tick the \"Administrator\" box. Good to know: teaching team members are considered administrators on the platform. If you wish, by ticking the \"Send a confirmation email\" box, the person you added will be notified by email that their account has been created on the platform. To finish creating the account, click \"Create\"."
+          - title: "Enter the information"
+            paragraphs:
+              - "To create this new user, fill in the form fields: last name, first name, date of birth, email, a password. If you wish, by ticking the \"Send a confirmation email\" box, the person you added will be notified by email that their account has been created on the platform. To finish creating the account, click \"Create\"."
+          - title: "Your user is created"
+            paragraphs:
+              - "Congratulations! You have created your user. You can repeat this as many times as you have users to add to the platform."
+          - title: "Follow the import steps"
+            paragraphs:
+              - "First, download our sample CSV file to understand how to fill in your users' various attributes. The headers of the CSV file to be read must be the following: Prenom, Nom, Date de naissance, Email, Adresse, Code postal, Ville, Telephone, Role. It is essential not to add accents to the headers, for compatibility reasons. Each line following the headers of your file represents one user. Only the attributes Prenom, Nom, Date de naissance and Email must be filled in. Note that the Role header corresponds to the possible user types. To create an administrator, write \"administrateur\" under this header. To create a teacher, enter \"professeur\". If you want to create a user without privileges, leave the field empty. Once all the information is filled in, select your completed CSV file by clicking \"Choose File\". Finally, click the \"Import\" button to run the import."
+          - title: "Import several users"
+            paragraphs:
+              - "From the Community menu, click Users. Click the \"Import users\" button at the top right of your screen."
+      - id: ajouter-un-membre-de-sa-famille
+        title: "Add a family member"
+        steps:
+          - title: "Add a contact person, a payer or a legal guardian"
+            paragraphs:
+              - "Family grouping lets you designate a payer, a legal guardian and a family member to contact first. Example: if a student is a minor, you can enter their parents or grandparents. If several children from the same family are students, you can group them as a family from the solution."
+          - title: "Add a family member"
+            paragraphs:
+              - "Click the \"Add a member\" button from the profile page of the relevant student or parent (or other person). The family link can be made in both directions: from the student to the parent, or from the parent (or other person) to the student."
+          - title: "Fill in the contact's information"
+            paragraphs:
+              - "Enter the person's last name, first name and date of birth. If the person does not exist in Elvis, add them by filling in their information. Click the \"Use profile\" button."
+          - title: "Indicate the relationship with the student"
+            paragraphs:
+              - "Enter the student's family link and the contact's information. You can indicate whether the contact is a payer, a legal representative, the first person to contact, and whether they accompany the student to school."
+      - id: comment-reinitialiser-son-mot-de-passe-oublie
+        title: "How to reset a forgotten password"
+        steps:
+          - title: "How to reset your password"
+            paragraphs:
+              - "On the login page, click \"Forgot your password?\"."
+          - title: "How to reset your password"
+            paragraphs:
+              - "You can reset it by entering your last name, first name and date of birth, or alternatively your email or your member number. Click the \"Send a recovery email\" button. You will receive an email that lets you change your password."
+      - id: comment-gerer-les-adhesions
+        title: "How to manage memberships"
+        steps:
+          - title: "Managing memberships"
+            paragraphs:
+              - "If your school is an association, your members can be members and you can create memberships in Elvis. A membership is created in these two cases: when a user of the member type is created, and when a student is registered for an activity."
+          - title: "Create a membership"
+            paragraphs:
+              - "Click \"Users\" in the \"Community\" menu."
+          - title: "Create a membership"
+            paragraphs:
+              - "Click the \"Create a user\" button at the top right of your screen."
+          - title: "Create a membership"
+            paragraphs:
+              - "Fill in the following fields: last name, first name, date of birth, email, password. Tick the \"Member\" box. Tick the \"Send a confirmation email\" box if you want the person to receive an email notifying them that their account has been created on Elvis. Click the \"Create\" button."
+      - id: exporter-la-liste-de-tous-les-eleves
+        title: "Export the list of all students"
+        intro: "Click the \"Plannings\" menu, then \"Course list\"."
+        steps:
+          - title: "Export the list of students"
+            paragraphs:
+              - "Click the second button at the top left. You will export this information for all students in CSV format: member no., last name, first name, gender, age, email address, postal address, phone number, legal guardian's first name, legal guardian's last name and legal guardian's phone number."
+      - id: ajouter-un-payeur-a-un-eleve
+        title: "Add a payer to a student"
+      - id: attribuer-des-activites-a-un-professeur
+        title: "Assign activities to a teacher"
+        intro: "Go to a teacher's record by searching for the teacher in the search engine, or by clicking the \"Plannings\" menu, clicking \"Teachers\" and then the \"👤 Profile\" button of the teacher concerned."
+        steps:
+          - title: "Add an activity to the teacher"
+            paragraphs:
+              - "From the teacher's record, click the \"Edit\" button to the right of the activities."
+          - title: "Select the activity"
+            paragraphs:
+              - "Select the activity you want to assign to the teacher. Click Update."
+  - id: premiers-pas
+    title: "Getting started"
+    articles:
+      - id: guide-premiers-pas
+        title: "Getting started"
+  - id: planning
+    title: "Planning"
+    articles:
+      - id: gerer-les-saisons
+        title: "Manage seasons"
+      - id: consulter-le-planning-d-un-professeur
+        title: "View a teacher's planning"
+      - id: creer-un-cours
+        title: "Create a course"
+      - id: comment-consulter-le-planning-des-salles-de-cours
+        title: "How to view the classroom planning"
+      - id: voir-la-liste-des-cours
+        title: "View the course list"
+      - id: comment-consulter-la-feuille-d-heures-d-un-professeur
+        title: "How to view a teacher's timesheet"
