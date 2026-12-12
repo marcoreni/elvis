@@ -612,12 +612,13 @@ regex doesn't match and the reload silently lands back on the original tab/URL i
 
 ### Native `<select>` elements render with no spacing around the dropdown arrow
 
-E.g. the `schoolHolidaysZoneLabel` select on `/parameters/school` (`SchoolParameters.jsx:427-444`,
+E.g. the `schoolHolidaysZoneLabel` select on `/parameters/school` (`SchoolParameters.jsx:430-447`,
 screenshotted with "guyane" selected): plain `<select className="form-control">` with no Bootstrap
 `custom-select` class, so the native arrow sits flush against the right edge with no padding. Likely
 affects every bare `<select className="form-control">` in the app (several more in this same file:
-`:358`, `:401`), not just this one — a global CSS nit tied to the still-pending Bootstrap 4→5
-migration rather than a one-off.
+`:361`, `:404`), not just this one — a global CSS nit tied to the still-pending Bootstrap 4→5
+migration rather than a one-off. (These line numbers drift easily — this file has had several rounds
+of edits; verify with `grep -n "<select" SchoolParameters.jsx` before trusting them again.)
 
 ### PaymentHelper's payment-summary path has no formula handling at all
 
@@ -697,3 +698,18 @@ a zone, until the admin edits the address fields enough to trigger a live geocod
 unrelated to the holidays-zone country-gating fix — surfaced while reviewing that same code area. Fix,
 if pursued: normalize the initial `useState` seed the same way the submit-response path already does
 (`json.zone || ""`), or widen the check to `zone === "" || zone === null`.
+
+## Live address-typed zone lookup silently geocodes without the postal code
+
+`app/controllers/school_controller.rb#get_zone_by_address` reads `params[:postal_code]` (snake_case),
+but `SchoolParameters.jsx`'s `onAddressChange` sends the query param as `postalCode` (camelCase,
+confirmed: `.get("/school/get_zone_by_address", { address, postalCode, city, countryCode })`) — the
+same action reads `countryCode` in camelCase a line below, so there's no param-key normalization
+middleware making these equivalent; `postal_code` is simply always `nil`. The geocoding API is queried
+with the postal code silently omitted from the address string (e.g. "rue de la Paix  Fort-de-France"
+instead of "rue de la Paix 97200 Fort-de-France"), degrading accuracy for the live zone/academy preview
+as an admin types an address — for every French-zone school, not just the overseas territories this
+was found while reviewing. Pre-existing (predates the holidays-zone PR entirely — only the surrounding
+country-gate condition was touched by that PR), likely unnoticed because the geocoding API can often
+still resolve the right académie from street+city alone. Fix, if pursued: read `params[:postalCode]`
+instead of `params[:postal_code]`.
