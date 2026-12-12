@@ -9,12 +9,12 @@ describe("frontend/i18n", () => {
         document.documentElement.lang = "";
     });
 
-    test("supportedLngs is derived from the loaded resources (fr, en)", async () => {
+    test("supportedLngs is derived from the loaded resources (fr, en, it)", async () => {
         document.documentElement.lang = "fr";
         const { default: i18n } = await import("./index");
 
         expect(i18n.options.supportedLngs).toEqual(
-            expect.arrayContaining(["fr", "en"])
+            expect.arrayContaining(["fr", "en", "it"])
         );
     });
 
@@ -44,7 +44,7 @@ describe("frontend/i18n", () => {
     // is "fr" in jsdom, so a missing en key silently renders the French value — a per-component
     // "renders in en" test can't catch that when the two locales happen to share a value. This
     // guards every namespace at once.
-    test("every namespace has identical fr/en key sets", async () => {
+    test("every namespace has identical fr/en/it key sets", async () => {
         document.documentElement.lang = "fr";
         const { default: i18n } = await import("./index");
 
@@ -57,7 +57,9 @@ describe("frontend/i18n", () => {
         for (const ns of i18n.options.ns) {
             const fr = flat(i18n.getResourceBundle("fr", ns) || {}).sort();
             const en = flat(i18n.getResourceBundle("en", ns) || {}).sort();
+            const it = flat(i18n.getResourceBundle("it", ns) || {}).sort();
             expect({ ns, keys: en }).toEqual({ ns, keys: fr });
+            expect({ ns, keys: it }).toEqual({ ns, keys: fr });
         }
     });
 
@@ -95,6 +97,9 @@ describe("frontend/i18n", () => {
 
             await i18n.changeLanguage("en");
             expect(moment.locale()).toBe("en");
+
+            await i18n.changeLanguage("it");
+            expect(moment.locale()).toBe("it");
 
             await i18n.changeLanguage("fr");
         });

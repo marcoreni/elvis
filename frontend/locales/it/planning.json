@@ -1,0 +1,420 @@
+{
+    "common": {
+        "close": "Chiudi"
+    },
+    "kinds": {
+        "course": "Corso",
+        "option": "Opzione",
+        "evaluation": "Valutazione",
+        "pause": "Pausa"
+    },
+    "scheduleTitles": {
+        "availability": "Disponibilità",
+        "availabilityOption": "Disp. Opzione",
+        "availabilityCourse": "Disp. Corso",
+        "availabilityEvaluation": "Disp. Valutazione",
+        "private": "Privato",
+        "evaluation": "Valutazione"
+    },
+    "calendar": {
+        "daynamesShort": ["Dom", "Lun", "Mar", "Mer", "Gio", "Ven", "Sab"],
+        "moreSchedules": "altri {{n}}",
+        "presences": "Presenze",
+        "substituteFor": "Sostituto di",
+        "views": {
+            "month": "Mese",
+            "week": "Settimana",
+            "day": "Giorno"
+        },
+        "tooltips": {
+            "seasonStart": "Inizio stagione",
+            "today": "Oggi",
+            "nextSeason": "Stagione successiva"
+        },
+        "hoursSummary": "Ore di insegnamento: {{lesson}}, Opzioni: {{option}}"
+    },
+    "createActivityModal": {
+        "creatingPause": "Creazione di una pausa",
+        "creatingAvailability": "Creazione di una disponibilità",
+        "slotWillBeAddedFor": "Questa fascia oraria verrà aggiunta per:",
+        "timeFrom": "dalle",
+        "timeTo": "alle",
+        "slotIsRecurrent": "Questa fascia oraria è ricorrente",
+        "addCourse": "Aggiungi un corso",
+        "addAvailability": "Aggiungi una disponibilità",
+        "addPause": "Aggiungi una pausa",
+        "title": "Creazione di una fascia di disponibilità",
+        "createAvailabilityLabel": "Crea la disponibilità:",
+        "onSelectedSlotOption": "sulla fascia oraria selezionata",
+        "infoSelectedSlot": "La disponibilità verrà aggiunta alla fascia oraria selezionata.",
+        "infoFirstWeek": "La disponibilità verrà aggiunta alla prima settimana della stagione.",
+        "typeLabel": "Tipo"
+    },
+    "evaluationModal": {
+        "confirmDelete": "Vuoi davvero eliminare questa fascia oraria?",
+        "schedule": "Orario",
+        "teacher": "Insegnante",
+        "activity": "Attività",
+        "student": "Studente",
+        "readSelfAssessment": "Leggi l'autovalutazione",
+        "selfAssessment": "Autovalutazione:",
+        "none": "NESSUNA",
+        "pleaseGoToPage": "Vai alla pagina",
+        "evaluationManagementPage": "Gestione delle valutazioni",
+        "toValidateEvaluationSlots": "per convalidare le fasce orarie di valutazione."
+    },
+    "multiViewModal": {
+        "teacher": "Insegnante",
+        "replacedBy": "Sostituito da",
+        "hoursCountedForAbsentTeacher": "Ore conteggiate per l'insegnante assente",
+        "yes": "Sì",
+        "no": "No",
+        "availabilityDetails": "Dettagli della disponibilità",
+        "schedule": "Fascia oraria",
+        "comment": "Commento",
+        "slotDetails": "Dettagli della fascia oraria",
+        "group": "Gruppo",
+        "room": "Sala",
+        "students": "Studenti",
+        "none": "Nessuno"
+    },
+    "pauseDetailModal": {
+        "notDefined": "Non impostato",
+        "title": "Dettagli della pausa",
+        "start": "Inizio:",
+        "end": "Fine:",
+        "comment": "Commento",
+        "deletePause": "Elimina la pausa"
+    },
+    "simplePlanning": {
+        "evalBadge": "VAL"
+    },
+    "roomActivitiesListModal": {
+        "title": "Attività della sala {{label}}"
+    },
+    "selectActivity": {
+        "title": "Altre attività da mostrare",
+        "allLocationsPlaceholder": "Tutte le sedi",
+        "selectActivitiesPlaceholder": "Seleziona altre attività"
+    },
+    "selectTeachers": {
+        "planningOf": "Planning di"
+    },
+    "yearlyCalendar": {
+        "coursesPlanned": "{{n}} corsi in programma in questa stagione",
+        "legendExisting": "Esistente"
+    },
+    "rawPlanning": {
+        "noActivityThisWeek": "Nessuna attività questa settimana.",
+        "optionMarker": "(opzione)",
+        "occupancy": "{{n}}/{{limit}} studenti"
+    },
+    "container": {
+        "holidaysAlert": "Attenzione: le vacanze scolastiche non sono state importate.",
+        "manageHolidaysLink": "Gestisci ora le date delle vacanze della tua scuola.",
+        "otherTeachers": "Altri insegnanti",
+        "otherRooms": "Altre sale",
+        "toDisplay": "da mostrare",
+        "allRooms": "Tutte le sale",
+        "resetFilters": "Reimposta i filtri",
+        "roomActivitiesTooltip": "Attività di questa sala",
+        "modals": {
+            "slotDetail": "Dettagli della fascia oraria",
+            "slotCreation": "Creazione di una fascia oraria"
+        },
+        "entities": {
+            "room": "sala",
+            "teacher": "insegnante",
+            "unknown": "entità sconosciuta"
+        },
+        "toasts": {
+            "fetchError": "Errore durante il recupero dei dati",
+            "coursesCreated": "I corsi dell'attività sono stati creati",
+            "bulkUpdateResult": "{{updated}} corsi aggiornati e {{conflicts}} conflitti creati",
+            "courseUpdated": "Il corso è stato aggiornato!",
+            "courseUpdatedShort": "Il corso è stato aggiornato!",
+            "pauseUpdated": "La pausa è aggiornata",
+            "availabilityUpdated": "La disponibilità è aggiornata",
+            "updateAllFollowing": "Aggiorna tutti i corsi successivi",
+            "successConflicts": "{{success}} riusciti - {{conflicts}} conflitti",
+            "conflictResolved": "Conflitto risolto!",
+            "backToPlanning": "Torna al planning",
+            "activityAndCoursesDeleted": "L'attività e i suoi corsi sono stati eliminati",
+            "courseDeleted": "Il corso è stato eliminato!",
+            "deleteAllOtherCourses": "Elimina tutti gli altri corsi di questa attività",
+            "updateErrorInstanceNotFound": "Errore di aggiornamento (istanza non trovata)",
+            "updateFailed": "Aggiornamento non riuscito",
+            "entityChanged": "Modifica effettuata: {{entity}} di questo corso."
+        }
+    },
+    "activityModal": {
+        "tabs": {
+            "attendance": "Presenze",
+            "edition": "Corso",
+            "replacement": "Sostituzione",
+            "recurrences": "Ricorrenze"
+        },
+        "editButton": "Modifica",
+        "updateRecurrencesButton": "Aggiorna le ricorrenze",
+        "savingTitle": "Salvataggio delle modifiche",
+        "pleaseWait": "Attendi...",
+        "errorTitle": "Errore",
+        "editError": "Si è verificato un errore durante il salvataggio delle modifiche",
+        "overlapCheckError": "Impossibile verificare le sovrapposizioni di orario. Riprova.",
+        "updatingRecurrencesTitle": "Aggiornamento delle ricorrenze",
+        "deleteCourse": "Elimina questo corso",
+        "deleteSlot": "Elimina la fascia oraria",
+        "groupToDefine": "Gruppo da definire",
+        "editGroupNameTitle": "Modifica il nome del gruppo per questa attività",
+        "teacherComment": "Commento dell'insegnante",
+        "createActivityTitle": "Creazione di un'attività",
+        "slotInvalid": "La fascia oraria non è valida.",
+        "recurrentActivity": "Questa attività è ricorrente",
+        "createCoursesButton": "Crea i corsi di questa attività ",
+        "createCourseButton": "Crea questo corso ",
+        "noStudents": "Nessuno studente è ancora iscritto a questo corso.",
+        "teacherLabel": "Insegnante",
+        "teacherBusy": "L'insegnante \"{{name}}\" è già occupato in questa fascia oraria ({{from}} - {{to}})",
+        "roomBusy": "La sala {{room}} è già occupata dalle {{from}} alle {{to}}",
+        "startLabel": "Inizio",
+        "endLabel": "Fine",
+        "activityLabel": "Attività",
+        "chooseActivity": "Scegli un'attività",
+        "locationLabel": "Sede",
+        "placeLabel": "Luogo",
+        "chooseLocation": "Scegli una sede",
+        "roomLabel": "Sala",
+        "chooseRoom": "Scegli una sala",
+        "noSuitableRooms": "Nessuna sala adatta disponibile per questo corso, altre sale:",
+        "dateLabel": "Data",
+        "globalLevel": "Livello generale",
+        "toBeSpecified": "DA SPECIFICARE",
+        "scope": {
+            "single": "Applica solo a questa sessione",
+            "following": "Applica a questa sessione e alle successive",
+            "all": "Applica a tutte le sessioni della stagione"
+        },
+        "teacherChangeWarningLabel": "Attenzione: ",
+        "teacherChangeWarning": "Quando si cambia l'insegnante non viene eseguito alcun controllo. Il cambio di insegnante avrà effetto solo a partire da questa sessione e verrà applicato a tutte le successive.",
+        "groupName": "Nome del gruppo",
+        "groupNameHelp": "Modificare il nome del gruppo per questa istanza lo modificherà per tutte le occorrenze di questa attività.",
+        "attendanceTable": {
+            "adherentNumber": "N. socio",
+            "student": "Studente",
+            "present": "Presente"
+        },
+        "noSubstitute": "NESSUN SOSTITUTO",
+        "hoursCountedForAbsent": "Ore conteggiate per l'insegnante assente?",
+        "noMainTeacher": "Nessun insegnante principale per questo corso"
+    },
+    "practice": {
+        "weekButton": "settimana",
+        "rooms": "Sale",
+        "slot": "Fascia oraria",
+        "date": "Data:",
+        "startShort": "inizio:",
+        "endShort": "fine:",
+        "notImplemented": "non implementato",
+        "invalidDate": "la data non è valida",
+        "modals": {
+            "slotEdit": "Modifica di una fascia oraria"
+        },
+        "handleSessions": {
+            "title": "Modifica di una prenotazione"
+        },
+        "multiView": {
+            "title": "Creazione di una prenotazione"
+        }
+    },
+    "levelDisplay": {
+        "notIndicated": "NON SPECIFICATO",
+        "toSpecify": "DA SPECIFICARE"
+    },
+    "ageYears": "{{age}} anni",
+    "seasonActivation": {
+        "title": "Attivazione della stagione",
+        "stepLabel": "Passaggio {{n}}",
+        "loadingData": "Caricamento dei dati...",
+        "step1": {
+            "title": "Passaggio 1: configurazione delle vacanze",
+            "intro": "Vuoi importare le vacanze dall'API o configurarle manualmente?",
+            "apiHint": "Importare le vacanze dall'API garantisce date corrette. Se preferisci, puoi comunque configurarle manualmente.",
+            "importButton": "Importa le vacanze",
+            "addManuallyButton": "Aggiungi manualmente",
+            "manualFormTitle": "Aggiungi le vacanze manualmente",
+            "nameLabel": "Nome della vacanza",
+            "namePlaceholder": "Es. vacanze invernali",
+            "startLabel": "Data di inizio",
+            "endLabel": "Data di fine",
+            "addButton": "Aggiungi"
+        },
+        "summary": {
+            "title": "Riepilogo di vacanze e festività",
+            "impact_one": "{{count}} periodo • impatto: ~{{lessons}} lezioni",
+            "impact_other": "{{count}} periodi • impatto: ~{{lessons}} lezioni",
+            "empty": "Nessun periodo di vacanza ancora configurato"
+        },
+        "step2": {
+            "title": "Passaggio 2: date della stagione",
+            "calendar": "Calendario della stagione {{label}}",
+            "startLabel": "Inizio stagione",
+            "endLabel": "Fine stagione",
+            "reopenLabel": "Apertura dei rinnovi",
+            "openNewLabel": "Apertura delle nuove iscrizioni",
+            "closeLabel": "Chiusura delle iscrizioni",
+            "lessonCountLabel": "Numero di lezioni (calcolato automaticamente)",
+            "lockButton": "Blocca",
+            "editButton": "Modifica",
+            "holidaysTitle": "Vacanze e festività",
+            "importButton": "Importa",
+            "addButton": "Aggiungi",
+            "namePlaceholder": "Nome"
+        },
+        "footer": {
+            "previous": "Indietro",
+            "next": "Avanti",
+            "activating": "Attivazione in corso...",
+            "activate": "Attiva la stagione"
+        },
+        "confirmNoHolidays": {
+            "title": "Nessuna vacanza configurata",
+            "text": "Non hai configurato nessuna vacanza per questa stagione. Vuoi continuare comunque?",
+            "confirm": "Sì, continua",
+            "cancel": "No, torna indietro"
+        },
+        "errors": {
+            "allFieldsRequired": "Tutti i campi sono obbligatori",
+            "startAfterEnd": "La data di inizio deve precedere la data di fine",
+            "fetchHolidaysFailed": "Errore durante il recupero delle vacanze",
+            "addHolidaysFailed": "Errore durante l'aggiunta delle vacanze",
+            "deleteHolidaysFailed": "Errore durante l'eliminazione delle vacanze",
+            "activationFailed": "Errore durante l'attivazione della stagione",
+            "generic": "Si è verificato un errore",
+            "loadSeasonFailed": "Impossibile caricare i dati della stagione"
+        },
+        "toast": {
+            "errorTitle": "Errore",
+            "successTitle": "Operazione riuscita",
+            "infoTitle": "Informazione",
+            "holidaysImported": "Le vacanze sono state importate con successo",
+            "holidaysAdded": "Le vacanze sono state aggiunte",
+            "holidaysDeleted": "Le vacanze sono state eliminate",
+            "seasonActivated": "La stagione è stata attivata con successo",
+            "nextSeasonCreated": "Poiché hai impostato questa stagione come “corrente” e non esiste una stagione successiva, quest'ultima è stata creata automaticamente. Puoi modificarla se necessario."
+        }
+    },
+    "holidays": {
+        "sectionTitle": "Vacanze e festività",
+        "import": "Importa",
+        "noData": "Nessuna vacanza",
+        "dateHint": "gg/mm/aaaa",
+        "columns": {
+            "label": "Etichetta",
+            "start": "Data di inizio",
+            "end": "Data di fine",
+            "action": "Azione"
+        },
+        "addModal": {
+            "title": "Nuova vacanza o festività",
+            "startLabel": "Data di inizio",
+            "endLabel": "Data di fine",
+            "labelLabel": "Etichetta",
+            "errEmptyField": "Uno dei campi è vuoto.",
+            "errStartAfterEnd": "La data di inizio non può essere successiva alla data di fine.",
+            "errTooLong": "Una durata superiore a 3 mesi non è ragionevole per una vacanza…"
+        },
+        "editModal": {
+            "title": "Modifica la vacanza o festività"
+        },
+        "fetchModal": {
+            "title": "Importare vacanze e festività?"
+        },
+        "deleteModal": {
+            "title": "Confermi l'eliminazione di “{{label}}”?"
+        }
+    },
+    "seasonsList": {
+        "cannotDeleteCurrentTitle": "Impossibile eliminare la stagione corrente",
+        "cannotDeleteCurrentText": "Devi prima impostare un'altra stagione come “corrente”",
+        "deleteTitle": "Eliminazione della stagione",
+        "deleteSuccessTitle": "Operazione riuscita",
+        "deleteSuccessText": "Eliminazione riuscita",
+        "active": "Attiva",
+        "activate": "Attiva",
+        "columns": {
+            "label": "Etichetta",
+            "start": "Inizio",
+            "end": "Fine",
+            "status": "Stato",
+            "next": "Successiva",
+            "actions": "Azioni"
+        }
+    },
+    "availabilityInput": {
+        "titleSingle": "Preferenze di orario per l'attività {{label}}",
+        "titleMulti": "Preferenze di orario per le attività ({{labels}})",
+        "day": "Giorno",
+        "from": "Dalle",
+        "to": "alle",
+        "comment": "Commento",
+        "commentPlaceholder": "Puoi aggiungere qualche dettaglio qui...",
+        "create": "Crea disponibilità"
+    },
+    "availabilityList": {
+        "commentSaved": "Commento inserito",
+        "editComment": "Inserisci o modifica un commento",
+        "deleteAllConfirm": "Vuoi davvero eliminare le fasce orarie di {{day}}?",
+        "title": "Le mie disponibilità",
+        "empty": "Nessuna disponibilità"
+    },
+    "availabilityManager": {
+        "weekChoice": "Selezione della settimana",
+        "change": "Cambia"
+    },
+    "availabilityCommentModal": {
+        "title": "Commento"
+    },
+    "weekSelector": {
+        "range": "Dal {{from}} al {{to}}"
+    },
+    "plannings": {
+        "columns": {
+            "lastModified": "Ultima modifica",
+            "lastName": "Cognome",
+            "firstName": "Nome",
+            "actions": "Azioni",
+            "room": "Sala"
+        },
+        "profile": "Profilo",
+        "groupSimulation": "Simulazione di gruppo",
+        "viewPlanning": "Vedi planning"
+    },
+    "presenceSheet": {
+        "noCourse": "Nessun corso",
+        "allCourses": "Tutti i corsi",
+        "allStudents": "Tutti gli studenti",
+        "room": "Sala {{label}}",
+        "updateError": "Errore durante l'aggiornamento di questa presenza",
+        "bulkUpdateError": "Errore durante l'aggiornamento in blocco",
+        "attendance": {
+            "absent": "Assente",
+            "absentFemale": "Assente",
+            "justifiedAbsence": "Assenza giustificata",
+            "present": "Presente",
+            "presentFemale": "Presente"
+        }
+    },
+    "hoursSheet": {
+        "titlePrefix": "Foglio ore di",
+        "monthlyTitle": "Foglio ore {{month}} {{year}}",
+        "colWeek": "SETTIMANA",
+        "colTotal": "TOTALE",
+        "colCovering": "SOSTITUTO",
+        "colCovered": "SOSTITUITO",
+        "rowTotals": "TOTALI",
+        "coveringHours": "{{hours}} come sostituto",
+        "coveredHours": "{{hours}} sostituite",
+        "countedHours": "({{hours}} conteggiate)",
+        "footnote": "*Queste ore sono incluse nel conteggio delle attività"
+    }
+}

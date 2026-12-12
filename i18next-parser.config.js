@@ -1,7 +1,7 @@
 // i18next-parser scans components for t()/<Trans> usage and syncs frontend/locales/**.
 // Run with `yarn i18n:extract`. See docs/I18n.md for the namespace convention.
 module.exports = {
-    locales: ["fr", "en"],
+    locales: ["fr", "en", "it"],
     defaultNamespace: "common",
     defaultValue: "",
     input: ["frontend/{components,tools,packs}/**/*.{js,jsx}"],

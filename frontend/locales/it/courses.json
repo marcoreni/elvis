@@ -1,0 +1,175 @@
+{
+    "addCourse": {
+        "title": "Aggiungi un corso",
+        "loading": "caricamento...",
+        "created": "Il tuo corso è stato creato",
+        "successTitle": "Ottimo!",
+        "seeCourseList": "Vedi l'elenco dei corsi",
+        "createAnother": "Crea un altro corso",
+        "genericError": "Si è verificato un errore",
+        "nextStep": "Passo successivo",
+        "prevStep": "Passo precedente"
+    },
+    "addActivity": {
+        "stepName": "Scegli l'attività",
+        "filterByFamily": "Filtra per famiglia di attività",
+        "addFamily": "Aggiungi una famiglia di attività",
+        "activity": "Attività",
+        "addActivity": "Aggiungi un'attività",
+        "noActivityYet": "Nessuna attività aggiunta finora?",
+        "createActivity": "Crea un'attività"
+    },
+    "addSlot": {
+        "stepName": "Scegli la fascia oraria",
+        "title": "Scegli una fascia oraria",
+        "season": "Stagione",
+        "addSeasonTooltip": "Crea una stagione",
+        "startDate": "Inizio",
+        "endDate": "Fine",
+        "editSeasonPeriodHint": "Puoi modificare il periodo della stagione selezionata",
+        "day": "Giorno",
+        "weekdays": {
+            "monday": "Lunedì",
+            "tuesday": "Martedì",
+            "wednesday": "Mercoledì",
+            "thursday": "Giovedì",
+            "friday": "Venerdì",
+            "saturday": "Sabato"
+        },
+        "schedule": "Orario",
+        "from": "Dalle",
+        "to": "alle",
+        "weeklyRecurrenceInfo": "Il tuo corso verrà creato con una ricorrenza settimanale (escluse le vacanze scolastiche)"
+    },
+    "addTeacher": {
+        "stepName": "Scegli l'insegnante",
+        "teacherLabel": "Insegnante",
+        "addTeacherTooltip": "Aggiungi un insegnante",
+        "noTeacherForActivity": "Nessun insegnante tiene l'attività selezionata.",
+        "noAvailabilities": "Questo insegnante non ha inserito nessuna disponibilità.",
+        "notAvailableWholeSlot": "Questo insegnante non è disponibile per l'intera fascia oraria selezionata",
+        "availableInstead": "È però disponibile dalle {{start}} alle {{end}} nello stesso giorno",
+        "slotBusy": "Questa fascia oraria è già occupata per questo insegnante: corso di {{activity}} dalle {{start}} alle {{end}} - {{room}}."
+    },
+    "addLocation": {
+        "stepName": "Scegli la sede",
+        "filterBySite": "Filtra per sede",
+        "addLocationTooltip": "Aggiungi una sede",
+        "room": "Sala",
+        "addRoomTooltip": "Aggiungi una sala"
+    },
+    "summary": {
+        "title": "Riepilogo",
+        "activity": "Attività",
+        "slot": "Fascia oraria",
+        "teacher": "Insegnante",
+        "place": "Luogo",
+        "location": "Sede",
+        "room": "Sala",
+        "timeFrom": "dalle",
+        "timeTo": "alle"
+    },
+    "deleteCourse": {
+        "warningTitle": "Attenzione",
+        "noneDeletable": "Nessun corso può essere eliminato.",
+        "noneSelected": "Nessun corso è stato selezionato.",
+        "pastWithStudents": "Non puoi eliminare un corso già svolto e con studenti iscritti.",
+        "title": "Elimina un corso",
+        "prompt": "Vuoi:",
+        "deleteAll": "Eliminare tutte le ricorrenze di questo corso.",
+        "deleteSelected": "Selezionare le ricorrenze da eliminare.",
+        "legendExisting": "Corso esistente",
+        "legendToDelete": "Corso da eliminare"
+    },
+    "lessonList": {
+        "fetchError": "Si è verificato un errore durante il recupero dei dati",
+        "messageDefaultTitle": "Informazioni sul corso",
+        "successTitle": "Operazione riuscita",
+        "courseDeleted": "Il corso è stato eliminato",
+        "ok": "Ok",
+        "genericError": "Si è verificato un errore",
+        "selectedInstancesDeleted": "Le istanze selezionate sono state eliminate",
+        "errorTitle": "Errore",
+        "noCourseSelectedTitle": "Nessun corso selezionato",
+        "noCourseSelectedText": "Seleziona almeno un corso per scaricare l'elenco degli studenti",
+        "downloadStudentList": "Scarica l'elenco degli studenti",
+        "sendMessage": "Invia un messaggio",
+        "sendConfirmTitle": "Conferma di invio",
+        "messageSent": "Messaggio inviato",
+        "httpError": "Errore {{status}}: {{statusText}}",
+        "resetFilters": "Reimposta i filtri",
+        "exportCsv": "Esporta in CSV",
+        "referenceDateTooltip": "Data di riferimento per il numero di studenti",
+        "deleteModalLabel": "Elimina il corso",
+        "toBeSpecified": "DA SPECIFICARE",
+        "selectedCount_one": "Hai selezionato {{count}} corso",
+        "selectedCount_other": "Hai selezionato {{count}} corsi",
+        "selectRemaining_one": "Seleziona il rimanente ({{count}})",
+        "selectRemaining_other": "Seleziona i {{count}} rimanenti",
+        "courseCount_one": "{{count}} corso",
+        "courseCount_other": "{{count}} corsi",
+        "andNOthers_one": " e altri {{count}}",
+        "andNOthers_other": " e altri {{count}}",
+        "columns": {
+            "day": "Giorno",
+            "schedule": "Orario",
+            "group": "Gruppo",
+            "activity": "Attività",
+            "teacher": "Insegnante",
+            "room": "Sala",
+            "location": "Sede",
+            "occupation": "Occupazione",
+            "age": "Età",
+            "level": "Livello",
+            "season": "Stagione",
+            "action": "Azione"
+        },
+        "occupation": {
+            "all": "Tutti",
+            "empty": "Vuoti",
+            "notEmpty": "Non vuoti",
+            "notFull": "Non completi",
+            "full": "Completi"
+        },
+        "actions": {
+            "view": "Visualizza",
+            "exportContacts": "Esporta i dati di contatto",
+            "delete": "Elimina"
+        },
+        "help": {
+            "title": "Informazioni sulla data di riferimento",
+            "body": "<p class='text-justify'><u>Questo <strong>non</strong> è un filtro sui corsi</u>. Tutti i corsi vengono sempre mostrati. È un filtro che modifica solo i numeri della colonna \"Occupazione\" della tabella.<br />Gli studenti possono iscriversi a un corso o lasciarlo durante la stagione: questo filtro serve quindi a conoscere il numero di iscritti ai corsi a una data precisa. Si ottiene così una sorta di \"storico\" degli iscritti ai corsi. Per impostazione predefinita, la data selezionata è il giorno precedente a quello odierno, in modo da vedere il numero attuale di studenti.</p><p class='text-left'>Ad esempio, consideriamo questo caso: <br />un corso ha 3 studenti il 10/04/2022 e uno di loro lascia il corso l'11/04/2022. <br />Se il filtro è impostato al 12/04/2022 o a una data successiva, l'occupazione del corso sarà 2, mentre se è impostato all'11/04/2022 o a una data precedente, sarà 3.</p>"
+        },
+        "userList": {
+            "evaluationsFilled": "{{done}}/{{total}} valutazioni completate",
+            "viewEvaluations": "Vedi le valutazioni",
+            "name": "Nome",
+            "instrument": "Strumento",
+            "startedOn": "Iniziato il",
+            "stoppedOn": "Interrotto il"
+        },
+        "userRow": {
+            "notAssigned": "NON ASSEGNATO",
+            "notSpecified": "NON SPECIFICATO",
+            "ageYears": "{{age}} anni"
+        }
+    },
+    "replicateActivities": {
+        "selectDate": "Seleziona una data",
+        "add": "Aggiungi",
+        "selectedDates": "Date selezionate:",
+        "noDatesSelected": "Nessuna data selezionata",
+        "delete": "Elimina",
+        "byPreviousWeek": "Replica in base alle attività della settimana precedente",
+        "byFirstWeek": "Replica in base alle attività della prima settimana della stagione",
+        "replicateOnHolidays": "Replica durante le vacanze",
+        "doneTitle": "Replica completata!",
+        "ok": "Ok",
+        "errorTitle": "Errore",
+        "refWeek": "Settimana da usare come modello per la replica",
+        "refWeekHint": "(seleziona una data qualsiasi della settimana)",
+        "startDate": "Data di inizio della replica",
+        "endDate": "Data di fine della replica",
+        "jobProgressTitle": "Monitoraggio della replica"
+    }
+}

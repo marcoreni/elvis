@@ -1,0 +1,72 @@
+{
+    "header": {
+        "toEvaluate": "Da valutare",
+        "level": "LIVELLO {{label}}"
+    },
+    "previousLevel": {
+        "found": "Livello {{level}} per {{kind}} in {{season}}",
+        "notFound": "Nessun livello trovato per {{kind}} in {{season}}"
+    },
+    "form": {
+        "defaultSubmitLabel": "Salva le risposte"
+    },
+    "stats": {
+        "teacher": "Insegnante",
+        "studentsCount": "Numero di studenti",
+        "evaluationsCount": "Numero di valutazioni",
+        "changesCount": "Numero di modifiche",
+        "informedCount": "Studenti/genitori informati",
+        "completionRate": "% di valutazioni completate"
+    },
+    "appointments": {
+        "title": "Gestione delle valutazioni",
+        "noAvailabilities": "Nessun insegnante ha ancora inserito disponibilità per le valutazioni",
+        "editor": {
+            "validatedTitle": "Appuntamenti confermati",
+            "noneYet": "Nessun appuntamento confermato finora.",
+            "newTitle": "Nuovo appuntamento",
+            "start": "Inizio",
+            "end": "Fine",
+            "overlap": "Esiste già una fascia oraria in questo intervallo ({{start}} - {{end}})",
+            "activity": "Attività",
+            "room": "Sala",
+            "selectActivity": "Seleziona un'attività",
+            "selectRoom": "Seleziona una sala",
+            "table": {
+                "schedule": "Orario",
+                "activity": "Attività",
+                "room": "Sala",
+                "student": "Studente",
+                "noStudent": "Nessuno"
+            }
+        }
+    },
+    "previsionalGroups": {
+        "globalLevelRequired": "LIVELLO GLOBALE OBBLIGATORIO",
+        "evaluationSheet": "Scheda di valutazione",
+        "actionRequired": "È richiesta un'azione da parte tua",
+        "assignLevelPrompt": "Assegna un livello per i corsi seguenti",
+        "noLevel": "NESSUN LIVELLO",
+        "assignGlobalLevel": "Assegna un livello globale"
+    },
+    "appointmentsList": {
+        "colAppointment": "Appuntamento",
+        "colStudent": "Studente",
+        "colActivity": "Attività",
+        "colSlot": "Fascia oraria",
+        "colTeacher": "Insegnante",
+        "colRoom": "Sala",
+        "colActions": "Azioni",
+        "searchStudent": "Cerca uno studente",
+        "searchByActivity": "Cerca per attività",
+        "empty": "Nessuno studente senza fascia oraria",
+        "studentNamePlaceholder": "Nome dello studente",
+        "search": "Cerca",
+        "room": "Sala {{label}}",
+        "intervalDisplay": "Il {{date}}, dalle {{startTime}} alle {{endTime}}",
+        "intervalDisplayWithTeacher": "Il {{date}}, dalle {{startTime}} alle {{endTime}}, con {{teacher}}",
+        "intervalOption": "{{teacher}}, Sala {{room}}, {{interval}}",
+        "refreshHint": "Aggiorna per ottenere l'elenco aggiornato",
+        "onlyKindSlots": "Solo fasce orarie {{kind}}"
+    }
+}

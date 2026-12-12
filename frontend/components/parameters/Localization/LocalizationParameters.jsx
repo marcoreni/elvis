@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 const LOCALE_LABELS = {
     fr: "Français",
     en: "English",
+    it: "Italiano",
 };
 
 export default function LocalizationParameters() {

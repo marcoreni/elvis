@@ -50,14 +50,22 @@ describe("frontend/i18n P5 namespace parity", () => {
         const en = Object.fromEntries(
             flattenLeaves(i18n.getResourceBundle("en", ns) || {})
         );
+        const it = Object.fromEntries(
+            flattenLeaves(i18n.getResourceBundle("it", ns) || {})
+        );
 
         test("the namespace actually loaded (guards against a vacuous pass)", () => {
             expect(Object.keys(fr).length).toBeGreaterThan(0);
             expect(Object.keys(en).length).toBeGreaterThan(0);
+            expect(Object.keys(it).length).toBeGreaterThan(0);
         });
 
         test("fr and en define the identical set of leaf key paths", () => {
             expect(Object.keys(en).sort()).toEqual(Object.keys(fr).sort());
+        });
+
+        test("fr and it define the identical set of leaf key paths", () => {
+            expect(Object.keys(it).sort()).toEqual(Object.keys(fr).sort());
         });
 
         test("each leaf carries the same {{…}} interpolation tokens in fr and en", () => {
@@ -68,6 +76,19 @@ describe("frontend/i18n P5 namespace parity", () => {
                 const enTokens = interpolationTokens(en[key]);
                 if (JSON.stringify(frTokens) !== JSON.stringify(enTokens)) {
                     mismatches.push({ key, fr: frTokens, en: enTokens });
+                }
+            }
+            expect(mismatches).toEqual([]);
+        });
+
+        test("each leaf carries the same {{…}} interpolation tokens in fr and it", () => {
+            const mismatches = [];
+            for (const key of Object.keys(fr)) {
+                if (!(key in it)) continue;
+                const frTokens = interpolationTokens(fr[key]);
+                const itTokens = interpolationTokens(it[key]);
+                if (JSON.stringify(frTokens) !== JSON.stringify(itTokens)) {
+                    mismatches.push({ key, fr: frTokens, it: itTokens });
                 }
             }
             expect(mismatches).toEqual([]);

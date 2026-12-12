@@ -1,0 +1,30 @@
+{
+    "activationModal": {
+        "ariaLabel": "Finestra di conferma dell'attivazione/disattivazione del plugin",
+        "confirmToggle": "Vuoi davvero {{action}} questo plugin?",
+        "activate": "attivare",
+        "deactivate": "disattivare",
+        "restartNotice": "Il ricaricamento della pagina richiederà qualche istante.",
+        "deleteData": "Elimina i dati del plugin",
+        "unexpectedErrorTitle": "Errore imprevisto",
+        "unexpectedErrorText": "Si è verificato un errore imprevisto durante la conferma."
+    },
+    "list": {
+        "intro": "Scopri e attiva i plugin di cui hai bisogno.",
+        "empty": "Nessun plugin",
+        "fetchErrorTitle": "Si è verificato un errore durante il recupero dei plugin",
+        "saveSuccessTitle": "I plugin sono stati salvati correttamente",
+        "saveErrorTitle": "Si è verificato un errore durante il salvataggio dei plugin"
+    },
+    "restarting": {
+        "title": "Riavvio in corso...",
+        "duration": "Il riavvio potrebbe richiedere alcuni minuti.",
+        "autoReload": "La pagina si ricaricherà automaticamente."
+    },
+    "card": {
+        "learnMore": "Scopri di più",
+        "paid": "A PAGAMENTO",
+        "free": "GRATUITO",
+        "configure": "Configura"
+    }
+}

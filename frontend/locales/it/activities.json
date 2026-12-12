@@ -1,0 +1,130 @@
+{
+    "columns": {
+        "actions": "Azioni"
+    },
+    "activityRefKind": {
+        "columns": {
+            "name": "Nome",
+            "defaultActivity": "Attività predefinita"
+        },
+        "confirmDelete": "Vuoi davvero eliminare il tipo '{{name}}'?"
+    },
+    "instruments": {
+        "columns": {
+            "label": "Etichetta"
+        },
+        "confirmDelete": "Vuoi davvero eliminare lo strumento '{{label}}'?"
+    },
+    "common": {
+        "yes": "sì",
+        "no": "no",
+        "errorTitle": "Errore"
+    },
+    "activityRef": {
+        "container": {
+            "saved": "Salvato con successo",
+            "genericError": "Si è verificato un errore",
+            "tabs": {
+                "basics": "Attività",
+                "application": "Iscrizione",
+                "workgroup": "Laboratorio",
+                "teachers": "Insegnanti"
+            },
+            "errors": {
+                "hardLimitTooLow": "deve essere maggiore del numero di posti",
+                "toAgeTooLow": "deve essere maggiore dell'età minima",
+                "required": "è obbligatorio"
+            }
+        },
+        "pricing": {
+            "inUseError": "Questa tariffa è utilizzata da uno o più studenti. Non puoi eliminarla."
+        },
+        "teachers": {
+            "title": "Insegnanti"
+        }
+    },
+    "activityRefBasics": {
+        "validators": {
+            "required": "obbligatorio",
+            "mustBeInteger": "deve essere un numero intero",
+            "minValue": "deve essere maggiore di {{min}}"
+        },
+        "addKind": {
+            "title": "Aggiungi una famiglia di attività"
+        },
+        "fetchError": "Si è verificato un errore durante il recupero delle stagioni o delle categorie di tariffa",
+        "createPricing": "Crea una tariffa",
+        "pricingColumns": {
+            "name": "Nome",
+            "lessonCount": "Numero di corsi",
+            "price": "Prezzo (€)",
+            "seasons": "Stagioni applicabili"
+        },
+        "imageDropText": "Per aggiungere un'immagine, trascina qui un file oppure",
+        "fields": {
+            "name": "Nome",
+            "family": "Famiglia",
+            "spots": "Numero di posti",
+            "spotsOverbooking": "Posti (con overbooking)",
+            "spotsOverbookingTooltip": "Compilando questo campo puoi aggiungere nuovi posti a questa attività. I nuovi posti saranno disponibili per l'iscrizione.",
+            "ageMin": "Età minima (inclusa)",
+            "ageMax": "Età massima (esclusa)",
+            "activityType": "Tipo di attività",
+            "duration": "Durata (in minuti)",
+            "colorLabel": "Colore della fascia oraria nel planning",
+            "colorHint": "Scegli un colore per riconoscere facilmente questa attività nel planning"
+        },
+        "pricing": {
+            "sectionLabel": "Numero di corsi e tariffe",
+            "sectionHint": "Puoi configurare un numero di lezioni e una tariffa per la tua attività",
+            "oneResourceTypeName": "una tariffa",
+            "thisResourceTypeName": "questa tariffa"
+        }
+    },
+    "activityRefApplication": {
+        "timeslot": {
+            "proposeSlots": "Proponi allo studente delle fasce orarie per i corsi",
+            "askAvailabilities": "Chiedi allo studente di indicare le proprie disponibilità"
+        },
+        "reenrollment": {
+            "title": "Reiscrizione",
+            "label": "Attività proposte alla reiscrizione (se non è selezionato nulla, verranno proposte tutte le attività)"
+        },
+        "help": {
+            "multiSelect": "Seleziona più attività con <1>CTRL</1>.",
+            "rangeSelect": "Seleziona tutto ciò che sta tra due attività con <1>MAIUSC</1>.",
+            "combine": "Puoi combinare <1>CTRL</1> e <3>MAIUSC</3>."
+        },
+        "visibility": {
+            "title": "Visibilità",
+            "isLesson": "Questo corso può essere selezionato durante un'iscrizione",
+            "isVisibleToAdmin": "Questo corso può essere selezionato durante un'iscrizione, solo dai membri dello staff",
+            "isUnpopular": "Questo corso è poco richiesto, potrebbe non aprire in una stagione"
+        },
+        "familyChoice": {
+            "title": "Scelta delle attività",
+            "attach": "Collega questa attività alla sua famiglia",
+            "detach": "Scollega questa attività dalla sua famiglia"
+        },
+        "evaluation": {
+            "title": "Valutazione",
+            "isEvaluable": "Questo corso richiede una valutazione per i nuovi studenti"
+        }
+    },
+    "workGroup": {
+        "templateTitle": "Modello di gruppo",
+        "instruments": "Strumenti",
+        "roles": "Ruoli",
+        "isWorkGroup": "Questo corso è un laboratorio",
+        "noInstruments": "Nessuno strumento registrato. Puoi crearne uno seguendo questo <1>link</1>."
+    },
+    "activityRefPricingModal": {
+        "pricingType": "Tipo di tariffa:",
+        "chooseCategory": "Scegli una categoria di tariffa",
+        "placeholderCategory": "seleziona una categoria di tariffa",
+        "price": "Prezzo",
+        "from": "dal:",
+        "placeholderSeason": "seleziona una stagione",
+        "to": "fino al (facoltativo):"
+    }
+}

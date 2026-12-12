@@ -1,0 +1,596 @@
+{
+    "wrappedActivityChoice": {
+        "noActivityError": "Devi scegliere almeno un'attività se non hai selezionato un pacchetto"
+    },
+    "applicationChangeQuestionnaire": {
+        "requiredQuestionsError": "Devi rispondere alle domande obbligatorie di questo questionario"
+    },
+    "evaluation": {
+        "answerQuestionnairesError": "Rispondi al questionario o ai questionari"
+    },
+    "intervalPreferencesEditor": {
+        "title": "Preferenze di orario per l'attività ({{label}})"
+    },
+    "timePreferences": {
+        "title": "Preferenze di orario delle attività (escluso Éveil)"
+    },
+    "evaluationChoice": {
+        "noIntervalMessage": "Al momento non è disponibile nessuna fascia oraria per la valutazione; ti ricontatteremo presto per proportene una.",
+        "forKind": "Per {{kind}}",
+        "selectedSlots": "Fasce orarie di valutazione selezionate"
+    },
+    "evaluationChoiceTable": {
+        "selectedSlotsForKind": "Fasce orarie di valutazione selezionate per {{kind}}"
+    },
+    "choices": {
+        "choiceN": "Scelta n. {{n}}"
+    },
+    "timePreferencesTable": {
+        "myChoicesFor": "Le mie scelte di fasce orarie per {{label}}"
+    },
+    "selectedActivitiesTable": {
+        "activity": "Attività",
+        "duration": "Durata",
+        "estimatedPrice": "Prezzo stimato",
+        "estimatedTotal": "Totale stimato"
+    },
+    "units": {
+        "hours": "{{hours}}h",
+        "hoursMinutes": "{{hours}}h{{minutes}}",
+        "minutes": "{{minutes}} min"
+    },
+    "addPreApp": {
+        "confirmHtml": "<h5>Questa azione permette a <b>{{firstName}} {{lastName}}</b> di preiscriversi all'attività per <b>{{season}}</b></h5>",
+        "alreadyDone": "Questa azione è già stata eseguita",
+        "openButton": "Apri la preiscrizione"
+    },
+    "userSearch": {
+        "title": "Cerca un utente",
+        "saved": "Salvataggio riuscito",
+        "lastName": "Cognome",
+        "firstName": "Nome",
+        "results": "Risultati",
+        "bornOn": " nato/a il {{date}}, socio n. {{number}}",
+        "noProfileFound": "Nessun profilo esistente trovato con questi dati.",
+        "checkCoordinates": "Se l'utente è già registrato, verifica di aver inserito i dati corretti.",
+        "otherwiseCreate": "Altrimenti <1>crea un nuovo profilo</1>.",
+        "createNewProfile": "Crea un nuovo profilo",
+        "addContactModalLabel": "Aggiungi un contatto"
+    },
+    "timeIntervalPreferences": {
+        "teacherPhotoAlt": "foto dell'insegnante",
+        "with": "Con",
+        "availableSlots": "Fasce orarie disponibili",
+        "chosenSlot": "Fascia oraria scelta",
+        "preferenceOrder": "Ordine di preferenza",
+        "noSlotSuitable": "Nessuna fascia oraria fa per me."
+    },
+    "formulaActivitiesModal": {
+        "modalTitle": "Seleziona le attività del pacchetto",
+        "individualActivities": "Attività singole",
+        "activitiesInPackage": "Attività del pacchetto \"{{name}}\"",
+        "searchPlaceholder": "Cerca un'attività",
+        "activityChoice": "Scelta dell'attività",
+        "colActivity": "Attività",
+        "colDuration": "Durata",
+        "noActivities": "Nessuna attività disponibile in questo pacchetto",
+        "selectedCount": "Attività selezionate:",
+        "maxSelectable_one": "Puoi selezionare solo {{count}} attività per questo pacchetto.",
+        "maxSelectable_other": "Puoi selezionare solo {{count}} attività per questo pacchetto.",
+        "selectToValidate_one": "Seleziona {{count}} attività per convalidare questo pacchetto.",
+        "selectToValidate_other": "Seleziona {{count}} attività per convalidare questo pacchetto.",
+        "selectAmong_one": "Seleziona {{count}} attività tra le seguenti:",
+        "selectAmong_other": "Seleziona {{count}} attività tra le seguenti:"
+    },
+    "formulaChoice": {
+        "noDescription": "Nessuna descrizione",
+        "noActivitiesSelected": "Nessuna attività selezionata",
+        "title": "Scelta del pacchetto",
+        "price": "Prezzo",
+        "searchPlaceholder": "Cerca",
+        "colPackage": "Pacchetto",
+        "colEstimatedPrice": "Prezzo stimato",
+        "noPackagesAvailable": "Nessun pacchetto disponibile",
+        "summary": "Riepilogo",
+        "colDuration": "Durata",
+        "noPackagesSelected": "Nessun pacchetto selezionato",
+        "estimatedTotal": "Totale stimato:"
+    },
+    "activityChoice": {
+        "formulaPrefix": "Pacchetto: {{name}}",
+        "title": "Scelta dell'attività",
+        "duration": "Durata",
+        "searchPlaceholder": "Cerca",
+        "colActivity": "Attività",
+        "colEstimatedPrice": "Prezzo stimato",
+        "summary": "Riepilogo",
+        "noActivitySelected": "Nessuna attività selezionata",
+        "estimatedTotal": "Totale stimato",
+        "unpopularWarning": "L'iscrizione alle attività seguenti è subordinata a un numero minimo di studenti per corso:"
+    },
+    "workGroupEditor": {
+        "toAssign": "Da assegnare",
+        "instrumentPlaceholder": "STRUMENTO",
+        "deleteRole": "Elimina ruolo",
+        "cannotAddMultiple": "Non è possibile aggiungere più ruoli e opzioni a un singolo studente",
+        "option": "Opzione",
+        "alreadyInAnotherWorkshop": "Lo studente è già iscritto a un altro laboratorio",
+        "removeFromRole": "Rimuovi dal ruolo",
+        "removeOptionError": "Si è verificato un errore durante l'eliminazione dell'opzione",
+        "removeStudentError": "Si è verificato un errore durante la rimozione dello studente",
+        "student": "Studente",
+        "instrument": "Strumento",
+        "attemptDate": "Prova il",
+        "actions": "Azioni",
+        "addRole": "Aggiungi ruolo",
+        "close": "Chiudi"
+    },
+    "wizardUserSelectMember": {
+        "errorTitle": "Errore",
+        "fetchMembersError": "Si è verificato un errore durante il recupero dei soci",
+        "close": "Chiudi",
+        "selectMember": "Seleziona un socio",
+        "selectLegalRepresentative": "Seleziona un tutore legale",
+        "legalRepresentativeMustBeAdult": "Il tutore legale deve essere maggiorenne",
+        "memberConcerned": "Socio interessato",
+        "addMember": "Aggiungi un socio",
+        "ifMinorAddMember": "Se la persona è minorenne, aggiungi un nuovo socio",
+        "legalRepresentative": "Tutore legale",
+        "personToContact": "Persona da contattare",
+        "accompanyingPerson": "Accompagnatore",
+        "familyLinkCreation": "creazione del legame familiare dal punto di vista di {{name}}"
+    },
+    "wizard": {
+        "submit": {
+            "greeting": "<h5>Ciao <b>{{name}}</b></h5>",
+            "redirect": "Reindirizza",
+            "applicationRegisteredHtml": "<p><b>La tua richiesta di iscrizione è stata registrata</b><br/>Il numero identificativo della tua richiesta di iscrizione è:<br/><b>{{id}}</b><br/>Un'email di riepilogo della tua iscrizione verrà inviata al tuo indirizzo email<br/>Verrai reindirizzato automaticamente alla home page del sito</p>",
+            "packsAttributedHtml": "<p><b>I tuoi pacchetti di lezioni ti sono stati assegnati</b><br/></p>",
+            "errorTitle": "Errore",
+            "errorText": "Si è verificato un errore durante la creazione della tua richiesta di iscrizione. Contatta l'amministratore."
+        },
+        "seasonsClosed": "Le iscrizioni per la stagione in corso sono chiuse e quelle per la stagione successiva non sono ancora aperte.",
+        "createSeason": "Crea una stagione",
+        "instrumentsLabel": "Strumenti che vorresti suonare nell'attività",
+        "beginDate": "Data di inizio",
+        "nextStep": "Avanti",
+        "prevStep": "Indietro",
+        "newApplicationTitle": "Nuova richiesta di iscrizione",
+        "steps": {
+            "member": "Socio interessato",
+            "contactDetails": "Dati di contatto",
+            "changeWishes": "Richieste di modifica",
+            "packChoice": "Scelta del pacchetto",
+            "activityChoice": "Scelta dell'attività",
+            "instruments": "Strumenti",
+            "availabilities": "Disponibilità",
+            "levelEvaluation": "Valutazione del livello",
+            "evaluationSlots": "Fasce orarie di valutazione",
+            "payment": "Pagamento",
+            "summary": "Riepilogo"
+        },
+        "applicationSubtitle": {
+            "full": "Richiesta di iscrizione{{activityPart}} per {{season}}",
+            "allActivities": " a tutte le attività",
+            "oneActivity": " all'attività {{activity}}"
+        }
+    },
+    "validation": {
+        "title": "Riepilogo della richiesta",
+        "personalInfo": "Informazioni personali",
+        "birthDate": "Data di nascita",
+        "personalContactDetails": "Dati di contatto personali",
+        "addresses": "Indirizzo/i",
+        "phone": "Telefono {{label}}:",
+        "contacts": "Contatti",
+        "legalRepresentative": "Tutore legale",
+        "accompanyingPerson": "Accompagnatore",
+        "emergencyContact": "Contatto di emergenza",
+        "selectedActivities": "Attività selezionate",
+        "selectedPackages": "Pacchetti selezionati",
+        "colPackage": "Pacchetto",
+        "colIncludedActivities": "Attività incluse",
+        "colEstimatedPrice": "Prezzo stimato",
+        "noActivitySelected": "Nessuna attività selezionata",
+        "estimatedTotal": "Totale stimato",
+        "totalEstimatedCost": "Costo totale stimato:",
+        "availabilities": "Disponibilità",
+        "levelEvaluation": "Valutazione del livello",
+        "paymentPreference": "Preferenza di pagamento",
+        "paymentSchedule": "Piano di pagamento",
+        "paymentMethod": "Metodo di pagamento",
+        "payers": "Pagante/i",
+        "comment": "Commento",
+        "submitRequest": "Invia la richiesta"
+    },
+    "summaryActivity": {
+        "notSpecified": "NON SPECIFICATO",
+        "notAssigned": "NON ASSEGNATO",
+        "headcountAt": "Iscritti al {{date}}",
+        "ageYears": "{{age}} anni",
+        "collapseAll": "Comprimi tutto",
+        "expandAll": "Espandi tutto",
+        "noLevel": "Nessun livello",
+        "removeOption": "Rimuovi opzione",
+        "option": "Opzione",
+        "newRequest": "Nuova richiesta",
+        "previousActivity": "Attività precedente",
+        "slotNotFound": "Fascia oraria non trovata",
+        "notIndicated": "Non specificato",
+        "notSpecifiedShort": "Non specificato",
+        "suggestedCourses": "Corsi suggeriti",
+        "allCoursesOf": "Tutti i corsi di {{name}}",
+        "studentLevel": "Livello dello studente",
+        "groupChange": "Cambio di gruppo",
+        "accompanyingPerson": "Accompagnatore",
+        "instruments": "Strumenti",
+        "suggestionCriteria": "criteri per i corsi suggeriti: disponibilità dello studente, tipo e fascia oraria dell'attività precedente",
+        "editLevelTitle": "Modifica il livello di {{label}}",
+        "colName": "Nome",
+        "colAge": "Età",
+        "colLevel": "Livello",
+        "colInstrument": "Strumento",
+        "colStartDate": "Inizio il",
+        "colStopDate": "Fine il",
+        "colRank": "Scelta",
+        "colGroup": "Gruppo",
+        "colDay": "Giorno",
+        "colCourseFamily": "Famiglia di corsi",
+        "colSchedule": "Orario",
+        "colTeacher": "Insegnante",
+        "colLocation": "Sede",
+        "colOccupied": "Occupazione",
+        "colActions": "Azioni",
+        "removeFromSlot": "Rimuovi da questa fascia oraria",
+        "select": "Seleziona"
+    },
+    "summary": {
+        "stopDateRequired": "Per interrompere un'iscrizione, indica una data di fine.",
+        "adhesionDeleteConfirm": {
+            "title": "Attenzione!",
+            "text": "La tessera associata verrà eliminata se per questa persona non è in corso nessun'altra iscrizione. Vuoi continuare?",
+            "confirm": "Sì, continua"
+        },
+        "confirmBeginAtChange": {
+            "title": "<h5>Vuoi modificare la data di iscrizione?</h5>",
+            "body": "<p>La modifica della data di iscrizione comporterà l'aggiornamento delle iscrizioni alle sessioni dei corsi.</p><p>L'importo da pagare per lo studente potrebbe quindi cambiare.</p>",
+            "confirm": "Ho capito - modifica la data"
+        },
+        "cancelHtml": "<i class=\"fas fa-ban\"></i> annulla",
+        "errorTitle": "Errore",
+        "mustRemoveActivities": "Prima di eliminare questa richiesta occorre rimuovere tutte le attività",
+        "confirmDeleteApplication": {
+            "title": "<h5>Vuoi eliminare questa richiesta di iscrizione?</h5>",
+            "body": "<p>La richiesta di {{name}} verrà eliminata definitivamente</p>",
+            "confirm": "<i class=\"fas fa-trash\"></i> Elimina la richiesta"
+        },
+        "confirmMailTitle": "Invia l'email di conferma",
+        "confirmationTitle": "Conferma",
+        "genericConfirm": "Vuoi davvero procedere?",
+        "proposalRefused": "Proposta rifiutata",
+        "reasonForRefusal": "Motivo del rifiuto: ",
+        "proposalAccepted": "Proposta accettata",
+        "evaluationRenderError": "Visualizzazione non riuscita: questa valutazione non esiste",
+        "noOtherApplications": "Nessun'altra richiesta in corso per questo utente",
+        "newRequest": "Nuova richiesta",
+        "status": "Stato",
+        "otherApplications": "Altre richieste",
+        "noOtherApplicationsShort": "Nessun'altra richiesta.",
+        "ageYears": "{{age}} anni",
+        "memberNumber": " - Socio n. {{number}}",
+        "referent": "Referente",
+        "selectReferent": "SELEZIONA UN REFERENTE",
+        "modifiedAt": "Modificata {{when}}",
+        "tooltips": {
+            "viewProfile": "Visualizza il profilo",
+            "payments": "Pagamenti",
+            "sendConfirmMail": "Invia l'email di conferma",
+            "changeQuestionnaire": "Cambia questionario",
+            "selfEvaluation": "Autovalutazione del livello",
+            "evaluation": "Valutazione",
+            "evaluationSlot": "Fascia oraria di valutazione",
+            "availabilities": "Disponibilità di orario",
+            "additionalInfo": "Informazioni aggiuntive",
+            "comments": "Commenti",
+            "deletePermanently": "Elimina definitivamente questa richiesta"
+        },
+        "mailSent": "Email inviata",
+        "mailNotSent": "Non inviata",
+        "sentOn": "il {{date}}",
+        "beginDate": "Inizio il",
+        "stopDate": "Fine il",
+        "changeQuestionnaireTitle": "Questionario sul cambio",
+        "selectQuestionnaire": "Seleziona un questionario",
+        "courseOption": "Corso {{course}} in {{group}} con {{teacher}}",
+        "selfEvaluationTitle": "Autovalutazione del livello",
+        "activityOption": "Attività {{kind}}",
+        "studentEvaluationsTitle": "Valutazioni dello studente",
+        "selectEvaluation": "Seleziona una valutazione",
+        "evaluationOption": "Per {{season}}, corso {{course}} in {{group}} con {{teacher}}",
+        "noEvaluationSlot": "Nessuna fascia oraria",
+        "availabilitiesTitle": "Disponibilità di orario",
+        "additionalInfoTitle": "Informazioni aggiuntive",
+        "infoLabel": "Info:",
+        "applicationStatus": "Stato della richiesta",
+        "activityStopDate": "Data di fine dell'attività"
+    },
+    "supplementaryPreferences": {
+        "title": "Preferenze aggiuntive",
+        "teacher": "Insegnante",
+        "locations": "Sedi"
+    },
+    "personChoice": {
+        "title": "Primo passo",
+        "myself": "Mi iscrivo io",
+        "other": "Iscrivo un'altra persona"
+    },
+    "evaluationIntervalChoice": {
+        "availableSlotsFor": "Fasce orarie di valutazione disponibili per {{activityName}}",
+        "noSlots": "Al momento non è disponibile nessuna fascia oraria per la valutazione, ti ricontatteremo presto per proportene una."
+    },
+    "activityItems": {
+        "badges": {
+            "proposalAccepted": "Proposta accettata",
+            "courseProposed": "Corso proposto",
+            "proposalRefused": "Proposta rifiutata",
+            "courseAssigned": "Corso assegnato",
+            "pendingTreatment": "In attesa di elaborazione",
+            "stopped": "Interrotta",
+            "current": "Corso in corso",
+            "inProgress": "In corso",
+            "unsatisfied": "Richiesta non soddisfatta",
+            "waitlist": "In lista d'attesa"
+        },
+        "viewMyRequests": "Vedi le mie richieste",
+        "back": "Indietro",
+        "confirm": "Confermo",
+        "yes": "Sì",
+        "no": "No",
+        "with": "Con {{teacher}}",
+        "dayTimeRange": "{{day}} dalle {{start}} alle {{end}}",
+        "inRoom": ", in sala: {{room}}",
+        "unknownActivity": "Attività sconosciuta",
+        "activityContentLabel": "Iscrizione all'attività",
+        "refuseTitle": "Rifiuto dell'attività",
+        "refuseReasonPlaceholder": "Puoi indicarci i motivi di questo rifiuto?",
+        "acceptConfirmTitle": "Vuoi davvero accettare la proposta?",
+        "toasts": {
+            "errorTitle": "Errore",
+            "routingError": "Errore durante l'inoltro della richiesta",
+            "proposalRefusedTitle": "Proposta rifiutata",
+            "reasonsCommunicated": "I motivi sono stati comunicati",
+            "successTitle": "Operazione riuscita",
+            "proposalAccepted": "Proposta accettata",
+            "commentSendError": "Errore durante l'invio del commento"
+        },
+        "editApplication": {
+            "comment": "Commento",
+            "editContentLabel": "Modifica la tua iscrizione",
+            "addCommentTitle": "Aggiungi un commento alla tua richiesta",
+            "placeholder": "Indica le modifiche da comunicarci (disponibilità, scelta dell'insegnante)",
+            "emptyError": "Indica le modifiche da apportare",
+            "ok": "OK",
+            "submit": "Modifica",
+            "successContentLabel": "Modifica riuscita",
+            "successTitle": "La tua richiesta di iscrizione è stata aggiornata",
+            "successBody": "Abbiamo preso in carico le modifiche alla tua richiesta di iscrizione."
+        },
+        "cancelApplication": {
+            "error": "Errore durante l'annullamento dell'iscrizione",
+            "confirmContentLabel": "Conferma dell'annullamento dell'iscrizione",
+            "confirmTitle": "La tua richiesta di iscrizione verrà annullata. Confermi?",
+            "canceledContentLabel": "Iscrizione annullata",
+            "canceledTitle": "La tua richiesta di iscrizione è stata annullata",
+            "canceledBody": "Puoi effettuare una nuova richiesta di iscrizione"
+        },
+        "currentActivity": {
+            "stop": "Interrompi",
+            "enrolInActivity": "Iscriviti all'attività",
+            "reEnrol": "Iscriviti di nuovo",
+            "stopContentLabel": "Interruzione dell'attività",
+            "stopQuestion": "Vuoi interrompere il seguente corso?",
+            "chooseReason": "Scegli un motivo",
+            "reasonPlaceholder": "Scrivi qui il tuo motivo...",
+            "noAlternative": "Non possiamo proporti nessuna alternativa.",
+            "stopAllQuestion": "Vuoi interrompere ogni attività musicale e lasciare la scuola?"
+        }
+    },
+    "stopReasons": {
+        "notSuitable": "I metodi di insegnamento non fanno per me",
+        "unsuitableLevel": "Il livello del corso non è adatto",
+        "poorCohesion": "Scarsa coesione del gruppo",
+        "wrongInstrument": "Scelta dello strumento sbagliata",
+        "poorRepertoire": "Problema di repertorio",
+        "scheduleChange": "Cambio di orario",
+        "moving": "Trasferimento",
+        "levelNotSuitable": "Il livello del corso non è adatto",
+        "other": "Altro..."
+    },
+    "dashboard": {
+        "totalMembersRequests": "Totale soci / richieste",
+        "awaitingProcessing": "In attesa di elaborazione",
+        "inProcessing": "In elaborazione",
+        "processedRequests": "Richieste elaborate"
+    },
+    "childSelection": {
+        "studentForAwakening": "Studente per Éveil n. {{n}}",
+        "chooseStudent": "Scegli uno studente",
+        "title": "Selezione di studenti aggiuntivi / accompagnatori"
+    },
+    "stopList": {
+        "columns": {
+            "name": "Nome",
+            "season": "Stagione",
+            "activity": "Attività",
+            "reason": "Motivo",
+            "actions": "Azioni"
+        },
+        "activityWith": "{{activity}} con {{teacher}}",
+        "cancelStopRequest": "Annulla la richiesta di interruzione",
+        "title": "Elenco interruzioni",
+        "heading_one": "Elenco interruzioni ({{count}} trovata)",
+        "heading_other": "Elenco interruzioni ({{count}} trovate)",
+        "season": "Stagione",
+        "all": "TUTTE"
+    },
+    "packs": {
+        "studentTracking": "Monitoraggio degli studenti",
+        "loadingData": "Caricamento dei dati...",
+        "totalStudents": "{{n}} studenti in totale",
+        "filters": {
+            "teachers": "Insegnanti",
+            "activities": "Attività",
+            "selectSeason": "Seleziona una stagione"
+        },
+        "columns": {
+            "number": "N.",
+            "name": "Cognome",
+            "firstName": "Nome",
+            "remainingLessons": "Numero di lezioni rimanenti",
+            "activity": "Attività"
+        },
+        "remainingLessonsOf": "{{remaining}} lezioni rimanenti su {{total}}",
+        "fetchError": "Si è verificato un errore durante il recupero dei dati",
+        "booking": {
+            "title": "Prenota le sessioni dei corsi",
+            "selectSlots": "Seleziona le fasce orarie dei corsi che desideri",
+            "tabUpcoming": "In programma",
+            "tabMySessions": "Le mie sessioni",
+            "book": "Prenota",
+            "tooManySlotsTitle": "Numero di sessioni superato",
+            "tooManySlotsText": "Hai già selezionato tutte le tue sessioni",
+            "noneSelectedTitle": "Nessuna attività selezionata",
+            "noneSelectedText": "Seleziona almeno un'attività",
+            "wishesSaved": "I tuoi desideri sono stati salvati",
+            "unregisterTitle": "Attenzione",
+            "unregisterText": "Vuoi davvero annullare l'iscrizione a questa sessione?",
+            "confirm": "Confermo",
+            "unregisterSuccess": "Iscrizione annullata",
+            "unregisterError": "Si è verificato un errore durante l'annullamento dell'iscrizione"
+        },
+        "bookingList": {
+            "noActivitiesTitle": "Nessuna attività disponibile al momento",
+            "noActivitiesText": "L'insegnante non ha ancora pubblicato le fasce orarie dei corsi per questa attività",
+            "remainingReminder_one": "Ti ricordiamo che ti resta <bold>{{count}} sessione da prenotare per il corso {{label}}</bold>",
+            "remainingReminder_other": "Ti ricordiamo che ti restano <bold>{{count}} sessioni da prenotare per il corso {{label}}</bold>",
+            "allBooked": "Tutte le sessioni del corso <bold>{{label}}</bold> sono state prenotate."
+        },
+        "bookedList": {
+            "title": "Le mie sessioni",
+            "noneTitle": "Non hai ancora prenotato nessuna sessione",
+            "noneText": "Le sessioni prenotate compariranno qui."
+        },
+        "card": {
+            "remainingSession_one": "{{count}} sessione rimanente",
+            "remainingSession_other": "{{count}} sessioni rimanenti",
+            "multipleRooms": "Più sale",
+            "noRoom": "Nessuna sala",
+            "multipleTeachers": "Più insegnanti",
+            "noTeacher": "Nessun insegnante",
+            "book": "Prenota",
+            "annual": "Annuale",
+            "hoursUndefined": "Orari non definiti",
+            "full": "COMPLETO",
+            "past": "PASSATO",
+            "cardImageAlt": "immagine della scheda",
+            "teacherPictureAlt": "foto dell'insegnante"
+        },
+        "upcoming": {
+            "loading": "Caricamento...",
+            "noneTitle": "Non hai corsi in programma",
+            "noneText": "Non sei ancora iscritto? Fai una richiesta di iscrizione per una o più attività",
+            "enrol": "Iscriviti"
+        },
+        "myActivities": {
+            "hello": "Ciao {{name}}",
+            "myActivities": "Le mie attività",
+            "myNextCourses": "I miei prossimi corsi",
+            "viewMyPlanning": "Vedi il mio planning",
+            "reEnrol": "Iscriviti di nuovo",
+            "noCoursesForSeason": "Non hai corsi per la stagione selezionata",
+            "selectSeason": "Seleziona una stagione"
+        },
+        "placeholder": {
+            "notEnrolledYet": "Non sei ancora iscritto?",
+            "description": "Fai una richiesta di iscrizione e scegli una delle nostre attività",
+            "enrolCta": "Mi iscrivo"
+        }
+    },
+    "preApplication": {
+        "familyTitle": "Richieste di iscrizione della famiglia",
+        "myTitle": "Le mie richieste di iscrizione",
+        "newApplicationNotStarted": "Il periodo di iscrizione alle nuove attività non è ancora iniziato",
+        "newApplication": "Nuova richiesta",
+        "activitiesRegistrationFor": "Iscrizione alle attività di {{season}}",
+        "reRegistrationPeriod": "Periodo di reiscrizione",
+        "closesOn": "Chiude il {{date}}",
+        "opensOn": "Apre il {{date}}",
+        "registrationPeriod": "Periodo di iscrizione",
+        "open": "aperto",
+        "closed": "chiuso",
+        "backToMyProfile": "Torna al mio profilo",
+        "backToProfile": "Torna al profilo",
+        "currentActivitiesMyAccount": "Attività in corso per il mio account (e i miei account collegati) - stagione {{range}}",
+        "currentActivitiesAccount": "Attività in corso per l'account (e i suoi account collegati) - stagione {{range}}",
+        "currentActivitiesWithSeason": "Attività in corso (stagione {{range}})",
+        "colActivity": "Attività",
+        "colMember": "Socio",
+        "myRequestsFor": "Le mie richieste per {{name}}",
+        "noPendingApplications": "{{name}} non ha nessuna richiesta di iscrizione in sospeso",
+        "otherFamilyRegistrations": "Altre iscrizioni della famiglia",
+        "requestsOf": "Richieste di {{name}}",
+        "manageRegistration": "Gestisci la sua iscrizione"
+    },
+    "list": {
+        "importErrorTitle": "Errore di importazione",
+        "cancelWarningTitle": "Attenzione!",
+        "cancelWarningConfirm": "Sì, continua",
+        "cancelWarningBody_one": "Attenzione, la tessera collegata a questa richiesta di iscrizione verrà eliminata. Vuoi continuare?",
+        "cancelWarningBody_other": "Attenzione, le tessere collegate alle {{count}} richieste di iscrizione selezionate verranno eliminate. Vuoi continuare?",
+        "deleteConfirmTitle": "Eliminazione",
+        "deleteConfirmBody_one": "Vuoi eliminare la richiesta di iscrizione selezionata?",
+        "deleteConfirmBody_other": "Vuoi eliminare le {{count}} richieste di iscrizione selezionate?",
+        "selectedInfo_one": "Hai selezionato {{count}} richiesta",
+        "selectedInfo_other": "Hai selezionato {{count}} richieste",
+        "selectRemaining": "Seleziona le {{n}} rimanenti",
+        "groupMailTooltip": "Invio di gruppo delle email di conferma",
+        "bulkEdit": "Modifica in blocco",
+        "notifyStudentTitle": "Avvisa lo studente",
+        "notifyStudentBody": "<p>Verrà inviata un'email di conferma per <strong>ogni richiesta di iscrizione selezionata</strong></p>",
+        "notifyStudentResendPlaceholder": "<p class=\"mt-3\">Reinviare le email?</p>",
+        "notifyStudentQueued": "Le email verranno inviate",
+        "columns": {
+            "adherentNumber": "N. socio",
+            "requestNumber": "N. richiesta",
+            "date": "Data",
+            "name": "Nome cognome",
+            "age": "Età",
+            "level": "Livello",
+            "activity": "Attività",
+            "activityFamily": "Famiglia di attività",
+            "action": "Azione",
+            "season": "Stagione",
+            "referent": "Referente",
+            "mailSent": "Email inviata?",
+            "status": "Stato"
+        },
+        "allSeasons": "Tutte le stagioni",
+        "all": "Tutti",
+        "yes": "Sì",
+        "no": "No",
+        "tooltips": {
+            "resetFilters": "Reimposta i filtri",
+            "refreshData": "Aggiorna i dati",
+            "importFile": "Importa un file di iscrizioni",
+            "exportCsv": "Esporta in CSV",
+            "showNoAvailability": "Mostra gli studenti senza disponibilità inserite",
+            "stats": "Statistiche delle iscrizioni"
+        },
+        "pendingHeading": "In attesa di elaborazione ({{n}})",
+        "totalCount_one": "{{count}} richiesta di iscrizione in totale",
+        "totalCount_other": "{{count}} richieste di iscrizione in totale",
+        "modalTitle": "Modifica in blocco delle richieste",
+        "modalStatus": "Stato",
+        "jobProgressTitle": "Monitoraggio dell'esecuzione"
+    }
+}

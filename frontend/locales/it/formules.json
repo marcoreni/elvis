@@ -1,0 +1,74 @@
+{
+    "list": {
+        "intro": "Puoi creare dei pacchetti per offrire un unico prezzo per più attività.",
+        "create": "Crea un pacchetto",
+        "columns": {
+            "name": "Nome del pacchetto",
+            "activities": "Attività o famiglie di attività",
+            "actions": "Azioni"
+        },
+        "archivedBadge": "Archiviato",
+        "archiveAction": "Archivia",
+        "unarchiveAction": "Ripristina",
+        "deleteDisabledTitle": "Un pacchetto in uso non può essere eliminato",
+        "delete": {
+            "confirmText": "Vuoi davvero eliminare questo pacchetto?",
+            "successTitle": "Pacchetto eliminato",
+            "successText": "Il pacchetto è stato eliminato con successo",
+            "errorTitle": "Si è verificato un errore durante l'eliminazione del pacchetto"
+        },
+        "archive": {
+            "archivedTitle": "Pacchetto archiviato",
+            "unarchivedTitle": "Pacchetto ripristinato",
+            "archivedText": "Il pacchetto non viene più proposto alle iscrizioni. Le iscrizioni esistenti non sono interessate.",
+            "unarchivedText": "Il pacchetto viene di nuovo proposto alle iscrizioni.",
+            "errorTitle": "Si è verificato un errore durante l'archiviazione del pacchetto"
+        },
+        "fetchError": "Si è verificato un errore durante il recupero dei dati"
+    },
+    "form": {
+        "name": {
+            "label": "Nome del pacchetto"
+        },
+        "description": {
+            "label": "Descrizione"
+        },
+        "activities": {
+            "label": "Attività",
+            "addButton": "Aggiungi un'attività",
+            "help": "Aggiungi le attività o una famiglia di attività che compongono il tuo percorso",
+            "emptyTitle": "Nessuna attività specificata",
+            "emptyAction": "Aggiungi un'attività al pacchetto"
+        },
+        "pricing": {
+            "createButton": "Crea un prezzo",
+            "columns": {
+                "name": "Nome",
+                "amount": "Prezzo in €",
+                "seasons": "Stagioni interessate"
+            },
+            "oneResourceTypeName": "un prezzo",
+            "thisResourceTypeName": "questo prezzo"
+        },
+        "modal": {
+            "title": "Aggiungi attività a un pacchetto",
+            "selectLabel": "Seleziona una famiglia o delle attività",
+            "nbLabel": "Numero di attività da scegliere tra quelle selezionate"
+        },
+        "validation": {
+            "nbActivities": "Inserisci un numero valido maggiore di 0.",
+            "atLeastOnePricing": "Devi aggiungere almeno un prezzo.",
+            "priceNotZero": "Il prezzo non può essere zero."
+        },
+        "submit": {
+            "errorTitleCreate": "Errore di creazione",
+            "errorTitleEdit": "Errore di aggiornamento",
+            "successCreate": "Il pacchetto è stato creato con successo",
+            "successEdit": "Il pacchetto è stato aggiornato con successo",
+            "requestErrorCreate": "Si è verificato un errore durante la creazione del pacchetto",
+            "requestErrorEdit": "Si è verificato un errore durante l'aggiornamento del pacchetto"
+        },
+        "fetchError": "Si è verificato un errore durante il recupero dei dati",
+        "fetchSeasonsError": "Si è verificato un errore durante il recupero delle stagioni o delle categorie di prezzo"
+    }
+}
