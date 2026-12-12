@@ -7,7 +7,8 @@ class SchoolController < ApplicationController
     city = params[:city]
     country_code = params[:countryCode]
 
-    return render json: { zone: nil, academy: nil } if country_code != "FR"
+    french_zone_country = Holidays::SchoolHolidays::FRENCH_ZONE_COUNTRY_CODES.include?(country_code)
+    return render json: { zone: nil, academy: nil } unless french_zone_country
 
     full_address = "#{address} #{postal_code} #{city}"
 

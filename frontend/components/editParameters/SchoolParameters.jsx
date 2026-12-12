@@ -98,7 +98,7 @@ export default function SchoolParameters(props) {
             if (res.ok) {
                 res.json().then((json) => {
                     setAcademy(json.academy);
-                    setZone(json.zone);
+                    setZone(json.zone || "");
                     setPicture(json.picture);
 
                     swal.fire({

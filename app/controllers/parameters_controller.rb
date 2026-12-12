@@ -3,9 +3,6 @@
 require "mimemagic"
 
 class ParametersController < ApplicationController
-  # France and its overseas territories (own ISO codes) share the French holidays-zone system.
-  FRENCH_ZONE_COUNTRY_CODES = %w[FR GF PF GP MQ YT NC RE BL MF PM WF].freeze
-
   before_action :set_base_parameters, only: %i[index]
 
   # pour les plugins, il faudras faire append_before_action :method_name, only: %i[index] afin d'ajouter des catégories/params
@@ -70,7 +67,7 @@ class ParametersController < ApplicationController
       zone = "" if zone == value
     end
 
-    french_zone_country = FRENCH_ZONE_COUNTRY_CODES.include?(school_params["countryCode"])
+    french_zone_country = Holidays::SchoolHolidays::FRENCH_ZONE_COUNTRY_CODES.include?(school_params["countryCode"])
     needs_zone_lookup = zone.empty? || academy.empty?
     address_present = school_params["street"] != "" && school_params["postalCode"] != "" && school_params["city"] != ""
 
@@ -128,11 +125,15 @@ class ParametersController < ApplicationController
       school.address.save!
     end
 
-    set_zone_by_user_param = Parameter.find_or_create_by label: "ZONE_SET_BY_USER", value_type: "boolean"
-    set_zone_by_user_param.value = (params[:zone_set_by_user] == "true").to_s
-    set_zone_by_user_param.save!
+    if french_zone_country
+      set_zone_by_user_param = Parameter.find_or_create_by label: "ZONE_SET_BY_USER", value_type: "boolean"
+      set_zone_by_user_param.value = (params[:zone_set_by_user] == "true").to_s
+      set_zone_by_user_param.save!
+    end
 
-    render json: { zone: zone, academy: academy, picture: school.logo.attached? ? url_for(school.logo) : nil }
+    render json: {
+      zone: school.zone, academy: school.academy, picture: school.logo.attached? ? url_for(school.logo) : nil
+    }
   end
 
   def mails_parameters_edit

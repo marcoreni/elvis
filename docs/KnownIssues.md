@@ -612,11 +612,11 @@ regex doesn't match and the reload silently lands back on the original tab/URL i
 
 ### Native `<select>` elements render with no spacing around the dropdown arrow
 
-E.g. the `schoolHolidaysZoneLabel` select on `/parameters/school` (`SchoolParameters.jsx:402-419`,
+E.g. the `schoolHolidaysZoneLabel` select on `/parameters/school` (`SchoolParameters.jsx:418-435`,
 screenshotted with "guyane" selected): plain `<select className="form-control">` with no Bootstrap
 `custom-select` class, so the native arrow sits flush against the right edge with no padding. Likely
 affects every bare `<select className="form-control">` in the app (several more in this same file:
-`:334`, `:376`, `:511`), not just this one — a global CSS nit tied to the still-pending Bootstrap 4→5
+`:350`, `:392`, `:527`), not just this one — a global CSS nit tied to the still-pending Bootstrap 4→5
 migration rather than a one-off.
 
 ### PaymentHelper's payment-summary path has no formula handling at all

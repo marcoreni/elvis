@@ -977,4 +977,88 @@ describe("SchoolParameters — holidays-zone selects are FR-only", () => {
         expect(body.get("academy")).toBe("");
         expect(body.get("zone_set_by_user")).toBe("false");
     });
+
+    // Round-3 regression: the success handler used to adopt the blank request echo, zeroing the
+    // stored zone; switching back to a French-zone country then showed the editable select.
+    // Backend now returns the persisted zone/academy (string, or null if never set).
+    describe("zone state across a non-French-zone save", () => {
+        const submitAs = async (container, json) => {
+            global.fetch = vi.fn().mockResolvedValue({
+                ok: true,
+                json: () => Promise.resolve(json),
+            });
+            const set = (name, value) =>
+                fireEvent.change(container.querySelector(`[name="${name}"]`), {
+                    target: { value },
+                });
+            set("name", "My School");
+            set("email", "school@example.com");
+            set("contactPhone", "0601020304");
+            set("street", "1 rue de la Paix");
+            set("city", "Paris");
+            set("postalCode", "75001");
+            set("siretRna", "1234567890");
+            fireEvent.submit(container.querySelector("form"));
+            await waitFor(() => expect(swal.fire).toHaveBeenCalledTimes(2));
+        };
+
+        test("a stored zone returned after a BE save still shows the already-set display after switching back to FR", async () => {
+            await i18n.changeLanguage("fr");
+            const { container } = render(
+                <SchoolParameters
+                    {...baseProps}
+                    zone_set_by_user={false}
+                    schoolAddress={{
+                        ...baseProps.schoolAddress,
+                        country: "BE",
+                    }}
+                    school={{
+                        ...baseProps.school,
+                        zone: "B",
+                        academy: "Paris",
+                    }}
+                />
+            );
+
+            await submitAs(container, {
+                zone: "B",
+                academy: "Paris",
+                picture: "z",
+            });
+            fireEvent.change(container.querySelector('[name="countryCode"]'), {
+                target: { value: "FR" },
+            });
+
+            expect(screen.getByText("(Académie : Paris)")).toBeInTheDocument();
+            expect(container.querySelector('select[name="zone"]')).toBeNull();
+        });
+
+        test("a null zone (never set) returned after a BE save shows the editable select after switching back to FR", async () => {
+            await i18n.changeLanguage("fr");
+            const { container } = render(
+                <SchoolParameters
+                    {...baseProps}
+                    zone_set_by_user={false}
+                    schoolAddress={{
+                        ...baseProps.schoolAddress,
+                        country: "BE",
+                    }}
+                    school={{ ...baseProps.school, zone: "", academy: "" }}
+                />
+            );
+
+            await submitAs(container, {
+                zone: null,
+                academy: null,
+                picture: "z",
+            });
+            fireEvent.change(container.querySelector('[name="countryCode"]'), {
+                target: { value: "FR" },
+            });
+
+            expect(
+                container.querySelector('select[name="zone"]')
+            ).toBeInTheDocument();
+        });
+    });
 });
