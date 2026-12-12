@@ -692,11 +692,13 @@ flagging for a deliberate follow-up rather than guessing at it here.
 - `/inscriptions/:id` (`app/views/activities_applications/show.html.erb`): the day, course family,
   schedule, and status fields render with different styling than the rest of the form's fields — a
   visual inconsistency, not yet narrowed down to a specific line.
+
 ## In-app Help Center content (PR #197): known gaps needing a human pass
 
 The old Stonly-hosted KB content was recovered from web archives and rebuilt in-app at `/aide`
-(`config/help_center/{fr,en,it}.yml`, `app/services/help_center.rb`). A few things in the recovered
-content need a human editorial pass, not a code fix:
+(`config/help_center/{fr,en,it}.yml`, `app/services/help_center.rb`).
+
+Known gaps in the recovered content (left for a human pass):
 
 - The source text references menu names that no longer match the app's current navigation (e.g.
   "menu Paiement", "menu Communauté") — the underlying features still exist, but under renamed/moved
