@@ -1,0 +1,538 @@
+{
+    "list": {
+        "actions": {
+            "exportCsv": "Esporta in CSV",
+            "mergeDuplicates": "Unisci i duplicati",
+            "sendConfirmationMail": "Invia email di conferma",
+            "deleteSelected": "Elimina l'utente selezionato"
+        },
+        "table": {
+            "headers": {
+                "role": "Ruolo",
+                "accountType": "Tipo di account",
+                "lastName": "Cognome",
+                "firstName": "Nome",
+                "birthday": "Data di nascita",
+                "actions": "Azioni"
+            },
+            "roleBadges": {
+                "admin": "Amministratore",
+                "teacher": "Insegnante",
+                "student": "Studente",
+                "member": "Socio",
+                "user": "Utente"
+            },
+            "roleFilter": {
+                "all": "Tutti gli utenti",
+                "adherent": "Soci",
+                "admin": "Amministratori",
+                "user": "Altri",
+                "student": "Studenti",
+                "teacher": "Insegnanti"
+            },
+            "accountTypeFilter": {
+                "all": "Tutti gli account",
+                "main": "Account principali",
+                "attached": "Account collegati"
+            },
+            "accountType": {
+                "attached": "Collegato",
+                "main": "Principale"
+            },
+            "actionsCell": {
+                "planning": "Planning",
+                "payments": "Pagamenti",
+                "attachments": "Account collegati"
+            }
+        },
+        "totalCount_one": "{{count}} utente in totale",
+        "totalCount_other": "{{count}} utenti in totale",
+        "csvExport": {
+            "generatingTitle": "Generazione del file CSV",
+            "pleaseWait": "Attendere prego...",
+            "errorTitle": "Si è verificato un errore",
+            "errorText": "Riprova più tardi",
+            "ok": "Ok"
+        },
+        "confirmationMail": {
+            "alreadyConfirmedTitleAll": "Tutti gli utenti hanno già confermato il proprio account",
+            "alreadyConfirmedTitleSelected": "Tutti gli utenti selezionati hanno già confermato il proprio account",
+            "sentTitle": "I seguenti utenti hanno ricevuto un'email di conferma:",
+            "errorTitle": "Si è verificato un errore",
+            "ok": "Ok"
+        },
+        "deleteUser": {
+            "titleSingle": "Elimina l'utente selezionato",
+            "titleMultiple": "Elimina gli utenti selezionati",
+            "bodySingle": "Verranno eliminati l'utente, i suoi legami familiari e la sua adesione. Sei sicuro?",
+            "bodyMultiple": "Verranno eliminati gli utenti, i loro legami familiari e le loro adesioni. Sei sicuro?",
+            "note": "Gli account collegati verranno scollegati e riceveranno un'email per creare una password (se la loro email è diversa da quella di questo account).",
+            "confirmButton": "Sì, elimina",
+            "cancelButton": "Annulla",
+            "successMessage_one": "{{count}} utente eliminato con successo.",
+            "successMessage_other": "{{count}} utenti eliminati con successo.",
+            "errorCountMessage_one": "{{count}} errore riscontrato.",
+            "errorCountMessage_other": "{{count}} errori riscontrati.",
+            "doneTitle": "Eliminazione completata",
+            "ok": "Ok",
+            "bulkErrorTitle": "Errore",
+            "bulkErrorText": "Si è verificato un errore durante l'eliminazione multipla."
+        }
+    },
+    "edit": {
+        "title": "Modifica del profilo:",
+        "tabs": {
+            "coordinates": "Dati di contatto",
+            "evaluations": "Valutazioni",
+            "roles": "Ruoli"
+        },
+        "errorTitle": "Errore!"
+    },
+    "consent": {
+        "newsletter": "Autorizzo {{schoolName}} a tenermi aggiornato sulle sue attività tramite newsletter.",
+        "imageRight": "Autorizzo {{schoolName}} a utilizzare la mia immagine sui suoi vari mezzi di comunicazione (sito web, moduli vari, social network, comunicati stampa, newsletter), unicamente al fine di promuovere la pratica musicale.",
+        "gdpr": "Acconsento al trattamento dei miei dati personali per le finalità legate al funzionamento della piattaforma, come descritto nell'<cgu>informativa sulla privacy e sul trattamento dei dati personali di {{schoolName}}</cgu>"
+    },
+    "handicapInfos": {
+        "title": "Informazioni aggiuntive",
+        "placeholder": "Informazioni importanti da comunicare al personale che segue la persona iscritta alle attività."
+    },
+    "payers": {
+        "title": "Paganti"
+    },
+    "selectSameAs": {
+        "label": "Uguale a",
+        "none": "Nessuno"
+    },
+    "resendEmail": {
+        "errorTitle": "Errore",
+        "alreadyConfigured": "Account già configurato",
+        "sentTitle": "Email inviata",
+        "sentText": "È stata inviata un'email di conferma all'utente.",
+        "errorText": "Si è verificato un errore durante l'invio dell'email.",
+        "button": "Reinvia l'email di conferma"
+    },
+    "userForm": {
+        "personalInfoOf": "Informazioni personali di {{name}}",
+        "fields": {
+            "civility": "Titolo",
+            "lastName": "Cognome",
+            "firstName": "Nome",
+            "birthday": "Data di nascita",
+            "nationalId": "Codice fiscale",
+            "organization": "Organizzazione",
+            "email": "Email",
+            "sex": "Sesso",
+            "phone": "Telefono",
+            "phoneType": "Tipo",
+            "address": "Indirizzo",
+            "postcode": "CAP",
+            "city": "Città"
+        },
+        "genders": {
+            "F": "Sig.ra",
+            "M": "Sig.",
+            "A": "Altro"
+        },
+        "sexes": {
+            "F": "Femmina",
+            "M": "Maschio",
+            "A": "Altro"
+        },
+        "phoneTypes": {
+            "portable": "Cellulare",
+            "domicile": "Casa",
+            "travail": "Lavoro"
+        },
+        "contactRepresentsOrg": "Questo contatto rappresenta l'organizzazione",
+        "personalCoordinates": "Dati di contatto personali del richiedente",
+        "addAddress": "Aggiungi un indirizzo",
+        "addPhone": "Aggiungi un telefono",
+        "newStudent": {
+            "title": "Crea un nuovo utente",
+            "sendConfirmation": "Inviare un'email di conferma?"
+        },
+        "redirectToLogin": "Reindirizzami alla pagina di accesso",
+        "noPayer": {
+            "title": "<h5>Nessun pagante dichiarato per {{student}}</h5>",
+            "bodyHtml": "<p>{{student}}, se sei tu il pagante, spunta la casella<br/><b>\"Lo studente è anche il pagante\"</b><br/><br/>Se paghi per {{payer}}, indicalo nel tuo profilo modificando il legame familiare.<br/><br/></p>",
+            "confirm": "Vai alla pagina del profilo di {{payer}}",
+            "cancel": "Torna alla richiesta di iscrizione"
+        },
+        "identityMismatch": "La combinazione cognome / nome / data di nascita deve essere identica",
+        "addContact": "Aggiungi un contatto"
+    },
+    "organizationModal": {
+        "created": "Organizzazione creata",
+        "errorTitle": "Si è verificato un errore",
+        "errFieldEmpty": "Questo campo non può essere vuoto",
+        "errRegNumber": "Il numero SIRET deve contenere 14 cifre. Il numero RNA deve iniziare con W seguito da 9 cifre.",
+        "errTaxId": "La partita IVA deve iniziare con FR seguito da 11 cifre.",
+        "createTooltip": "Crea un'organizzazione",
+        "title": "Crea un'organizzazione",
+        "name": "Nome dell'organizzazione",
+        "regNumber": "Numero SIRET o RNA",
+        "vatSubject": "Soggetta a IVA?",
+        "vatNumber": "Partita IVA",
+        "submit": "Crea l'organizzazione"
+    },
+    "handleFamilyMember": {
+        "errorAdd": "<h5>Si è verificato un errore, <b>{{member}}</b> non è stato aggiunto alla famiglia di {{user}}.</h5>",
+        "linkModified": "<h5>Il legame familiare tra <b>{{member}}</b> e <b>{{user}}</b> è stato modificato.</h5>",
+        "linkAdded": "<h5>L'utente <b>{{member}}</b> è stato aggiunto alla famiglia di {{user}}.</h5>",
+        "deleteTitle": "<h5>Vuoi eliminare questo legame familiare?</h5>",
+        "deleteBody": "<p>Il legame familiare tra <b>{{member}}</b> e <b>{{user}}</b> verrà eliminato definitivamente</p>",
+        "deleteConfirm": "<i class=\"fas fa-trash\"></i> Elimina il legame familiare",
+        "deleteCancel": "<i class=\"fas fa-ban\"></i> Annulla",
+        "errorTitle": "Si è verificato un errore",
+        "errorHtml": "errore: {{error}}",
+        "addTooltip": "Aggiungi un membro alla famiglia",
+        "addButton": "Aggiungi un nuovo membro",
+        "editTooltip": "Modifica il legame familiare",
+        "deleteTooltip": "Elimina il legame familiare",
+        "linkFromTo": "Legame da {{user}} a {{member}}",
+        "creatingLink": "Creazione del legame familiare dal punto di vista di {{user}}"
+    },
+    "contactForm": {
+        "familyLink": "Legame familiare",
+        "is": "è",
+        "of": "di",
+        "changeRelationDirection": "Puoi cambiare la direzione della relazione",
+        "matchesFound": "Abbiamo trovato profili corrispondenti alle informazioni inserite",
+        "matchLine": "nato il {{date}}, socio n. {{number}}",
+        "noMatchTitle": "Nessun profilo esistente trovato con questi dati.",
+        "noMatchLine1": "Se l'utente è già registrato, verifica di aver inserito i dati corretti.",
+        "noMatchLine2": "Altrimenti <em>continua con l'inserimento</em>.",
+        "continueEntry": "Continua l'inserimento",
+        "useThisProfile": "Usa questo profilo",
+        "relationWith": "Relazione con {{name}}",
+        "isPayingFor": "{{a}} paga per {{b}}",
+        "isLegalReferent": "{{a}} è il tutore legale di {{b}}",
+        "isToCall": "{{a}} è la prima persona da contattare per {{b}}",
+        "isAccompanying": "{{a}} accompagna {{b}} a scuola"
+    },
+    "familyLinks": {
+        "père": "Padre",
+        "mère": "Madre",
+        "grand-père": "Nonno",
+        "grand-mère": "Nonna",
+        "frère": "Fratello",
+        "soeur": "Sorella",
+        "enfant": "Figlio/a",
+        "petit-enfant": "Nipote",
+        "époux": "Coniuge",
+        "autre": "Altro"
+    },
+    "wizardContactForm": {
+        "userFound": "Utente trovato:",
+        "bornOn": "nato il {{date}},",
+        "alreadyExists": "esiste già nel database",
+        "notAttached": "ma non è collegato al tuo account.",
+        "contactSchool": "Contatta la scuola per collegarlo."
+    },
+    "absences": {
+        "viewGlobal": "Vedi nel monitoraggio globale",
+        "kpi": {
+            "total": "Assenze totali",
+            "totalSub": "nel periodo",
+            "justified": "Giustificate",
+            "unjustified": "Non giustificate",
+            "pctOfTotal": "{{pct}}% del totale"
+        },
+        "filters": {
+            "season": "Stagione",
+            "type": "Tipo di assenza",
+            "course": "Corso",
+            "search": "Cerca",
+            "searchPlaceholder": "Cerca nelle note..."
+        },
+        "typeOptions": {
+            "all": "Tutte"
+        },
+        "badge": {
+            "justified": "Giustificata",
+            "unjustified": "Non giustificata"
+        },
+        "export": "Esporta",
+        "columns": {
+            "date": "Data",
+            "course": "Corso",
+            "teacher": "Insegnante",
+            "type": "Tipo di assenza",
+            "remark": "Nota"
+        },
+        "loading": "Caricamento…",
+        "empty": "Nessuna assenza per questi criteri.",
+        "rowsPerPage": "Righe per pagina",
+        "remarkPlaceholder": "Aggiungi una nota…",
+        "toast": {
+            "savedTitle": "Salvato!",
+            "savedText": "La nota è stata salvata.",
+            "errorTitle": "Errore",
+            "errorText": "Impossibile salvare la nota."
+        }
+    },
+    "personalInfos": {
+        "addressN": "Indirizzo {{n}}: {{address}}",
+        "street": "Via",
+        "department": "Dipartimento",
+        "existingAddresses": "Indirizzi esistenti:",
+        "existingUsersClickToSelect": "Utenti esistenti (clicca per selezionare):",
+        "yearsOld": "{{n}} anni",
+        "selectSex": "Seleziona il sesso",
+        "selectPhoneType": "Seleziona un tipo",
+        "contact": "Contatto",
+        "ofLegalGuardian": "del tutore legale",
+        "phones": "Telefono/i",
+        "levels": {
+            "unspecifiedSeason": "Non specificato",
+            "canContinue": "Può continuare",
+            "chooseLevel": "Scegli un livello",
+            "activity": "ATTIVITÀ",
+            "level": "LIVELLO"
+        }
+    },
+    "roles": {
+        "successTitle": "Operazione riuscita",
+        "lessonsDeleted": "Le prossime lezioni sono state eliminate",
+        "ok": "Ok",
+        "errorTitle": "Si è verificato un errore",
+        "courseLine": "Corso {{label}} il {{day}} dalle {{start}} alle {{end}}",
+        "coursesListIntro": "Le {{n}} lezioni fanno parte dei seguenti corsi:",
+        "coursesToReplace": "Elenco dei corsi da coprire",
+        "hasUpcomingLessons": "Questo insegnante ha {{n}} lezioni in programma nel planning.<br/>Cosa vuoi fare?",
+        "deleteThem": "Eliminale",
+        "cancelAndView": "Annulla e visualizza le lezioni"
+    },
+    "passwordReset": {
+        "emailFallback": "no@address.found",
+        "greeting": "<h5>Ciao <b>{{name}}</b></h5>",
+        "emailSentInfo": "<p>Verrà inviata un'email all'indirizzo <br/><b>{{email}}</b><br/>Sarai reindirizzato alla pagina di accesso</p>",
+        "redirection": "Reindirizzamento in corso",
+        "uniquenessError": "Cognome - nome - data di nascita devono corrispondere a un utente",
+        "required": "Obbligatorio",
+        "formTitle": "Reimposta tramite cognome - nome - data di nascita",
+        "firstNamePlaceholder": "il tuo nome",
+        "lastNamePlaceholder": "il tuo cognome",
+        "birthdayPlaceholder": "gg/mm/aaaa",
+        "submit": "Invia un'email di recupero",
+        "btn": {
+            "emailSent": "Email inviata!",
+            "emailSendError": "Errore durante l'invio dell'email.",
+            "errorTitle": "Errore",
+            "linkGenError": "Errore durante la generazione del link",
+            "userInfoError": "Impossibile recuperare le informazioni dell'utente",
+            "successTitle": "Operazione riuscita",
+            "genericError": "Si è verificato un errore.",
+            "resetLinkTitle": "Link di reimpostazione",
+            "sendByMail": "Invia per email",
+            "copy": "Copia",
+            "linkCopied": "Link copiato!",
+            "copyError": "Errore durante la copia"
+        }
+    },
+    "detachAccount": {
+        "notFound": "Impossibile trovare l'utente",
+        "success": "L'account è stato scollegato",
+        "errorTitle": "Errore",
+        "genericError": "Si è verificato un errore",
+        "detach": "Scollega",
+        "contentLabel": "Scollega l'account",
+        "question": "Vuoi scollegare l'utente {{name}}?",
+        "explanation1": "Diventerà indipendente, cioè potrà accedere e gestire il proprio account. Potrai comunque gestire il suo account creando un legame familiare con lui.",
+        "explanation2": "Per scollegare un account, devi aggiungervi un indirizzo email (se non ne ha già uno). Il link per accedere verrà inviato a questo indirizzo. NB: questa nuova email non deve essere già assegnata a un altro utente.",
+        "emailLabel": "email",
+        "sendNotification": "Invia l'email di notifica"
+    },
+    "attachAccount": {
+        "memberNumber": "Socio n. {{number}}",
+        "emailMayBeEmpty": "email (può essere vuota):",
+        "emailPlaceholder": "email",
+        "selectParentAccount": "Seleziona l'account genitore a cui associare gli utenti",
+        "confirmText": "Vuoi davvero collegare questi utenti all'account genitore? La password degli account collegati verrà rimossa. Non potranno quindi più accedere.",
+        "successTitle": "Account collegati",
+        "successText": "Gli account sono stati collegati",
+        "errorTitle": "Errore",
+        "errorText": "Si è verificato un errore durante il collegamento degli account",
+        "associateUsers": "Associa gli utenti all'account genitore ({{name}})",
+        "selectedUsers": "Utenti selezionati",
+        "attachAccounts": "Collega gli account"
+    },
+    "adhesion": {
+        "chooseStudent": "Scegli questo studente",
+        "membershipFor": "Adesione di {{name}}",
+        "validityStartDate": "Data di inizio validità"
+    },
+    "importCsv": {
+        "stepsIntro": "Per effettuare l'importazione, ecco i passaggi da seguire:",
+        "step1Title": "Scarica il nostro file CSV modello",
+        "step1Body": "Ti basta compilare le varie colonne per importare i dati in Elvis. Il file CSV è già compilato con degli esempi per farti capire come completarlo correttamente. Puoi eliminarli, sono solo esempi.",
+        "downloadTemplate": "Scarica il file CSV modello",
+        "step2Title": "Compila le celle del tuo file CSV",
+        "step2IntroPrefix": "Aggiungi le persone che vuoi importare. Prima di iniziare, ecco la regola d'oro: ",
+        "step2GoldRule": "1 riga = 1 persona",
+        "step2RequiredPrefix": "I campi obbligatori sono: ",
+        "step2RequiredFields": "cognome, nome, email e data di nascita",
+        "step2Roles": "I ruoli corrispondono all'account di insegnante o di amministratore. Se vuoi aggiungere insegnanti o amministratori, indicalo nella colonna \"Ruolo\". Le interfacce saranno diverse a seconda di questi ruoli.",
+        "step3Title": "Importa il tuo file CSV",
+        "step3Body": "Scegli il file CSV che hai compilato in precedenza.",
+        "chooseFile": "Scegli un file",
+        "change": "Cambia",
+        "remove": "Rimuovi",
+        "import": "Importa",
+        "importedAlert_one": "Il file è stato importato con successo ({{count}} utente)",
+        "importedAlert_other": "Il file è stato importato con successo ({{count}} utenti)",
+        "warning": "Attenzione",
+        "fixAndRetry": "Modifica il file e riprova.",
+        "rowNumberSingle": "Riga {{lines}}: ",
+        "rowNumberMultiple": "Righe {{lines}}: ",
+        "successTitle": "Ben fatto!",
+        "successBody": "<p>Tutta la tua comunità è stata importata</p><p>Sarai reindirizzato all'elenco dei tuoi soci</p>",
+        "errorTitle": "Errore",
+        "errorBody": "<p>Si è verificato un errore durante l'importazione. Riprova.</p>"
+    },
+    "userAttach": {
+        "searchPrompt": "Cerca gli account da collegare",
+        "noResults": "Nessun risultato trovato",
+        "alreadyAttachedHtml": "<h3><b>{{name}}</b> è già collegato a <b>{{referent}}</b><br><br>Vuoi collegarlo invece a<br><b>{{target}}</b>?</h3>",
+        "confirmAttachHtml": "<h3>Vuoi collegare<br><br><b>{{name}}</b><br><br>a<br><br><b>{{target}}</b>?</h3>",
+        "hasAttachedTitle": "Questo utente ha degli account collegati",
+        "confirmAttachWithListHtml": "<h3>Vuoi collegare<br><br><b>{{name}}</b> insieme a:<br>{{list}}<br><br>a<br><br><b>{{target}}</b>?</h3>",
+        "attachSuccess": "Account collegati con successo",
+        "attachError": "Si è verificato un errore durante l'invio dei dati:",
+        "attachedAccountsTitle": "Account collegati",
+        "noAttachedAccounts": "Questo utente non ha account collegati",
+        "attachAccountsTitle": "Collega account",
+        "currentAccount": "Account corrente",
+        "alreadyAttachedToCurrent": "Già collegato all'account corrente",
+        "attach": "Collega"
+    },
+    "adhesionList": {
+        "confirmReminder": "Inviare un'email di promemoria?",
+        "yes": "Sì!",
+        "successTitle": "Operazione riuscita",
+        "reminderSent": "Promemoria inviato",
+        "confirmDelete": "Sei sicuro di voler eliminare questa adesione?",
+        "deleted": "Eliminata con successo",
+        "notSpecified": "Non specificato",
+        "soonExpired": "In scadenza",
+        "expiresInDays_one": "Scade tra {{count}} giorno",
+        "expiresInDays_other": "Scade tra {{count}} giorni",
+        "totalCount_one": "{{count}} adesione in totale",
+        "totalCount_other": "{{count}} adesioni in totale",
+        "columns": {
+            "startDate": "Data di inizio",
+            "endDate": "Data di fine",
+            "price": "Prezzo dell'adesione",
+            "lastReminder": "Ultimo promemoria"
+        }
+    },
+    "absencesTracking": {
+        "title": "Monitoraggio delle assenze",
+        "subtitle": "Vista globale delle assenze degli studenti",
+        "export": "Esporta",
+        "filters": {
+            "season": "Stagione",
+            "periodFrom": "Periodo — dal",
+            "periodTo": "Periodo — al",
+            "teacher": "Insegnante",
+            "day": "Giorno",
+            "course": "Corso / attività",
+            "type": "Tipo di assenza",
+            "all": "Tutte",
+            "unjustified": "Non giustificate",
+            "justified": "Giustificate",
+            "reset": "Reimposta"
+        },
+        "days": {
+            "monday": "Lunedì",
+            "tuesday": "Martedì",
+            "wednesday": "Mercoledì",
+            "thursday": "Giovedì",
+            "friday": "Venerdì",
+            "saturday": "Sabato",
+            "sunday": "Domenica"
+        },
+        "kpi": {
+            "total": "Assenze totali",
+            "totalSub": "Nel periodo",
+            "students": "Studenti coinvolti",
+            "studentsSub": "{{pct}}% degli studenti iscritti",
+            "unjustified": "Non giustificate da gestire",
+            "unjustifiedSub": "{{pct}}% del totale"
+        },
+        "table": {
+            "student": "Studente",
+            "count": "N. di assenze",
+            "lastAbsence": "Ultima assenza",
+            "type": "Tipo",
+            "remark": "Nota",
+            "action": "Azione"
+        },
+        "loading": "Caricamento…",
+        "empty": "Nessuna assenza per questi criteri.",
+        "groupCount_one": "{{name}} — {{count}} assenza",
+        "groupCount_other": "{{name}} — {{count}} assenze",
+        "badge": {
+            "justified": "Giustificata",
+            "unjustified": "Non giustificata"
+        },
+        "view": "Vedi",
+        "none": "—",
+        "panel": {
+            "memberNumber": "Socio n. {{number}}",
+            "studentPill": "Studente",
+            "memberPill": "Socio",
+            "totalAbsences": "Assenze totali",
+            "unjustified": "Non giustificate",
+            "justified": "Giustificate",
+            "recentAbsences": "Assenze recenti",
+            "viewStudentSheet": "Vedi la scheda dello studente",
+            "exportHistory": "Esporta la cronologia"
+        },
+        "csv": {
+            "teacher": "Insegnante",
+            "day": "Giorno",
+            "course": "Corso / attività",
+            "student": "Studente",
+            "memberNumber": "Socio n.",
+            "date": "Data",
+            "type": "Tipo",
+            "remark": "Nota",
+            "justified": "Giustificata",
+            "unjustified": "Non giustificata"
+        }
+    },
+    "mergeUsers": {
+        "switchDelete": "Elimina il vecchio utente (rosso)",
+        "switchKeep": "Mantieni il vecchio utente (rosso)",
+        "keepNewUserData": "Mantieni tutti i dati di base * del nuovo utente (blu)",
+        "keepOldUserData": "Mantieni tutti i dati di base * del vecchio utente (rosso)",
+        "selectOldUserData": "Seleziona i dati di base * del vecchio utente da mantenere.",
+        "fields": {
+            "firstName": "Nome",
+            "lastName": "Cognome",
+            "email": "Email",
+            "birthday": "Data di nascita",
+            "address": "Indirizzo",
+            "teacherRole": "Ruolo di insegnante"
+        },
+        "footnoteLine1": "* base = tutti i dati contenuti direttamente in un utente (cognome, nome, email, indirizzo, data di nascita).",
+        "footnoteLine2": "Qualunque sia la scelta, i dati collegati verranno trasferiti (legami familiari, pagamenti, corsi, ecc.)",
+        "confirmTitle": "Unire i due utenti selezionati?",
+        "confirmDeleteText": "L'utente in rosso verrà eliminato.",
+        "yes": "sì",
+        "no": "no",
+        "successTitle": "Unione completata",
+        "errorTitle": "Si è verificato un errore.",
+        "ok": "Ok",
+        "search": {
+            "title": "Cerca utenti",
+            "lastName": "Cognome",
+            "firstName": "Nome",
+            "results": "Risultati",
+            "bornOn": "nato il {{date}}, socio n. {{number}}",
+            "reset": "Reimposta"
+        }
+    }
+}

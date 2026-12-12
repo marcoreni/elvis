@@ -1,0 +1,272 @@
+{
+    "actions": {
+        "save": "Salva",
+        "cancel": "Annulla",
+        "delete": "Elimina",
+        "validate": "Invia",
+        "confirm": "Conferma",
+        "send": "Invia",
+        "add": "Aggiungi",
+        "create": "Crea",
+        "edit": "Modifica",
+        "update": "Aggiorna",
+        "close": "Chiudi"
+    },
+    "loading": "Caricamento...",
+    "questionnaireModal": {
+        "loading": "Caricamento della scheda...",
+        "defaultTitle": "Questionario:"
+    },
+    "tabs": {
+        "incomplete": "Questa scheda non è completamente compilata"
+    },
+    "dragAndDrop": {
+        "invalidType": "Tipo di file non consentito",
+        "tooManyFiles": "È consentito un solo file",
+        "selectButton": "Seleziona",
+        "currentDocument": "Documento attuale:",
+        "none": "nessuno",
+        "imageAlt": "impossibile caricare l'immagine"
+    },
+    "confirm": {
+        "sure": "Sei sicuro?"
+    },
+    "reactTable": {
+        "previousText": "Precedente",
+        "nextText": "Successivo",
+        "loadingText": "Caricamento...",
+        "noDataText": "Nessun dato",
+        "pageText": "Pagina",
+        "ofText": "di",
+        "rowsText": "risultati"
+    },
+    "baseDataTable": {
+        "updateTitle": "Aggiorna {{name}}",
+        "createTitle": "Crea {{name}}",
+        "deleteTitle": "Elimina {{name}}",
+        "defaultResource": "questo elemento",
+        "deleteQuestion": "Vuoi davvero eliminare {{name}}: {{label}}?",
+        "loadError": "Si è verificato un errore durante il caricamento dei dati.",
+        "itemNotFound": "Impossibile trovare l'elemento nell'elenco.",
+        "fullScreenTooltip": "Mostra la tabella a schermo intero",
+        "resultsCount_one": "{{count}} risultato",
+        "resultsCount_other": "{{count}} risultati"
+    },
+    "itemFormModal": {
+        "updateTitleFallback": "Aggiorna",
+        "createTitleFallback": "Crea",
+        "saveButton": "Salva",
+        "errorsHeading": "Errore/i:"
+    },
+    "deleteItemModal": {
+        "titleFallback": "Eliminazione",
+        "questionFallback": "Vuoi davvero eliminare questo elemento?",
+        "genericError": "Si è verificato un errore durante l'eliminazione."
+    },
+    "weekdays": [
+        "Domenica",
+        "Lunedì",
+        "Martedì",
+        "Mercoledì",
+        "Giovedì",
+        "Venerdì",
+        "Sabato"
+    ],
+    "months": [
+        "Gennaio",
+        "Febbraio",
+        "Marzo",
+        "Aprile",
+        "Maggio",
+        "Giugno",
+        "Luglio",
+        "Agosto",
+        "Settembre",
+        "Ottobre",
+        "Novembre",
+        "Dicembre"
+    ],
+    "messages": {
+        "noAnswer": "NESSUNA RISPOSTA",
+        "errMinLength": "Questo campo deve contenere almeno {{length}} caratteri",
+        "errExactLength": "Questo campo deve contenere esattamente {{length}} caratteri",
+        "errStartsWith": "Questo campo non ha il prefisso corretto",
+        "errRequired": "Questa informazione è obbligatoria.",
+        "errIsInvalid": "Sono stati rilevati errori di inserimento. Controlla le informazioni fornite.",
+        "errIsInvalidId": "La combinazione cognome - nome - data di nascita è già in uso: hai già un account presso di noi. Accedi al tuo spazio personale ",
+        "errAgreementGdpr": "Per continuare l'iscrizione, devi acconsentire alla raccolta dei tuoi dati personali.",
+        "errAgreementImageRight": "Per continuare l'iscrizione, devi autorizzarci a utilizzare la tua immagine.",
+        "errMustHavePayer": "Deve essere indicato un pagante.",
+        "errMustCheckRules": "Per continuare, devi accettare il regolamento interno",
+        "errPhoneFormat": "Il numero di telefono non è valido.",
+        "errAtLeastOnePhone": "Per continuare l'iscrizione, devi indicare almeno un numero di telefono.",
+        "errAtLeastOneAddress": "Per continuare l'iscrizione, devi indicare almeno un indirizzo postale.",
+        "errPostalCode": "Il CAP non è valido.",
+        "errMustSelectUser": "Seleziona un utente prima di continuare.",
+        "errMustChooseSlot": "Scegli una fascia oraria prima di continuare.",
+        "errMustChooseActivity": "Scegli un'attività prima di continuare.",
+        "errMustChooseTeacher": "Scegli un insegnante prima di continuare.",
+        "errMustChooseRoom": "Scegli una sala prima di continuare.",
+        "errNegativeDateRange": "Le date di inizio e fine indicate non sono valide.",
+        "errNegativeHourRange": "Gli orari di inizio e fine indicati non sono validi.",
+        "errDataMissing": "Impossibile continuare: mancano dati obbligatori.",
+        "errInvalidAge": "La data di nascita non può essere nel futuro.",
+        "errInvalidNN": "Il numero di registro nazionale non è valido.",
+        "errInvalidEmail": "L'indirizzo email inserito non è valido.",
+        "errLinksMissing": "Devi indicare il legame di parentela per ogni familiare.",
+        "errIntervalIntegrity": "L'inizio deve essere precedente alla fine",
+        "errOrdGte": "Il valore deve essere maggiore o uguale a {{mark}}",
+        "errOrdGt": "Il valore deve essere maggiore di {{mark}}",
+        "errOrdLte": "Il valore deve essere minore o uguale a {{mark}}",
+        "errOrdLt": "Il valore deve essere minore di {{mark}}",
+        "errMustCheckConsent": "Devi dare il tuo consenso per continuare.",
+        "errMustRespond": "Devi rispondere per continuare.",
+        "errMustSelectPrice": "Seleziona una tariffa o elimina la riga.",
+        "errCannotDuplicatePrice": "Non puoi aggiungere due volte lo stesso prodotto con la stessa tariffa.",
+        "errMustSelectPaymentTerms": "Seleziona le condizioni di pagamento."
+    },
+    "apiErrors": {
+        "default": "Si è verificato un errore durante il recupero dei dati",
+        "errIntervalValidated": "Questa fascia oraria è già stata convalidata.",
+        "errIntervalCreationFailed": "Impossibile aggiungere la fascia oraria. Esistono già una o più fasce in questo intervallo di tempo.",
+        "errIntervalCreationPartial": "Le fasce orarie sono state create solo in parte a causa di conflitti con il planning.",
+        "errIntervalBounds": "La fascia oraria indicata non è valida. L'orario di inizio deve essere precedente a quello di fine.",
+        "errIntervalNotFound": "Impossibile eliminare questa fascia oraria. È già stata convalidata o eliminata da un membro dello staff.",
+        "errGroupNameExists": "Il gruppo esiste già per questa stagione e questo insegnante.",
+        "errGroupNameEmpty": "Il nome del gruppo non può essere vuoto.",
+        "errEvaluationIntervalAlreadyTaken": "Questa fascia oraria di valutazione è già occupata, scegline un'altra.",
+        "unexpectedTitle": "Ops... si è verificato un errore",
+        "unexpectedWithMessage": "{{message}} ({{code}})",
+        "unexpectedWithCode": "Contatta l'amministratore del sito per maggiori informazioni e comunicagli il seguente codice: {{code}}"
+    },
+    "kindsLabel": {
+        "availability": "Disponibilità",
+        "lesson": "Corso",
+        "evaluation": "Valutazione",
+        "option": "Opzione"
+    },
+    "preApplicationActionLabels": {
+        "new": "Nuova iscrizione",
+        "renew": "Rinnovo",
+        "change": "Modifica",
+        "stop": "Interruzione",
+        "pursueChildhood": "Prosecuzione da Kids",
+        "cham": "Iscrizione CHAM"
+    },
+    "recurrenceTypes": {
+        "daily": "Ogni giorno",
+        "weekly": "Ogni settimana",
+        "biweekly": "Ogni due settimane",
+        "monthly": "Ogni mese",
+        "bimonthly": "Ogni due mesi",
+        "yearly": "Ogni anno"
+    },
+    "yesNo": {
+        "yes": "Sì",
+        "no": "No"
+    },
+    "userWithInfos": {
+        "profile": "Profilo",
+        "payments": "Pagamenti",
+        "email": "Email",
+        "phones": "Telefono/i",
+        "none": "Nessuno",
+        "family": "Famiglia",
+        "toCallFirst": "Da contattare per primo",
+        "payer": "Pagante",
+        "legalGuardian": "Tutore legale"
+    },
+    "listPreferences": {
+        "title": "Preferenze elenco",
+        "enabled": "Attivato",
+        "disabled": "Disattivato",
+        "reset": "Reimposta"
+    },
+    "imageManager": {
+        "missingImageAlt": "immagine mancante",
+        "deleteImage": "Elimina l'immagine",
+        "chooseImage": "Scegli un'immagine",
+        "change": "Cambia"
+    },
+    "dateFilter": {
+        "year": "Anno",
+        "month": "Mese",
+        "day": "Giorno"
+    },
+    "jobProgress": {
+        "errorTitle": "Errore",
+        "inProgress": "In corso",
+        "completed": "Completato",
+        "failed": "Non riuscito",
+        "errorCount_one": "{{count}} errore…",
+        "errorCount_other": "{{count}} errori…",
+        "errorLine": "Riga: {{line}}, messaggio: {{message}}"
+    },
+    "userAvatar": {
+        "alt": "avatar"
+    },
+    "passwordInput": {
+        "minChars": "(minimo {{n}} caratteri)"
+    },
+    "removeComponent": {
+        "successTitle": "Operazione riuscita",
+        "successMessage": "Eliminazione completata. La pagina verrà ricaricata alla chiusura di questo messaggio",
+        "errorTitle": "Errore",
+        "errorMessage": "Qualcosa è andato storto",
+        "confirmTitle": "Sei sicuro di voler eliminare questo elemento?"
+    },
+    "commentSection": {
+        "title": "Commenti",
+        "addComment": "Aggiungi un commento",
+        "addCommentTitle": "Aggiungi un commento",
+        "editCommentTitle": "Modifica un commento",
+        "save": "Salva",
+        "byOn": "di {{first}} {{last}} il {{date}}",
+        "modifiedOn": "Modificato il {{date}}",
+        "unknownUser": "utente",
+        "unknownLast": "sconosciuto",
+        "needSchedule": "Per lasciare commenti è necessario creare un piano di pagamento."
+    },
+    "omnisearch": {
+        "search": "Cerca",
+        "searchNoun": "Ricerca",
+        "closeSearchForm": "Chiudi il modulo di ricerca",
+        "foundTotal_one": "{{count}} trovato in totale",
+        "foundTotal_other": "{{count}} trovati in totale",
+        "roomWithFloor": "{{name}} (piano: {{floor}})",
+        "kinds": {
+            "user": "Utente",
+            "activity": "Attività",
+            "application": "Richiesta di iscrizione",
+            "adhesion": "Tesseramento",
+            "room": "Sala",
+            "practiceRoom": "Sala prove"
+        }
+    },
+    "selectMultiple": {
+        "confirmClearAll": "Sei sicuro di voler rimuovere tutto: {{title}}?",
+        "addAllLabel": "Aggiungi tutto: {{title}}"
+    },
+    "richTextEditor": {
+        "toolbarLabel": "Barra di formattazione",
+        "headingLevelLabel": "Livello del titolo",
+        "normal": "Normale",
+        "bold": "Grassetto",
+        "italic": "Corsivo",
+        "underline": "Sottolineato",
+        "strikethrough": "Barrato",
+        "blockquote": "Citazione",
+        "bulletList": "Elenco puntato",
+        "orderedList": "Elenco numerato",
+        "indent": "Aumenta rientro",
+        "outdent": "Riduci rientro",
+        "link": "Link",
+        "unlink": "Rimuovi link",
+        "linkUrlLabel": "URL del link",
+        "linkUrlPlaceholder": "https://...",
+        "apply": "Applica",
+        "emoji": "Emoji",
+        "emojiPickerLabel": "Selettore emoji",
+        "insertEmoji": "Inserisci {{emoji}}"
+    }
+}
