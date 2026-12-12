@@ -254,8 +254,49 @@ categories:
               - "Cliquez sur le menu Paiement puis sur Paramétrage, onglet \"Modalités de paiement\". Cochez la case \"Afficher les modalités de paiement dans le parcours d'inscription\". Ajoutez les modalités de paiement que vous proposez en cliquant sur le bouton \"Ajouter une modalité de paiement\"."
       - id: gerer-les-paiements-d-un-utilisateur
         title: "Gérer les paiements d'un utilisateur"
+        intro: "Depuis le profil de votre élève, cliquez sur le bouton \"Règlements\"."
+        steps:
+          - title: "La page des règlements d'un utilisateur"
+            paragraphs:
+              - "La page \"Règlements concernant ...\" regroupe tout ce qui concerne le paiement d'un élève ou d'un payeur : le récapitulatif des activités et des tarifs, l'échéancier et les règlements. Le bouton \"Imprimer\" en haut de la page permet d'imprimer la page. Le statut de l'échéancier est affiché à droite : cliquez sur \"Changer le statut\" pour le modifier."
+          - title: "Choisir la saison et le payeur"
+            paragraphs:
+              - "Sélectionnez la saison concernée. Les échéances et les règlements sont affichés pour chaque payeur. Lorsque plusieurs payeurs sont associés à l'élève, le bouton \"Changer le payeur\" permet de remplacer l'un d'eux."
+          - title: "Le récapitulatif des tarifs"
+            paragraphs:
+              - "Pour chaque activité, le tableau indique : la formule, le n° d'adhérent, l'élève, le tarif, le prix unitaire, le prorata, le montant total, la remise et le montant total remisé. Sélectionnez le tarif de chaque activité dans la colonne \"Tarif\"."
+              - "Sous le tableau, vous retrouvez le total, le total de l'échéancier, le total réglé à ce jour et le solde. Le bouton \"Créer un taux de remise\" permet de créer une remise."
+          - title: "L'échéancier"
+            paragraphs:
+              - "Le bouton \"Actions échéancier\" permet de créer l'échéancier, de créer une échéance unique ou de générer les règlements (voir l'article \"Créer un échéancier\"). Vous pouvez modifier les échéances une à une ou par une édition de masse, et les supprimer."
+          - title: "Les règlements"
+            paragraphs:
+              - "Le bouton \"Actions règlements\" permet d'ajouter un nouveau règlement, de modifier plusieurs règlements en une fois (édition de masse) ou de les supprimer (suppression de masse) (voir l'article \"Gérer les paiements\")."
+          - title: "Imprimer une attestation ou l'échéancier"
+            paragraphs:
+              - "Pour chaque payeur, vous pouvez imprimer une attestation de paiement ou l'échéancier."
       - id: gerer-les-paiements-des-utilisateurs
         title: "Gérer les paiements des utilisateurs"
+        intro: "Cliquez sur \"Paiements\" dans le menu de gauche, puis sur \"Paiements\"."
+        steps:
+          - title: "Le suivi des paiements"
+            paragraphs:
+              - "La page \"Suivi des paiements\" regroupe les paiements de tous vos utilisateurs dans quatre onglets : \"Échéances\", \"Règlements\", \"Échéanciers sans payeur\" et \"Chèques\". Dans les onglets \"Échéances\" et \"Règlements\", vous pouvez filtrer sur la saison avec la liste déroulante \"SAISON\"."
+          - title: "Onglet Échéances"
+            paragraphs:
+              - "Le tableau indique la validité, le numéro, le statut, la date prévisionnelle, le mode de règlement, le payeur, l'emplacement et le montant de chaque échéance. Le total des échéances et le total des paiements sont affichés. Sélectionnez des échéances pour les modifier en masse (bouton \"Édition de masse\"), les supprimer ou envoyer un mail de relance aux paiements impayés."
+          - title: "Onglet Règlements"
+            paragraphs:
+              - "Le tableau indique le numéro, le statut, la date d'encaissement, le mode de règlement, le payeur, l'emplacement et le montant de chaque règlement. Vous pouvez filtrer le tableau, modifier le statut d'un règlement, sélectionner des règlements pour les supprimer ou envoyer un mail de relance aux règlements impayés. Cet onglet permet aussi d'exporter les règlements (voir l'article \"Exporter les règlements (format CSV)\")."
+          - title: "Onglet Échéanciers sans payeur"
+            paragraphs:
+              - "Cet onglet liste les payeurs qui n'ont pas d'échéancier pour la saison. Sélectionnez des payeurs et cliquez sur \"Envoyer un message\" pour leur envoyer un rappel."
+          - title: "Onglet Chèques"
+            paragraphs:
+              - "Cet onglet liste les chèques avec le payeur, les n° d'adhérent associés, le montant, le n° de chèque et le statut. Vous pouvez afficher tous les chèques, les chèques pointés ou les chèques non pointés. Le nombre de chèques et le montant total sont affichés."
+          - title: "Gérer les paiements d'un utilisateur"
+            paragraphs:
+              - "Pour gérer les paiements d'un seul utilisateur, consultez l'article \"Gérer les paiements d'un utilisateur\"."
       - id: comment-parametrer-le-montant-des-frais-d-adhesion
         title: "Comment paramétrer le montant des frais d'adhésion"
         steps:
@@ -277,6 +318,17 @@ categories:
               - "Cliquez sur le bouton \"Créer\" en haut à droite de votre écran."
       - id: exporter-les-reglements-format-csv
         title: "Exporter les règlements (format CSV)"
+        intro: "Cliquez sur \"Paiements\" dans le menu de gauche, puis sur \"Paiements\" et sur l'onglet \"Règlements\"."
+        steps:
+          - title: "Choisir les règlements à exporter"
+            paragraphs:
+              - "Si vous le souhaitez, filtrez le tableau (par exemple avec la liste déroulante \"SAISON\"). Pour n'exporter que certains règlements, sélectionnez-les dans le tableau. Sans sélection, seuls les règlements de la page affichée sont exportés : pour exporter tous les règlements correspondant à vos filtres, cochez la case de l'en-tête du tableau puis cliquez sur \"Sélectionner les ... restantes\"."
+          - title: "Lancer l'export"
+            paragraphs:
+              - "Cliquez sur le bouton d'export en haut à droite du tableau. Au survol, il indique \"Exporter en CSV\" suivi du nombre de lignes sélectionnées, ou de \"tous les paiements visibles\". Un fichier \"Export_paiements_\" suivi de la date et de l'heure est téléchargé."
+          - title: "Contenu du fichier"
+            paragraphs:
+              - "Chaque ligne du fichier correspond à un règlement. Les colonnes sont : date d'encaissement, titulaire du RIB, n° d'adhérent(s), montant initial, opération (+, -, 0), cours, adhésion et total. Une ligne de totaux est ajoutée à la fin du fichier."
       - id: ajouter-un-payeur
         title: "Ajouter un payeur"
       - id: creer-un-echeancier
@@ -421,13 +473,114 @@ categories:
     articles:
       - id: gerer-les-saisons
         title: "Gérer les saisons"
+        intro: "Cliquez sur \"Plannings\" dans le menu de gauche, puis sur \"Gestion des saisons\"."
+        steps:
+          - title: "Liste des saisons"
+            paragraphs:
+              - "Cette page liste toutes les saisons de votre école, avec leur nom, leur début, leur fin, leur statut et leur saison suivante. La saison en cours est marquée \"Active\" ; pour les autres saisons, un bouton \"Activer\" est proposé."
+          - title: "Créer une saison"
+            paragraphs:
+              - "Cliquez sur le bouton \"Créer une nouvelle saison\" en haut à droite de votre écran. Renseignez : le nom de la saison, le nombre de leçons, le début et la fin de la saison, la date d'ouverture des ré-inscriptions, la date d'ouverture des nouvelles inscriptions, la date de clôture des inscriptions, la date de validation du planning par les professeurs (facultative) et la saison suivante. Cliquez sur sauvegarder."
+              - "Si la zone des jours fériés et l'académie de votre école sont connues d'Elvis, les vacances scolaires et les jours fériés sont importés automatiquement à la création de la saison. Pour le détail des dates d'inscription, consultez l'article \"Comment paramétrer les dates d'inscriptions\"."
+          - title: "Éditer une saison"
+            paragraphs:
+              - "Cliquez sur le bouton \"éditer\" de la saison concernée pour modifier ses informations. À droite, le tableau \"Vacances & jours fériés\" permet d'ajouter, de modifier ou de supprimer une période, ou d'importer les vacances et jours fériés."
+              - "Les modifications faites dans ce tableau sont enregistrées directement, même sans cliquer sur le bouton de sauvegarde du formulaire."
+          - title: "Activer une saison"
+            paragraphs:
+              - "Une seule saison est active à la fois. Pour changer de saison en cours, cliquez sur le bouton \"Activer\" de la saison souhaitée : un assistant en deux étapes s'ouvre."
+              - "Étape 1 : configuration des vacances. Importez les vacances ou ajoutez-les manuellement. Étape 2 : dates de la saison. Vérifiez le début et la fin de la saison, les dates d'ouverture des ré-inscriptions et des nouvelles inscriptions et la date de clôture des inscriptions ; le nombre de leçons est calculé automatiquement. Cliquez ensuite sur \"Activer la saison\"."
+              - "Si vous n'avez configuré aucune vacance, Elvis vous demande de confirmer que vous souhaitez continuer. S'il n'existe pas encore de saison suivante, elle est créée automatiquement ; vous pouvez la modifier ensuite."
+          - title: "Supprimer une saison"
+            paragraphs:
+              - "Cliquez sur le bouton de suppression de la saison concernée, puis confirmez. La saison active ne peut pas être supprimée : activez d'abord une autre saison."
       - id: consulter-le-planning-d-un-professeur
         title: "Consulter le planning d'un professeur"
+        intro: "Cliquez sur \"Plannings\" dans le menu de gauche, puis sur \"Professeurs\"."
+        steps:
+          - title: "Liste des professeurs"
+            paragraphs:
+              - "Cette page affiche un tableau avec un planning par professeur : son numéro, la date de dernière modification, le nom et le prénom du professeur. Vous pouvez trier le tableau et filtrer sur le nom et le prénom."
+          - title: "Ouvrir le planning d'un professeur"
+            paragraphs:
+              - "Cliquez sur la ligne du professeur pour ouvrir son planning. Depuis la page du planning, cliquez sur le nom du professeur en haut de l'écran pour passer au planning d'un autre professeur."
+              - "Dans la colonne \"Actions\", le bouton \"Profil\" ouvre la fiche du professeur et le bouton \"Simulation groupes\" ouvre la simulation des groupes de ce professeur."
+          - title: "Lire le planning"
+            paragraphs:
+              - "Le planning s'affiche sous forme de calendrier que vous pouvez consulter par mois, par semaine ou par jour. Cliquez sur un créneau pour afficher son détail."
+          - title: "Verrouiller ou déverrouiller le planning"
+            paragraphs:
+              - "En tant qu'administrateur, cliquez sur le bouton \"Verrouiller le planning\" en haut à droite pour empêcher le professeur de modifier son planning. Le même bouton devient \"Déverrouiller le planning\" lorsque le planning est verrouillé."
       - id: creer-un-cours
         title: "Créer un cours"
+        intro: "Cliquez sur \"Plannings\" dans le menu de gauche, puis sur \"Liste des cours\". Cliquez ensuite sur le bouton \"Ajouter un cours\" en haut à droite de votre écran."
+        steps:
+          - title: "Les étapes de création"
+            paragraphs:
+              - "La création d'un cours se déroule en quatre étapes : choix de l'activité, choix du créneau, choix du professeur et choix du lieu. Utilisez les boutons \"Étape suivante\" et \"Étape précédente\" pour naviguer entre les étapes. Un récapitulatif de vos choix reste affiché pendant la saisie."
+          - title: "Étape 1 : choix de l'activité"
+            paragraphs:
+              - "Sélectionnez l'activité du cours. Vous pouvez filtrer la liste par famille d'activité. Si l'activité n'existe pas encore, cliquez sur l'icône + \"Ajouter une activité\" à côté de la liste (ou sur \"Ajouter une famille d'activité\" pour créer une nouvelle famille)."
+          - title: "Étape 2 : choix du créneau"
+            paragraphs:
+              - "La saison en cours est sélectionnée par défaut. Vous pouvez modifier les dates de début et de fin de la période pendant laquelle le cours sera créé. Choisissez ensuite le jour de la semaine (du lundi au samedi) et l'horaire du cours (de ... à ...)."
+              - "Le cours est créé avec une récurrence hebdomadaire, hors vacances scolaires. Si les vacances de la saison n'ont pas été renseignées, une alerte s'affiche avec un lien vers la gestion des saisons."
+          - title: "Étape 3 : choix du professeur"
+            paragraphs:
+              - "Sélectionnez le professeur. Seuls les professeurs qui enseignent l'activité choisie sont proposés. Elvis vous prévient si le professeur n'a pas renseigné de disponibilités, s'il n'est pas disponible sur tout le créneau choisi ou s'il a déjà un cours sur ce créneau."
+          - title: "Étape 4 : choix du lieu"
+            paragraphs:
+              - "Sélectionnez la salle du cours. Vous pouvez filtrer les salles par site. Si besoin, vous pouvez ajouter un lieu ou une salle depuis cette étape."
+          - title: "Valider la création du cours"
+            paragraphs:
+              - "Une fois toutes les étapes renseignées, cliquez sur \"Valider\" pour créer le cours. Le message \"Votre cours a bien été créé\" s'affiche : vous pouvez alors cliquer sur \"Créer un autre cours\" ou sur \"Voir la liste des cours\"."
       - id: comment-consulter-le-planning-des-salles-de-cours
         title: "Comment consulter le planning des salles de cours"
+        intro: "Cliquez sur \"Plannings\" dans le menu de gauche, puis sur \"Salles de cours\"."
+        steps:
+          - title: "Liste des salles"
+            paragraphs:
+              - "Cette page affiche toutes les salles de cours sous forme de vignettes, avec leur photo et leur nom. Pour ajouter une salle, cliquez sur le bouton \"Créer une nouvelle salle\" en haut à droite (voir l'article \"Comment créer une salle\")."
+          - title: "Ouvrir le planning d'une salle"
+            paragraphs:
+              - "Cliquez sur la vignette d'une salle pour afficher son planning. Depuis la page du planning, cliquez sur le nom de la salle en haut de l'écran pour passer au planning d'une autre salle."
+              - "Vous pouvez aussi accéder au planning d'une salle depuis le menu \"Salles et sites\" : cliquez sur le nom du site, puis sur le bouton \"Planning\" de la salle."
+          - title: "Lire le planning de la salle"
+            paragraphs:
+              - "Le planning de la salle s'affiche sous forme de calendrier, en lecture seule."
       - id: voir-la-liste-des-cours
         title: "Voir la liste des cours"
+        intro: "Cliquez sur \"Plannings\" dans le menu de gauche, puis sur \"Liste des cours\"."
+        steps:
+          - title: "Le tableau des cours"
+            paragraphs:
+              - "Cette page liste les cours de votre école. Pour chaque cours, le tableau indique : le jour, les horaires, le groupe, l'activité, le professeur, la salle, l'emplacement, l'occupation, l'âge, le niveau et la saison. Le nombre de cours affichés est indiqué en haut du tableau."
+              - "Vous pouvez filtrer chaque colonne. Pour la colonne \"Occupation\", vous pouvez afficher tous les cours, les cours vides, non vides, non pleins ou pleins. Cliquez sur le bouton ❌ pour réinitialiser les filtres."
+          - title: "La date de référence"
+            paragraphs:
+              - "Le bouton calendrier permet de choisir une date de référence pour les effectifs d'élèves. Ce n'est pas un filtre sur les cours : tous les cours restent affichés, seuls les nombres de la colonne \"Occupation\" changent. Par défaut, la date est celle du jour. Cliquez sur le bouton ? pour afficher l'aide détaillée."
+          - title: "Actions sur un cours"
+            paragraphs:
+              - "Dans la colonne \"Action\", cliquez sur le bouton \"Visualiser\" pour afficher le cours, sur \"Exporter les infos de contact\" pour exporter les informations de contact des élèves du cours, ou sur \"Supprimer\" pour supprimer le cours. Pour supprimer un cours, vous pouvez supprimer toutes ses récurrences ou sélectionner les récurrences à supprimer. Un cours déjà passé qui a des élèves inscrits ne peut pas être supprimé."
+          - title: "Sélectionner plusieurs cours"
+            paragraphs:
+              - "Cochez plusieurs cours pour utiliser les boutons \"Télécharger la liste des élèves\" et \"Envoyer un message\". Le bouton \"Exporter en CSV\" exporte le tableau."
+          - title: "Ajouter un cours"
+            paragraphs:
+              - "Cliquez sur le bouton \"Ajouter un cours\" en haut à droite (voir l'article \"Créer un cours\"). Ce bouton n'est pas proposé aux professeurs qui ne sont pas administrateurs."
       - id: comment-consulter-la-feuille-d-heures-d-un-professeur
         title: "Comment consulter la feuille d'heures d'un professeur"
+        intro: "Rendez-vous sur la fiche d'un professeur, en cliquant sur le menu \"Plannings\", puis sur \"Professeurs\" et sur le bouton \"Profil\" du professeur concerné. Cliquez ensuite sur le bouton \"Feuille d'heures\"."
+        steps:
+          - title: "Qui peut consulter la feuille d'heures"
+            paragraphs:
+              - "Le bouton \"Feuille d'heures\" n'est visible que par les administrateurs, sur la fiche d'un professeur."
+          - title: "Choisir le mois"
+            paragraphs:
+              - "La feuille d'heures affiche un mois à la fois. Utilisez les flèches pour passer au mois précédent ou suivant, le bouton de rafraîchissement pour recharger le mois affiché, ou les listes déroulantes pour choisir un mois et une année."
+          - title: "Lire la feuille d'heures"
+            paragraphs:
+              - "Le tableau est organisé par semaine. Il comporte une colonne par activité enseignée par le professeur dans le mois, puis les colonnes TOTAL, REMPLAÇANT et REMPLACÉ. La ligne TOTAUX donne les totaux du mois. Les heures sont calculées à partir des créneaux validés du planning du professeur."
+          - title: "Les remplacements"
+            paragraphs:
+              - "La colonne REMPLAÇANT indique les heures effectuées par le professeur en remplacement d'un collègue. La colonne REMPLACÉ indique les heures de ses propres cours qui ont été assurées par un remplaçant ; le nombre d'heures comptées pour le professeur absent est indiqué entre parenthèses. Ces heures sont comprises dans le compte des activités."

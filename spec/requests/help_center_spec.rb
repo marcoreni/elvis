@@ -60,17 +60,45 @@ RSpec.describe "Help center", type: :request do
   end
 
   describe "article placeholders" do
-    it "shows a coming-soon placeholder for every planning article but not for a filled-in article" do
+    it "shows real content, not a placeholder, for every planning article" do
       get "/aide"
 
       planning = page.css("section#planning")
       expect(planning.css("article.help-center-article").size).to eq(6)
-      expect(planning.css("article p.help-center-coming-soon").size).to eq(6)
-      expect(planning.text).to include("Contenu bientôt disponible.")
+      expect(planning.css("article p.help-center-coming-soon")).to be_empty
+      expect(planning.text).not_to include("Contenu bientôt disponible.")
+    end
 
-      full = page.css("article#creer-une-famille-d-activite")
-      expect(full).not_to be_empty
-      expect(full.css("p.help-center-coming-soon")).to be_empty
+    it "renders real content for the freshly written planning and payment articles" do
+      get "/aide"
+
+      {
+        "gerer-les-saisons" => "Créer une nouvelle saison",
+        "consulter-le-planning-d-un-professeur" => "Simulation groupes",
+        "creer-un-cours" => "choix du créneau",
+        "comment-consulter-le-planning-des-salles-de-cours" => "Créer une nouvelle salle",
+        "voir-la-liste-des-cours" => "date de référence",
+        "comment-consulter-la-feuille-d-heures-d-un-professeur" => "REMPLAÇANT",
+        "gerer-les-paiements-d-un-utilisateur" => "Règlements concernant",
+        "gerer-les-paiements-des-utilisateurs" => "Échéanciers sans payeur",
+        "exporter-les-reglements-format-csv" => "Export_paiements_"
+      }.each do |id, expected_text|
+        article = page.css("article##{id}")
+        expect(article).not_to be_empty, "missing article #{id}"
+        expect(article.css("p.help-center-coming-soon")).to be_empty, "#{id} is still a placeholder"
+        expect(article.text).to include(expected_text), "#{id} lacks its expected content"
+      end
+    end
+
+    it "still shows a coming-soon placeholder for the articles that have not been written yet" do
+      get "/aide"
+
+      %w[guide-premiers-pas ajouter-un-payeur ajouter-un-payeur-a-un-eleve].each do |id|
+        article = page.css("article##{id}")
+        expect(article.css("p.help-center-coming-soon").size).to eq(1), "#{id} should be a placeholder"
+      end
+      expect(page.css("article p.help-center-coming-soon").size).to eq(3)
+      expect(page.css("article#creer-une-famille-d-activite p.help-center-coming-soon")).to be_empty
     end
 
     it "renders real content for a filled-in article" do
@@ -79,14 +107,14 @@ RSpec.describe "Help center", type: :request do
       article = page.css("article#comment-gerer-les-adhesions")
       expect(article).not_to be_empty
       expect(article.css("p.help-center-coming-soon")).to be_empty
-      expect(CGI.unescapeHTML(article.text)).to include("La gestion des adhésions")
+      expect(article.text).to include("La gestion des adhésions")
     end
 
     it "localizes the placeholder text" do
       cookies[:locale] = "en"
       get "/aide"
 
-      placeholder = page.css("section#planning article p.help-center-coming-soon").first
+      placeholder = page.css("article#guide-premiers-pas p.help-center-coming-soon").first
       expect(placeholder.text).to include("Content coming soon.")
     end
   end
