@@ -4,6 +4,8 @@ module Holidays
   # récupère les vacances de l'année scolaire en appelant l'API du gouvernement français
   class SchoolHolidays
     # France and its overseas territories (own ISO codes) share the French holidays-zone system.
+    # Keep in sync with the mirrored JS Set in SchoolParameters.jsx (no shared source of truth
+    # across languages).
     FRENCH_ZONE_COUNTRY_CODES = %w[FR GF PF GP MQ YT NC RE BL MF PM WF].freeze
 
     def self.fetch_academies_list

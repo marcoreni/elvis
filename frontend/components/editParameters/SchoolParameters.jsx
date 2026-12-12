@@ -13,6 +13,8 @@ const SIRET_RNA_PATTERNS = {
 };
 
 // Countries using the French school-holidays zone system (France + overseas territories).
+// Keep in sync with Holidays::SchoolHolidays::FRENCH_ZONE_COUNTRY_CODES
+// (app/services/holidays/school_holidays.rb) — no shared source of truth across languages.
 const FRENCH_ZONE_COUNTRY_CODES = new Set([
     "FR",
     "GF",
@@ -68,7 +70,8 @@ export default function SchoolParameters(props) {
         // FRENCH_ZONE_COUNTRY_CODES) — elsewhere `register(...)` never attaches, so
         // `data.*` would be `undefined` and FormData would send the literal "undefined".
         // Send blanks instead; the backend ignores blanks and keeps the stored zone/academy.
-        if (FRENCH_ZONE_COUNTRY_CODES.has(countryCode)) {
+        const isFrenchZoneCountry = FRENCH_ZONE_COUNTRY_CODES.has(countryCode);
+        if (isFrenchZoneCountry) {
             formData.append("bankHolidaysZone", data.bankHolidaysZone);
         } else {
             formData.append("bankHolidaysZone", "");
@@ -81,7 +84,7 @@ export default function SchoolParameters(props) {
             "activities_not_subject_to_vat",
             data.activitiesNotSubjectToVat
         );
-        if (FRENCH_ZONE_COUNTRY_CODES.has(countryCode)) {
+        if (isFrenchZoneCountry) {
             formData.append("zone_set_by_user", data.zone_set_by_user);
             formData.append("academy", academy);
             formData.append("zone", zone || data.zone);
