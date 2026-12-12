@@ -7,6 +7,11 @@ import DragAndDrop from "./DragAndDrop";
 import * as api from "../../tools/api";
 import { useTranslation, Trans } from "react-i18next";
 
+const SIRET_RNA_PATTERNS = {
+    FR: /^[0-9]{14}$/,
+    BE: /^[0-9]{10}$/,
+};
+
 export default function SchoolParameters(props) {
     const { t } = useTranslation("parameters");
     const [academy, setAcademy] = useState((props.school || {}).academy);
@@ -136,20 +141,11 @@ export default function SchoolParameters(props) {
     // freeform "business registration number" field — see docs/KnownIssues.md (removed) and the
     // PR that added this check.
     function isSiretRnaCountry(countryCode) {
-        return countryCode === "FR" || countryCode === "BE";
+        return countryCode in SIRET_RNA_PATTERNS;
     }
 
     function getSiretOrRnaPatternByCountry(countryCode) {
-        const siretForCountry = (() => {
-            switch (countryCode) {
-                case "BE":
-                    return /^[0-9]{10}$/;
-                default:
-                    // FR by default
-                    return /^[0-9]{14}$/;
-            }
-        })();
-
+        const siretForCountry = SIRET_RNA_PATTERNS[countryCode];
         const rna = /|^W[0-9]{9}$/;
 
         return new RegExp(`^(${siretForCountry.source}|${rna.source})$`);
@@ -453,7 +449,15 @@ export default function SchoolParameters(props) {
                             className="form-control"
                         />
                         <p className="text-danger">
-                            {errors.siretRna &&
+                            {errors.siretRna?.type === "required" &&
+                                (isSiretRnaCountry(getValues("countryCode"))
+                                    ? t(
+                                          "editParameters.school.siretRnaRequired"
+                                      )
+                                    : t(
+                                          "editParameters.school.businessRegistrationNumberRequired"
+                                      ))}
+                            {errors.siretRna?.type === "validate" &&
                                 isSiretRnaCountry(getValues("countryCode")) &&
                                 t("editParameters.school.siretRnaError", {
                                     country: getValues("countryCode"),

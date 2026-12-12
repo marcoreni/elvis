@@ -13,10 +13,14 @@
 //   - ~15 <label> = editParameters.school.*Label, several followed by a literal
 //     `<span className="text-danger">*</span> :` required-marker (untranslated — left as-is).
 //   - gated error <p> = editParameters.school.{nameRequired,emailRequired,phoneRequired,
-//     streetRequired,cityRequired,postalCodeError,countryRequired,siretRnaError}.
+//     streetRequired,cityRequired,postalCodeError,countryRequired,siretRnaError,siretRnaRequired,
+//     businessRegistrationNumberRequired}.
 //   - <option> = editParameters.school.{vatTaxable,vatExempt}; <small> = editParameters.school.optional.
 //   - `siretRnaError` is INTERPOLATED — t("...siretRnaError", {country: getValues("countryCode")})
 //     — and the same key feeds BOTH the `validateSiretRna` return value AND the <p> error text.
+//   - the siretRna error <p> is gated on `errors.siretRna?.type`: "required" ->
+//     siretRnaRequired (FR/BE) or businessRegistrationNumberRequired (other countries);
+//     "validate" -> siretRnaError, only ever reachable for FR/BE (see §8 below).
 //   - `academyLine` = t("...academyLine", {academy}); only rendered in the "zone not set by user"
 //     branch.
 //   - `activitiesNotVatLabel` is a <Trans i18nKey="...activitiesNotVatLabel" ns="parameters">
@@ -596,6 +600,14 @@ describe("SchoolParameters — phone format validation", () => {
 //    pattern; any other country accepts freeform text with no pattern error, but required-ness
 //    is unchanged everywhere. The label also switches between siretRnaLabel and the new generic
 //    businessRegistrationNumberLabel based on countryCode.
+//
+//    fix/siret-rna-required-error: the error <p> used to be gated on
+//    `isSiretRnaCountry(...) && ...`, independent of the `required: true` left on the field, so
+//    an empty submission for a non-FR/BE country set `errors.siretRna` with no visible message
+//    (silent failure). The <p> now branches on `errors.siretRna?.type`: "required" renders
+//    siretRnaRequired (FR/BE) or businessRegistrationNumberRequired (elsewhere); "validate"
+//    (only reachable for FR/BE, since validateSiretRna short-circuits to `true` elsewhere) still
+//    renders siretRnaError.
 // ============================================================================================
 describe("SchoolParameters — siretRna country-gated validation", () => {
     const countriesWithIT = [...baseProps.countries, ["Italie", "IT"]];
@@ -660,32 +672,69 @@ describe("SchoolParameters — siretRna country-gated validation", () => {
         ).not.toBeInTheDocument();
     });
 
-    test("IT: an empty siretRna still blocks onSubmit (required unchanged) but renders no siretRnaError", async () => {
-        await i18n.changeLanguage("fr");
-        const { container } = render(
-            <SchoolParameters
-                {...baseProps}
-                countries={countriesWithIT}
-                schoolAddress={{ ...baseProps.schoolAddress, country: "IT" }}
-            />
-        );
-        fillOtherRequired(container);
-        fireEvent.change(container.querySelector('[name="siretRna"]'), {
-            target: { value: "" },
-        });
+    test.each(["fr", "en"])(
+        "IT: an empty siretRna still blocks onSubmit (required unchanged) and renders businessRegistrationNumberRequired, not siretRnaError, in %s",
+        async (lng) => {
+            await i18n.changeLanguage(lng);
+            const { container } = render(
+                <SchoolParameters
+                    {...baseProps}
+                    countries={countriesWithIT}
+                    schoolAddress={{
+                        ...baseProps.schoolAddress,
+                        country: "IT",
+                    }}
+                />
+            );
+            fillOtherRequired(container);
+            fireEvent.change(container.querySelector('[name="siretRna"]'), {
+                target: { value: "" },
+            });
 
-        fireEvent.submit(container.querySelector("form"));
+            fireEvent.submit(container.querySelector("form"));
 
-        // required-ness still blocks submit: no loading swal fired.
-        await waitFor(() => expect(swal.fire).not.toHaveBeenCalled());
-        expect(
-            screen.queryByText(
-                tP("fr")("editParameters.school.siretRnaError", {
-                    country: "IT",
-                })
-            )
-        ).not.toBeInTheDocument();
-    });
+            await screen.findByText(
+                tP(lng)(
+                    "editParameters.school.businessRegistrationNumberRequired"
+                )
+            );
+            expect(
+                screen.queryByText(
+                    tP(lng)("editParameters.school.siretRnaError", {
+                        country: "IT",
+                    })
+                )
+            ).not.toBeInTheDocument();
+            // required-ness still blocks submit: no loading swal fired.
+            expect(swal.fire).not.toHaveBeenCalled();
+        }
+    );
+
+    test.each(["fr", "en"])(
+        "FR: an empty siretRna renders siretRnaRequired (not siretRnaError) and blocks onSubmit in %s",
+        async (lng) => {
+            await i18n.changeLanguage(lng);
+            const { container } = render(<SchoolParameters {...baseProps} />);
+            fillOtherRequired(container);
+            fireEvent.change(container.querySelector('[name="siretRna"]'), {
+                target: { value: "" },
+            });
+
+            fireEvent.submit(container.querySelector("form"));
+
+            await screen.findByText(
+                tP(lng)("editParameters.school.siretRnaRequired")
+            );
+            expect(
+                screen.queryByText(
+                    tP(lng)("editParameters.school.siretRnaError", {
+                        country: "FR",
+                    })
+                )
+            ).not.toBeInTheDocument();
+            expect(swal.fire).not.toHaveBeenCalled();
+        }
+    );
 
     test.each(["fr", "en"])(
         "IT: the label shows businessRegistrationNumberLabel (not siretRnaLabel) in %s",
