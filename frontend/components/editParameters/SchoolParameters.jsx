@@ -44,6 +44,14 @@ export default function SchoolParameters(props) {
         setValue,
     } = useForm();
 
+    // Registered separately (not inline in the JSX below) because the select also needs a
+    // custom onChange (to drive setCountryCode/addressChange); spreading {...register(...)}
+    // and then overriding onChange with a plain prop would discard register's own onChange,
+    // leaving react-hook-form's tracked value for this field stale at submit time.
+    const countryCodeRegistration = register("countryCode", {
+        required: true,
+    });
+
     let file = undefined;
 
     function onSubmit(data) {
@@ -350,9 +358,10 @@ export default function SchoolParameters(props) {
                         <select
                             className="form-control"
                             name="countryCode"
-                            {...register("countryCode", { required: true })}
+                            {...countryCodeRegistration}
                             defaultValue={props.schoolAddress.country || "FR"}
                             onChange={(e) => {
+                                countryCodeRegistration.onChange(e);
                                 setCountryCode(e.target.value);
                                 addressChange();
                             }}

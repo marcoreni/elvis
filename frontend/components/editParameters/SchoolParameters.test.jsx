@@ -1062,3 +1062,49 @@ describe("SchoolParameters — holidays-zone selects are FR-only", () => {
         });
     });
 });
+
+// ============================================================================================
+// 10. Country <select> onChange keeps react-hook-form's value live (regression).
+//
+//    The select used to spread {...register("countryCode", {required: true})} and then
+//    override its `onChange` with a plain prop — a plain-object-spread key overwrite that
+//    discarded register's own onChange entirely (RHF attaches no separate native listener; its
+//    value-tracking depends solely on whichever onChange function ends up wired to the
+//    element). `setCountryCode`/`addressChange()` still ran (they're not driven by RHF), so the
+//    `countryCode` React state and anything rendered off it (labels, the holidays-zone section,
+//    SIRET/RNA validation) updated correctly — masking the bug — but RHF's own tracked value
+//    for `countryCode` stayed stale, so `data.countryCode` at submit time (and any
+//    `getValues("countryCode")` read before the next native change event) reflected the OLD
+//    country. Fixed by calling register's onChange first, then the custom side effects.
+// ============================================================================================
+describe("SchoolParameters — country <select> onChange keeps RHF's value live", () => {
+    test("switching the country <select> from FR to BE and submitting sends the NEW country, not the stale one", async () => {
+        await i18n.changeLanguage("fr");
+        global.fetch = vi
+            .fn()
+            .mockResolvedValue({ ok: true, json: () => Promise.resolve({}) });
+        const { container } = render(<SchoolParameters {...baseProps} />);
+
+        const set = (name, value) =>
+            fireEvent.change(container.querySelector(`[name="${name}"]`), {
+                target: { value },
+            });
+        set("name", "My School");
+        set("email", "school@example.com");
+        set("contactPhone", "0601020304");
+        set("street", "1 rue de la Paix");
+        set("city", "Paris");
+        set("postalCode", "75001");
+
+        fireEvent.change(container.querySelector('[name="countryCode"]'), {
+            target: { value: "BE" },
+        });
+        set("siretRna", "1234567890"); // 10 digits -> valid BE SIRET/RNA pattern
+
+        fireEvent.submit(container.querySelector("form"));
+
+        await waitFor(() => expect(global.fetch).toHaveBeenCalled());
+        const body = global.fetch.mock.calls[0][1].body;
+        expect(body.get("countryCode")).toBe("BE");
+    });
+});
