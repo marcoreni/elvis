@@ -91,7 +91,8 @@ class Activity < ApplicationRecord
   # **Paramètres**
   # - intervals :
   # Les TimeIntervals qui spécifient les séances de cours à créer sur la saison ;
-  # Si omis, la méthode génère les intervalles pour chaque semaine à compter du jour de l'appel, hors jours fériés et vacances
+  # Si omis, la méthode génère les intervalles pour chaque semaine à compter du jour de l'appel,
+  # hors jours fériés et vacances
   # - from_date (optionnel) : la date à partir de laquelle on veut créer les séances
   # - to_date (optionnel) : la date jusqu'à laquelle on veut créer les séances
   def create_instances(intervals = [], from_date = nil, to_date = nil)
@@ -110,7 +111,8 @@ class Activity < ApplicationRecord
           interval[:end] < from_date ||
           interval[:end] > to_date)
 
-      if DateTime.parse(interval[:start].to_s).to_date == time_interval.start.to_date #  we don't want to create a duplicate time_interval
+      # we don't want to create a duplicate time_interval
+      if DateTime.parse(interval[:start].to_s).to_date == time_interval.start.to_date
         time_interval_instances << time_interval
       else
         new_time_interval = time_interval.dup
@@ -336,7 +338,9 @@ class Activity < ApplicationRecord
                               })
                        .first
 
-        application && (!application.stopped_at || application.stopped_at > from_date) && !application.begin_at.nil? && application.begin_at <= from_date
+        application &&
+          (!application.stopped_at || application.stopped_at > from_date) &&
+          !application.begin_at.nil? && application.begin_at <= from_date
       end
     .count
   end
@@ -452,7 +456,10 @@ class Activity < ApplicationRecord
       activity_instances
         .joins(:time_interval)
         .includes(:time_interval)
-        .select("activity_instances.*, min(abs(EXTRACT(EPOCH FROM ('#{from_date}'::timestamp - time_intervals.start)))) as time_from_date")
+        .select(
+          "activity_instances.*, min(abs(EXTRACT(EPOCH FROM " \
+          "('#{from_date}'::timestamp - time_intervals.start)))) as time_from_date"
+        )
         .group("activity_instances.id, time_intervals.id")
         .order("time_from_date")
         .first
