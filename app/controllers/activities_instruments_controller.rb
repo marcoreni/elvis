@@ -49,8 +49,11 @@ class ActivitiesInstrumentsController < ApplicationController
                                      attempt_date: attempt_date)
     end
 
-    render json: Utils.format_for_suggestion(@desired_activity.activity_application.user,
-                                             @activities_instrument.activity, @desired_activity.activity_application.begin_at)
+    render json: Utils.format_for_suggestion(
+      @desired_activity.activity_application.user,
+      @activities_instrument.activity,
+      @desired_activity.activity_application.begin_at
+    )
   end
 
   def remove_option
@@ -62,8 +65,11 @@ class ActivitiesInstrumentsController < ApplicationController
       @activities_instrument.activity.remove_student(params[:desired_activity_id], true)
     end
 
-    render json: Utils.format_for_suggestion(@desired_activity.activity_application.user,
-                                             @activities_instrument.activity, @desired_activity.activity_application.begin_at)
+    render json: Utils.format_for_suggestion(
+      @desired_activity.activity_application.user,
+      @activities_instrument.activity,
+      @desired_activity.activity_application.begin_at
+    )
   end
 
   def add_student
@@ -87,8 +93,11 @@ class ActivitiesInstrumentsController < ApplicationController
     @activities_instrument.update!(user: @desired_activity.activity_application.user, is_validated: true,
                                    attempt_date: nil)
 
-    render json: Utils.format_for_suggestion(@desired_activity.activity_application.user,
-                                             @activities_instrument.activity, @desired_activity.activity_application.begin_at)
+    render json: Utils.format_for_suggestion(
+      @desired_activity.activity_application.user,
+      @activities_instrument.activity,
+      @desired_activity.activity_application.begin_at
+    )
   end
 
   def remove_student
@@ -98,8 +107,11 @@ class ActivitiesInstrumentsController < ApplicationController
     @activities_instrument.activity.remove_student(params[:desired_activity_id])
     @activities_instrument.update!(user: nil, is_validated: false, attempt_date: nil)
 
-    render json: Utils.format_for_suggestion(@desired_activity.activity_application.user,
-                                             @activities_instrument.activity, @desired_activity.activity_application.begin_at)
+    render json: Utils.format_for_suggestion(
+      @desired_activity.activity_application.user,
+      @activities_instrument.activity,
+      @desired_activity.activity_application.begin_at
+    )
   end
 
   private

@@ -58,7 +58,10 @@ class DesiredActivityController < ApplicationController
     # On cherche avec l'activity_id
     desired_activity = DesiredActivity
                        .joins(:activity_application)
-                       .where("activity_applications.user_id = ? AND desired_activities.activity_id = ?", user_id, activity_id)
+                       .where(
+                         "activity_applications.user_id = ? AND desired_activities.activity_id = ?",
+                         user_id, activity_id
+                       )
                        .first
 
     # Si pas trouvé on cherche avec l'activity_ref_id et la saison (via le time_interval_id)
@@ -68,7 +71,12 @@ class DesiredActivityController < ApplicationController
 
       desired_activity = DesiredActivity
                          .joins(:activity_application)
-                         .where("activity_applications.user_id = ? AND desired_activities.activity_ref_id = ? AND activity_applications.season_id = ?", user_id, activity_ref_id, s.id)
+                         .where(
+                           "activity_applications.user_id = ? AND " \
+                           "desired_activities.activity_ref_id = ? AND " \
+                           "activity_applications.season_id = ?",
+                           user_id, activity_ref_id, s.id
+                         )
                          .first
     end
 

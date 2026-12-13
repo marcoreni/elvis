@@ -24,7 +24,9 @@ class ApplicationController < ActionController::Base
 
   # catch all error in actions
   rescue_from BaseRendererError do |exception|
-    Rails.logger.error "(#{exception.code}) #{exception.sup_message || exception.message}\n#{exception.backtrace.join("\n")}"
+    Rails.logger.error(
+      "(#{exception.code}) #{exception.sup_message || exception.message}\n#{exception.backtrace.join("\n")}"
+    )
 
     error_code = Rack::Utils::HTTP_STATUS_CODES.key?(exception.code) ? exception.code : :internal_server_error
 

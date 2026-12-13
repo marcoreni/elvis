@@ -209,7 +209,9 @@ class DuePaymentController < ApplicationController
         val = filter[:value]
 
         if prop == "payer_name"
-          query = query.joins(payment_schedule: :user).where("users.first_name ILIKE '%#{val}%' or users.last_name ILIKE '%#{val}%'")
+          query = query.joins(payment_schedule: :user).where(
+            "users.first_name ILIKE '%#{val}%' or users.last_name ILIKE '%#{val}%'"
+          )
         elsif prop == "number"
           case val
           when "t"
@@ -236,7 +238,10 @@ class DuePaymentController < ApplicationController
           end
         elsif prop == "payment_payment_method_id"
           query = query
-                  .joins("LEFT OUTER JOIN payments AS outer_payments ON outer_payments.due_payment_id = due_payments.id")
+                  .joins(
+                    "LEFT OUTER JOIN payments AS outer_payments " \
+                    "ON outer_payments.due_payment_id = due_payments.id"
+                  )
           query = if val == "null"
                     query.where("outer_payments.payment_method_id is NULL OR outer_payments.payment_method_id = 0")
                   else
@@ -265,12 +270,14 @@ class DuePaymentController < ApplicationController
         elsif prop == "cashing_date"
           if val[:start] && val[:end]
             query = query.where(
-              "(SELECT COUNT(*) FROM payments p WHERE p.due_payment_id = due_payments.id AND p.cashing_date BETWEEN ?::date AND ?::date) > 0", val[:start], val[:end]
+              "(SELECT COUNT(*) FROM payments p WHERE p.due_payment_id = due_payments.id " \
+              "AND p.cashing_date BETWEEN ?::date AND ?::date) > 0", val[:start], val[:end]
             )
           elsif val[:start] || val[:end]
             day = val[:start] || val[:end]
             query = query.where(
-              "(SELECT COUNT(*) FROM payments p WHERE p.due_payment_id = due_payments.id AND p.cashing_date = ?::date) > 0", day
+              "(SELECT COUNT(*) FROM payments p WHERE p.due_payment_id = due_payments.id " \
+              "AND p.cashing_date = ?::date) > 0", day
             )
           end
         elsif prop == "season_id"
@@ -330,7 +337,9 @@ class DuePaymentController < ApplicationController
       val = filter[:value]
 
       if prop == "payer_name"
-        query = query.joins(payment_schedule: :user).where("users.first_name ILIKE '%#{val}%' or users.last_name ILIKE '%#{val}%'")
+        query = query.joins(payment_schedule: :user).where(
+          "users.first_name ILIKE '%#{val}%' or users.last_name ILIKE '%#{val}%'"
+        )
       elsif prop == "number"
         case val
         when "t"
@@ -387,12 +396,14 @@ class DuePaymentController < ApplicationController
       elsif prop == "cashing_date"
         if val[:start] && val[:end]
           query = query.where(
-            "(SELECT COUNT(*) FROM payments p WHERE p.due_payment_id = due_payments.id AND p.cashing_date BETWEEN ?::date AND ?::date) > 0", val[:start], val[:end]
+            "(SELECT COUNT(*) FROM payments p WHERE p.due_payment_id = due_payments.id " \
+            "AND p.cashing_date BETWEEN ?::date AND ?::date) > 0", val[:start], val[:end]
           )
         elsif val[:start] || val[:end]
           day = val[:start] || val[:end]
           query = query.where(
-            "(SELECT COUNT(*) FROM payments p WHERE p.due_payment_id = due_payments.id AND p.cashing_date = ?::date) > 0", day
+            "(SELECT COUNT(*) FROM payments p WHERE p.due_payment_id = due_payments.id " \
+            "AND p.cashing_date = ?::date) > 0", day
           )
         end
       elsif prop == "season_id"
@@ -406,8 +417,9 @@ class DuePaymentController < ApplicationController
   end
 
   def payments_list_json(query, payment_method_id)
-    totalDueAmount = query.distinct.pluck(:id,
-                                          Arel.sql("adjusted_amount(due_payments.operation, due_payments.amount)")).map do |pair|
+    totalDueAmount = query.distinct.pluck(
+      :id, Arel.sql("adjusted_amount(due_payments.operation, due_payments.amount)")
+    ).map do |pair|
       pair[1]
     end.compact.sum
 

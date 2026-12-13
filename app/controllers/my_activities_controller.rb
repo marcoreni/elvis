@@ -216,7 +216,8 @@ class MyActivitiesController < ApplicationController
     annual_activities = user.activity_applications.where(season_id: Season.current)
 
     # get all upcoming activities
-    # On récupère toutes les activités à venir qui ont été réservées par l'utilisateur par le biais du formulaire de réservation pricinpal
+    # On récupère toutes les activités à venir qui ont été réservées par l'utilisateur
+    # par le biais du formulaire de réservation pricinpal
     annual_activities.each do |activity|
       activity.desired_activities.each do |desired_activity|
         upcoming_activities.push(desired_activity.activity) if desired_activity.activity&.time_interval&.start
@@ -270,7 +271,8 @@ class MyActivitiesController < ApplicationController
     annual_activities_this_month.each do |activity|
       activity.desired_activities.each do |desired_activity|
         next if desired_activity.activity.nil?
-        if desired_activity.activity.time_interval.start < date.beginning_of_month || desired_activity.activity.time_interval.start > date.end_of_month
+        activity_start = desired_activity.activity.time_interval.start
+        if activity_start < date.beginning_of_month || activity_start > date.end_of_month
           next
         end
 

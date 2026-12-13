@@ -19,7 +19,10 @@ class EvaluationAppointmentsController < ApplicationController
                                       .includes(:time_interval)
                                       .joins(:time_interval)
                                       .joins(:teacher)
-                                      .where("time_intervals.start >= ? AND time_intervals.end <= ?", DateTime.parse(ti["start"]), DateTime.parse(ti["end"]))
+                                      .where(
+                                        "time_intervals.start >= ? AND time_intervals.end <= ?",
+                                        DateTime.parse(ti["start"]), DateTime.parse(ti["end"])
+                                      )
                                       .where(teacher_id: ti["teacher"]["id"])
                                       .as_json(include: %i[time_interval teacher student activity_ref room])
 
@@ -121,7 +124,10 @@ class EvaluationAppointmentsController < ApplicationController
       )
 
       season = Season
-               .find_by("? BETWEEN seasons.start AND seasons.start + interval '1 year'", DateTime.parse(params[:start].to_s))
+               .find_by(
+                 "? BETWEEN seasons.start AND seasons.start + interval '1 year'",
+                 DateTime.parse(params[:start].to_s)
+               )
                &.next
 
       appointment = EvaluationAppointment.create!(
