@@ -78,9 +78,9 @@ class NotificationListener < BaseListener
     event_ids << EventHandler.notification.upcoming_payment.subscribe(true) do |sender:, args:|
       user = args[:user]
       season = args[:season]
-      generatedDataForPaymentSummary = args[:generatedDataForPaymentSummary]
+      generated_data_for_payment_summary = args[:generatedDataForPaymentSummary]
 
-      UpcomingPaymentMailer.upcoming_payment(user, season, generatedDataForPaymentSummary).deliver_later
+      UpcomingPaymentMailer.upcoming_payment(user, season, generated_data_for_payment_summary).deliver_later
     end
   end
 end
