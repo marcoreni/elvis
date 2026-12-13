@@ -21,7 +21,7 @@ class UserPaymentsController < ApplicationController
     show_for_common
   end
 
-  def get_data_for_season
+  def data_for_season
     season = Season.find_by(id: params[:season_id]) || Season.current
     user = User.find(params[:id])
 
@@ -87,7 +87,7 @@ class UserPaymentsController < ApplicationController
     end
   end
 
-  def get_user_payment_terms_for_season
+  def user_payment_terms_for_season
     user = User.find(params[:id])
 
     authorize! :read, user

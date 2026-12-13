@@ -604,7 +604,7 @@ class UsersController < ApplicationController
   # TODO/DECIDE ajuster les filtres sur les time intervals
   #      voir s'il faut un système de feuille d'heures incomplète/complète
   #      garder les feuilles en mémoire (même vides ?)
-  def get_hours_sheet
+  def hours_sheet_data
     user = User.find(params[:id])
 
     year = params[:year]
@@ -1205,7 +1205,7 @@ class UsersController < ApplicationController
     render json: level
   end
 
-  def get_family_links_with_user
+  def family_links_with_user
     user = User.find(params[:id])
     season = Season.find(params[:season_id])
 
@@ -1905,7 +1905,7 @@ class UsersController < ApplicationController
     @referent_user = @user.attached_to # si compte rattaché, on trouve le compte principal
   end
 
-  def get_attached_users
+  def attached_users
     authorize! :manage, current_user.is_admin
     user_id = params[:id]
 

@@ -21,7 +21,7 @@ module Parameters
       end
     end
 
-    def get_application_step_parameters
+    def application_step_parameters
       parameter_label = params[:parameter_label]
 
       @activated = Parameter.get_value("#{parameter_label}.activated")

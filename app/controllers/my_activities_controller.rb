@@ -39,7 +39,7 @@ class MyActivitiesController < ApplicationController
   ########################
 
   ###### Page Réservations ######
-  def get_bookings_and_availabilities
+  def bookings_and_availabilities
     availabilities = []
     my_activities = []
 
@@ -111,7 +111,7 @@ class MyActivitiesController < ApplicationController
   end
 
   ###### Page Principale ######
-  def get_own_and_possible_user_activities
+  def own_and_possible_user_activities
     user = User.find(params[:user_id])
     user_packs = if params[:id].nil?
                    Pack.where(user_id: user.id,
@@ -210,7 +210,7 @@ class MyActivitiesController < ApplicationController
   end
 
   ###### Page des prochains cours ######
-  def get_upcoming_activities_for_user
+  def upcoming_activities_for_user
     upcoming_activities = []
     user = User.find(params[:user_id])
     annual_activities = user.activity_applications.where(season_id: Season.current)

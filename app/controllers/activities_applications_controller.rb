@@ -1575,7 +1575,7 @@ class ActivitiesApplicationsController < ApplicationController
                                               })
   end
 
-  def get_activity_application_parameters
+  def activity_application_parameters
     auto_assign_param = Parameter.find_by(label: "activityApplication.automatic_status")
 
     auto_assign_enabled = auto_assign_param&.value == "true"
