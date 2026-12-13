@@ -55,7 +55,7 @@ class RemoveController < ApplicationController
     # update ids with only elements that are accessible
     ids = elements.map(&:id)
 
-    endedDestroyElements = []
+    ended_destroy_elements = []
 
     Rails.configuration.event_store.within do
       elements.each do |element|
@@ -66,7 +66,7 @@ class RemoveController < ApplicationController
       obj_id = event.data[:args][:objId]
 
       if ids.include?(obj_id)
-        endedDestroyElements << {
+        ended_destroy_elements << {
           id: obj_id,
           data: {
             success: event.data[:args][:success],
@@ -81,7 +81,7 @@ class RemoveController < ApplicationController
     wait_timeout = 600 # 60s (600 * 0.1s)
 
     # wait for all elements to be destroyed (if asynclly destroyed) or timeout
-    while endedDestroyElements.size < elements.size && wait_count < wait_timeout
+    while ended_destroy_elements.size < elements.size && wait_count < wait_timeout
       sleep(0.1)
 
       wait_count += 1
@@ -89,8 +89,8 @@ class RemoveController < ApplicationController
 
     render json: {
       message: t("controllers.remove.destroy_multiple.success"),
-      success: endedDestroyElements.filter { |el| el[:data][:success] }.map { |el| el[:id] },
-      failed: endedDestroyElements.filter { |el| !el[:data][:success] }
+      success: ended_destroy_elements.filter { |el| el[:data][:success] }.map { |el| el[:id] },
+      failed: ended_destroy_elements.filter { |el| !el[:data][:success] }
     }
   end
 
