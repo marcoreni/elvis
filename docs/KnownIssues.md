@@ -541,6 +541,18 @@ Not fixed here. Fix: add `ariaHideApp={false}` to `DeleteItemModal`/`ItemFormMod
 `PluginActivationModal` (consistent with the rest of the app), or call
 `Modal.setAppElement(document.body)` once in `vitest.setup.js` for tests only.
 
+## Vitest CI: intermittent `HTMLElement is not defined` from a leaked sweetalert2 timer
+
+Seen failing PR #208's `vitest` check (unrelated pure-Ruby diff) with all 1700 tests passing but 1
+"unhandled error": `focusPreviousActiveElement` (`node_modules/sweetalert2/dist/sweetalert2.all.js`)
+fires from a `setTimeout` after `ActivityDetailsModal.test.jsx` has already torn down, referencing
+`HTMLElement` after jsdom's `window` no longer exists — makes the whole `yarn vitest run` process
+exit non-zero even though every test passed. Confirmed flaky, not deterministic: rerunning the exact
+same job (`gh run rerun`) passed cleanly. Likely a sweetalert2 cleanup timer that isn't always
+cancelled on unmount, racing against vitest's environment teardown depending on timing/test order.
+Not fixed here — if a PR's `vitest` check fails with 0 actual test failures and this exact
+`HTMLElement is not defined` error, rerun the job before investigating the PR's own diff.
+
 ## `Planning.jsx`'s `handleRemoveStudent`/`handleRemoveOptionalStudent` have no live call site today
 
 Found while investigating whether their `intervalStore`/`selectedIntervals` sync fix (see git
