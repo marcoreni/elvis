@@ -20,7 +20,8 @@ class PaymentReminderMailer < LayoutMailer
 
     @payments_unpaid.each do |payment|
       status_obj = DuePaymentStatus.find(payment["due_payment_status_id"].to_i).as_json
-      status = "<a type='button' style='color: white; padding: 10px; border-radius: 5px; background-color:#{status_obj['color']}'>#{status_obj['label']}</a>"
+      status = "<a type='button' style='color: white; padding: 10px; border-radius: 5px; " \
+               "background-color:#{status_obj['color']}'>#{status_obj['label']}</a>"
       payment["status"] = status
     end
 
