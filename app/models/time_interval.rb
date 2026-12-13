@@ -153,7 +153,7 @@ class TimeInterval < ApplicationRecord
 
   def generate_over_season(exclude_bank_holidays = false, only_from_now_on = true)
     intervals = []
-    season = Season.all.select { |s| (s.start..s.end).include? start }.first
+    season = Season.all.select { |s| (s.start..s.end).cover?(start) }.first
 
     return [] if season.nil?
 

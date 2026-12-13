@@ -329,4 +329,42 @@ RSpec.describe TimeInterval, type: :model do
       end
     end
   end
+
+  # Regression for the `Range#include?` -> `Range#cover?` deprecation fix: matching the season
+  # whose (start..end) range covers the time interval's start date is the one behavioral point
+  # that change touches, so this exercises the season-found and no-season-found cases directly.
+  describe "#generate_over_season" do
+    let!(:season) do
+      Season.create!(
+        label: "Saison de test generate_over_season",
+        start: Date.new(2024, 9, 1),
+        end: Date.new(2025, 6, 30),
+        is_current: false,
+        opening_date_for_applications: Date.new(2024, 7, 1),
+        opening_date_for_new_applications: Date.new(2024, 8, 1),
+        closing_date_for_applications: Date.new(2024, 10, 1)
+      )
+    end
+
+    it "finds the season covering the interval's start and generates one instance per matching weekday" do
+      time_interval = TimeInterval.create!(
+        start: "2024-09-02T09:00:00".to_datetime.in_time_zone, # Monday, within the season
+        end: "2024-09-02T10:00:00".to_datetime.in_time_zone
+      )
+
+      intervals = time_interval.generate_over_season(false, false)
+
+      expect(intervals).not_to be_empty
+      expect(intervals).to all(satisfy { |i| i[:start].monday? })
+    end
+
+    it "returns an empty array when no season covers the interval's start" do
+      time_interval = TimeInterval.create!(
+        start: "1999-01-01T09:00:00".to_datetime.in_time_zone,
+        end: "1999-01-01T10:00:00".to_datetime.in_time_zone
+      )
+
+      expect(time_interval.generate_over_season).to eq([])
+    end
+  end
 end
