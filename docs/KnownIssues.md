@@ -713,3 +713,16 @@ was found while reviewing. Pre-existing (predates the holidays-zone PR entirely 
 country-gate condition was touched by that PR), likely unnoticed because the geocoding API can often
 still resolve the right académie from street+city alone. Fix, if pursued: read `params[:postalCode]`
 instead of `params[:postal_code]`.
+
+## Manually picking a new school-holidays zone doesn't save it
+
+`SchoolParameters.jsx`'s zone `<select>` (`onChange={onZoneSetByUser}`) only calls
+`setValue("zone_set_by_user", true)` — it never calls `setZone(...)`, so the `zone` React state stays
+at whatever it was before the admin picked a new option. `onSubmit`'s
+`formData.append("zone", zone || data.zone)` then prefers that stale `zone` state over the fresh pick
+whenever `zone` is already a non-empty string (the common case, since this editable select only shows
+once a zone already exists): the admin's manual zone change is silently never sent to the backend.
+Pre-existing (this exact line predates the holidays-zone-hide-outside-FR PR; that PR only wrapped it
+inside a new `isFrenchZoneCountry` branch, it didn't write it). Fix, if pursued: have
+`onZoneSetByUser` also call `setZone(e.target.value)`, or drop the `zone ||` fallback so `data.zone`
+(the live submitted value) always wins.
