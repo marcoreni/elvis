@@ -67,13 +67,16 @@ module ActivityApplications
           activity_refs_and_level = guess_activity_ref_and_level activite, instrument
 
           activity_refs_and_level.each do |activity_ref_and_level|
-            activity_ref_id, instrument_names, is_workshop, level = activity_ref_and_level.values_at(:activity_ref_id,
-                                                                                                     :instrument_names, :is_workshop, :level)
+            activity_ref_id, instrument_names, is_workshop, level = activity_ref_and_level.values_at(
+              :activity_ref_id, :instrument_names, :is_workshop, :level
+            )
 
             if activity_ref_id.nil?
               errors << { line: current_line,
-                          message: I18n.t("services.tes_import_handler.activity_not_identified", activity: activite,
-                                                                                                 instrument: instrument) }
+                          message: I18n.t(
+                            "services.tes_import_handler.activity_not_identified",
+                            activity: activite, instrument: instrument
+                          ) }
               next
             end
 

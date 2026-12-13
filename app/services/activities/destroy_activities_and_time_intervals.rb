@@ -14,7 +14,8 @@ module Activities
 
     def execute
       ActiveRecord::Base.transaction do
-        instances = ActivityInstance.where(activity_id: @activity.id).where.not(time_interval_id: @activity.time_interval_id)
+        instances = ActivityInstance.where(activity_id: @activity.id)
+                                     .where.not(time_interval_id: @activity.time_interval_id)
 
         @activity.destroy!
 

@@ -33,8 +33,10 @@ module Activities
         if corresponding_activity_instance.nil?
           new_interval = TimeInterval.create(start: new_time_interval[:start], end: new_time_interval[:end], kind: "c",
                                              is_validated: true)
-          corresponding_activity_instance = ActivityInstance.create(time_interval: new_interval, room: instance.room,
-                                                                    location: instance.location, activity: instance.activity)
+          corresponding_activity_instance = ActivityInstance.create(
+            time_interval: new_interval, room: instance.room,
+            location: instance.location, activity: instance.activity
+          )
           instances_to_check << corresponding_activity_instance
         end
 
