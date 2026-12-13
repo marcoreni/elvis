@@ -753,3 +753,19 @@ Pre-existing (this exact line predates the holidays-zone-hide-outside-FR PR; tha
 inside a new `isFrenchZoneCountry` branch, it didn't write it). Fix, if pursued: have
 `onZoneSetByUser` also call `setZone(e.target.value)`, or drop the `zone ||` fallback so `data.zone`
 (the live submitted value) always wins.
+
+## `RegistrationsController#validate_user_fields`'s short-password check is dead (operator precedence)
+
+`app/controllers/registrations_controller.rb`'s `validate_user_fields` has:
+```ruby
+record.email.blank? || ((record.password.blank? || record.password.length < 8) && (!request.fullpath === "/u"))
+```
+`!request.fullpath === "/u"` parses as `(!request.fullpath) === "/u"` — a boolean compared to a
+string, always `false` (confirmed: `(!"foo" === "/u")` => `false` in `irb`). That makes the whole
+`&&` clause permanently `false`, so the short/blank-password check this is meant to gate never fires
+on any path — not even outside `/u`. Intended logic was presumably "require a real password unless
+on the `/u` signup flow" (`request.fullpath != "/u"`). Found while reviewing PR #213 (deprecation
+warnings fix, out of scope for that PR). Not confirmed whether Devise's own model-level password
+validation already covers this redundantly (would make it low-impact) or whether this is the only
+gate (would make it a real validation gap) — check that before fixing. Fix, if pursued: change to
+`request.fullpath != "/u"`.
