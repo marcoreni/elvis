@@ -27,7 +27,7 @@ class MessageMailer < LayoutMailer
       emails = Parameter.get_value("app.message_mailer.email_addresses")
       mail(to: emails, subject: "#{name} - #{@message.title}")
     else
-      emails = @message.recipients.map { |r| r.email }
+      emails = @message.recipients.map(&:email)
       mail(to: @from.email, bcc: emails, subject: "#{name} - #{@message.title}")
     end
   end

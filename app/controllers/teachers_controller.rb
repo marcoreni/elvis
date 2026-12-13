@@ -235,7 +235,7 @@ class TeachersController < ApplicationController
 
     ## vérification des conflits
     # si c'est une vérification d'un créneau unique
-    if recurrence == 0
+    if recurrence.zero?
       overlap = interval.overlap_teacher(id)
 
       # si c'est une vérification de tous les créneaux au cours de la saison

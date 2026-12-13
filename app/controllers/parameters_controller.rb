@@ -58,8 +58,8 @@ class ParametersController < ApplicationController
     min_captcha_score.save
 
     # get academy and zone
-    academy = "#{params[:academy]}"
-    zone = "#{params[:zone]}"
+    academy = params[:academy].to_s
+    zone = params[:zone].to_s
 
     # if front send undefined or null, we set it to empty
     %w[undefined null].each do |value|
@@ -76,7 +76,7 @@ class ParametersController < ApplicationController
       location = Holidays::SchoolHolidays.fetch_location_for_address(address)
 
       unless location.nil?
-        academy = "#{Holidays::SchoolHolidays.fetch_academie_from_location(location)}"
+        academy = Holidays::SchoolHolidays.fetch_academie_from_location(location).to_s
         zone = Holidays::SchoolHolidays.new(Season.current.start.year, academy).fetch_school_zone if academy
       end
     end
@@ -176,7 +176,7 @@ class ParametersController < ApplicationController
     authentication.value = settings[:authentication]
     ssl_tls.value = settings[:ssl_tls] ? "true" : "false"
 
-    password.value = settings[:password].to_s.encrypt if settings.has_key?(:password) && !settings[:password].blank?
+    password.value = settings[:password].to_s.encrypt if settings.key?(:password) && !settings[:password].blank?
 
     user_name.save!
     password.save!

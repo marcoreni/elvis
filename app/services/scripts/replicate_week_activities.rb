@@ -96,7 +96,7 @@ module Scripts
       raise ArgumentError, "Invalid target date end" unless target_date_end.is_a? Date
 
       monday = ref_week_date.beginning_of_week
-      @ref_dates = (monday..monday + 6.days).to_a
+      @ref_dates = (monday..(monday + 6.days)).to_a
 
       @target_dates = []
       (target_date_start..target_date_end).each do |target_date|

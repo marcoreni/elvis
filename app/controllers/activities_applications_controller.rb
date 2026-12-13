@@ -125,7 +125,7 @@ class ActivitiesApplicationsController < ApplicationController
 
     # None of applications desired activities are complete
     if activity_application.season.start.past? && activity_application.desired_activities.find do |da|
-      da.is_validated || da.options.count.positive?
+      da.is_validated || da.options.any?
     end.nil?
       # resulting date should be <= stopped at date AND <= season end
       new_start_date = [activity_application.season.end, activity_application.stopped_at, Time.zone.now].compact.min
@@ -417,13 +417,13 @@ class ActivitiesApplicationsController < ApplicationController
         @season["id"]
       ) || 0
 
-      ar["display_prices_by_season"] = @seasons.each_with_object({}) do |season, hash|
-        hash[season["id"]] = get_max_price_for_target_id(
+      ar["display_prices_by_season"] = @seasons.to_h do |season|
+        [season["id"], get_max_price_for_target_id(
           all_max_prices,
           ar["substitutable"] ? ar["activity_ref_kind_id"] : ar["id"],
           ar["substitutable"] ? "ActivityRefKind" : "ActivityRef",
           season["id"]
-        )
+        )]
       end
     end
 
@@ -440,8 +440,8 @@ class ActivitiesApplicationsController < ApplicationController
       if default_activity && default_id
         selected["display_price"] = default_activity_prices.dig(default_id, @season["id"]) || 0
 
-        selected["display_prices_by_season"] = @seasons.each_with_object({}) do |season, h|
-          h[season["id"]] = default_activity_prices.dig(default_id, season["id"]) || 0
+        selected["display_prices_by_season"] = @seasons.to_h do |season|
+          [season["id"], default_activity_prices.dig(default_id, season["id"]) || 0]
         end
       end
 
@@ -603,7 +603,7 @@ class ActivitiesApplicationsController < ApplicationController
 
     query.to_a
          .group_by(&:kind)
-         .each { |_key, values| display_activity_refs << values.max_by(&:display_price) }
+         .each_value { |values| display_activity_refs << values.max_by(&:display_price) }
 
     season = Season.next
 
@@ -771,8 +771,8 @@ class ActivitiesApplicationsController < ApplicationController
         @user.checked_image_right = params[:application][:infos][:checked_image_right]
         @user.checked_newsletter = params[:application][:infos][:checked_newsletter]
         @user.is_paying = params[:application][:infos][:is_paying]
-        @user.identification_number = unless "#{params[:application][:infos][:identification_number]}".empty?
-                                        "#{params[:application][:infos][:identification_number]}"
+        @user.identification_number = unless params[:application][:infos][:identification_number].to_s.empty?
+                                        params[:application][:infos][:identification_number].to_s
                                       end
         @user.instruments = Instrument.where(id: params.dig(:application, :infos, :instruments)&.map do |i|
           i[:id]
@@ -809,7 +809,7 @@ class ActivitiesApplicationsController < ApplicationController
         params.dig(:application, :infos, :consent_docs)&.each do |doc|
           next if doc[1][:agreement].nil?
 
-          consentement = @user.consent_document_users.find_or_create_by(consent_document_id: "#{doc[0]}".gsub("id_",
+          consentement = @user.consent_document_users.find_or_create_by(consent_document_id: doc[0].to_s.gsub("id_",
                                                                                                               ""))
 
           consentement.has_consented = doc[1][:agreement]
@@ -1122,7 +1122,7 @@ class ActivitiesApplicationsController < ApplicationController
 
     begin
       # save file to file with GUID as filename
-      file_path = "tmp/" + SecureRandom.uuid
+      file_path = "tmp/#{SecureRandom.uuid}"
       file_content = File.binread(params[:file].path).force_encoding("UTF-8")
       File.write(file_path, file_content)
 
@@ -1159,7 +1159,7 @@ class ActivitiesApplicationsController < ApplicationController
 
         active_adhesion = user.adhesions.where(season_id: current_season.id, is_active: true).first
 
-        active_adhesion.destroy if active_adhesion
+        active_adhesion&.destroy
       end
     end
 
@@ -1200,7 +1200,7 @@ class ActivitiesApplicationsController < ApplicationController
 
     season = filtered_season_id.nil? || filtered_season_id == "all" ? Season.current_apps_season : Season.find(filtered_season_id)
 
-    if params[:targets].length == 0
+    if params[:targets].empty?
       render json: {
         success: false,
         message: t("controllers.activities_applications.send_all_confirmation_mail.no_users_selected")
@@ -1227,7 +1227,7 @@ class ActivitiesApplicationsController < ApplicationController
       raise CanCan::AccessDenied unless can? :manage, application
     end
 
-    if mails_to_send.length == 0
+    if mails_to_send.empty?
       render json: { success: false, message: t("controllers.activities_applications.send_all_confirmation_mail.already_processed") },
              status: 400 and return
     end
@@ -1487,7 +1487,7 @@ class ActivitiesApplicationsController < ApplicationController
                                              .where.not(activity_application_statuses: { id: adh_del_status_ids }) # pas celles qui sont annulées ou non satisfaites
 
       # si pas d'autre demande d'inscription, on supprime l'adhésion
-      active_adhesion.destroy if active_adhesion && (user_applications.count == 0)
+      active_adhesion.destroy if active_adhesion && user_applications.none?
     else
       # en cas de changement du statut de la demande pour autre chose qu'annulée ou non statisfaite, si l'adhésion n'existe pas/plus, on la (re)crée
       unless active_adhesion
@@ -1574,8 +1574,8 @@ class ActivitiesApplicationsController < ApplicationController
     application_messages = { "pricing_info_application" => "", "availability_info_application" => "" }
 
     application_messages.each do |label, _value|
-      test = Parameter.get_value(label + ".activated")
-      application_messages[label] = Parameter.get_value(label + ".display_text") if test
+      test = Parameter.get_value("#{label}.activated")
+      application_messages[label] = Parameter.get_value("#{label}.display_text") if test
     end
 
     application_messages

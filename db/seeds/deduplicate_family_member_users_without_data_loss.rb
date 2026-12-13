@@ -12,7 +12,7 @@ duplicate_members = FamilyMemberUser
                     .select { |_k, v| v.count > 1 }
 
 FamilyMemberUser.transaction do
-  duplicate_members.each do |_k, v|
+  duplicate_members.each_value do |v|
     updates_h = Hash[flags.zip(flags.map { |f| or_reduce(v, f) })]
 
     v.first.update!(updates_h)

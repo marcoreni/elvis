@@ -3,9 +3,9 @@
 class AutosuggestController < ApplicationController
   def cities
     cities = User.select(:city)
-                 .map { |c| c.city }
+                 .map(&:city)
                  .compact
-                 .map { |c| c.titlecase }
+                 .map(&:titlecase)
                  .uniq
                  .map { |c| { name: c } }
     render json: cities

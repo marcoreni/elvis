@@ -20,7 +20,7 @@ class StudentsController < ApplicationController
   def generate_student_list(teachers_and_activities)
     teacher_ids = teachers_and_activities.keys
 
-    if teacher_ids.count == 1
+    if teacher_ids.one?
       # Générer un seul PDF pour le professeur
       teacher_id = teacher_ids[0]
       teacher = User.find(teacher_id)

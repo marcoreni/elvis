@@ -317,7 +317,7 @@ class MyActivitiesController < ApplicationController
   def submit_user_wish_list
     user_pack = Pack.find(params[:pack_id])
 
-    if user_pack.lessons_remaining > 0
+    if user_pack.lessons_remaining.positive?
       params[:wish_list].each do |activityInstance|
         # inscrire l'élève au cours sélectionné, si ce n'est pas encore le cas
         Student.find_or_create_by!(user_id: params[:user_id], activity_id: activityInstance["activity_id"])

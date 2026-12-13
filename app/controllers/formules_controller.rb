@@ -174,7 +174,7 @@ class FormulesController < ApplicationController
     total = query.count
 
     query = query
-            .page(params[:page]&.to_i || 0)
+            .page(params[:page].to_i)
             .per(params[:pageSize])
 
     pages = query.total_pages

@@ -23,7 +23,7 @@ module Seasons
       bhs = Holidays::BankHolidays.new(season_start.year, @zone)
                                   .fetch_bank_holidays
                                   .select do |j|
-        j[:date] <= season_end && j[:date] >= season_start
+        j[:date].between?(season_start, season_end)
       end
 
       # et on les ajoute aux vacances de la saison
@@ -34,7 +34,7 @@ module Seasons
         bhs = Holidays::BankHolidays.new(season_end.year, @zone)
                                     .fetch_bank_holidays
                                     .select do |j|
-          j[:date] <= season_end && j[:date] >= season_start
+          j[:date].between?(season_start, season_end)
         end
 
         # et on les ajoute aux vacances de la saison

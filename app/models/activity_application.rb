@@ -140,7 +140,7 @@ class ActivityApplication < ApplicationRecord
 
   def remove_desired_activity_by_id(activity_id)
     desired_activity = DesiredActivity.includes(:additional_student).find(activity_id)
-    desired_activity.additional_student.delete unless desired_activity.additional_student.nil?
+    desired_activity.additional_student&.delete
 
     desired_activities.delete(desired_activity)
   end
@@ -189,6 +189,6 @@ class ActivityApplication < ApplicationRecord
       end
     end
 
-    pre_application_activity.reset if pre_application_activity
+    pre_application_activity&.reset
   end
 end

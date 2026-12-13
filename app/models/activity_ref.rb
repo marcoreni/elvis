@@ -142,8 +142,8 @@ class ActivityRef < ApplicationRecord
   end
 
   def display_prices_by_season
-    Season.all_seasons_cached.each_with_object({}) do |season, hash|
-      hash[season.id] = display_price(season)
+    Season.all_seasons_cached.to_h do |season|
+      [season.id, display_price(season)]
     end
   end
 

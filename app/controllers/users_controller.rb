@@ -162,7 +162,7 @@ class UsersController < ApplicationController
       when "id"
         query = query.where("id = ?", filter[:value].to_i)
       when "attached"
-        unless "#{filter[:value]}".empty?
+        unless filter[:value].to_s.empty?
           query = filter[:value] == "true" ? query.where(attached_to_id: nil) : query.where.not(attached_to_id: nil)
         end
       else
@@ -302,7 +302,7 @@ class UsersController < ApplicationController
       { user: u, fml: u.family_link_with(@user, @season),
         attached_to: u.attached_to }
     end
-                                    .sort_by { |d| (-2 * (d.dig(:fml)&.is_to_call || false).to_i) - (d.dig(:fml)&.is_paying_for || false).to_i }
+                                    .sort_by { |d| (-2 * (d[:fml]&.is_to_call || false).to_i) - (d[:fml]&.is_paying_for || false).to_i }
     @users_to_show_in_family_list += attached_account_to_show.map do |u|
       { user: u, fml: nil, attached_to: u.attached_to }
     end
@@ -364,7 +364,7 @@ class UsersController < ApplicationController
       season = Season.find(season_id)
       @activities[season] = [] if @activities[season].nil?
       @activities[season] += acts
-      @activities[season].uniq! { |act| act.id }
+      @activities[season].uniq!(&:id)
     end
 
     @applications = @user
@@ -640,7 +640,7 @@ class UsersController < ApplicationController
           key = i.activity_instance.activity.activity_ref.label
           duration = (i.end - i.start).to_f / 3600
 
-          unless acc.has_key? key
+          unless acc.key? key
             acc[key] = {
               total: 0,
               covered: 0,
@@ -691,7 +691,7 @@ class UsersController < ApplicationController
     @user ||= User.new
     @errors = params[:errors] || []
     # Utilisation des erreurs via get = façon plus rapide de faire. => Mieux = appel de la creation via react & message dynamique
-    @errors = nil if !@errors.is_a?(Array) || @errors.length.zero? || !@errors[0].is_a?(String)
+    @errors = nil if !@errors.is_a?(Array) || @errors.empty? || !@errors[0].is_a?(String)
 
     load_new_form_collections
   end
@@ -848,7 +848,7 @@ class UsersController < ApplicationController
 
         # par sécurité on force la valeur à false si l'utilisateur actuel n'est pas un admin && qu'il modifie sa page
         up[:is_admin] = false if !@user.is_admin && !current_user.is_admin && current_user.id == @user.id
-        up[:identification_number] = nil if "#{up[:identification_number]}".empty?
+        up[:identification_number] = nil if up[:identification_number].to_s.empty?
         up[:email] = nil if @user.attached? && @user.attached_to.email == up[:email]
 
         payers = params.dig(:user, :payers)
@@ -862,7 +862,7 @@ class UsersController < ApplicationController
         params.dig(:user, :consent_docs)&.each do |doc|
           next if doc[1][:agreement].nil?
 
-          consentement = @user.consent_document_users.find_or_create_by(consent_document_id: "#{doc[0]}".gsub("id_",
+          consentement = @user.consent_document_users.find_or_create_by(consent_document_id: doc[0].to_s.gsub("id_",
                                                                                                               ""))
 
           consentement.has_consented = doc[1][:agreement]
@@ -1083,7 +1083,7 @@ class UsersController < ApplicationController
             .where(question: groups_question)
             .map { |a| a.value.split(",") }
             .flatten
-            .select { |v| !v.start_with?("static_") }
+            .reject { |v| v.start_with?("static_") }
             .map(&:to_i)
 
       ids = [e.activity_id] if ids.none?
@@ -1527,9 +1527,9 @@ class UsersController < ApplicationController
                                                                                                   })
 
       pre_applications_renew_ids = user.pre_applications.where(season_id: @season)
-                                       .map { |pa| pa.pre_application_activities }
+                                       .map(&:pre_application_activities)
                                        .flatten
-                                       .map { |paa| paa.activity_application_id }
+                                       .map(&:activity_application_id)
                                        .compact
 
       @new_activities_applications = user_activities_applications.reject do |activity|
@@ -1539,8 +1539,8 @@ class UsersController < ApplicationController
       family_users =
         reference_user
         .get_users_self_is_paying_for(@season)
-        .select do |u|
-          u.id != user.id
+        .reject do |u|
+          u.id == user.id
         end
 
       family_users ||= []
@@ -1648,7 +1648,7 @@ class UsersController < ApplicationController
 
     activities_by_user.each do |user_id, activity_data|
       pre_application_id = new_pre_apps[user_id]
-      activity_data.each do |_, activity_id|
+      activity_data.each_value do |activity_id|
         all_pre_app_activities << {
           activity_id: activity_id,
           pre_application_id: pre_application_id,
@@ -1737,9 +1737,9 @@ class UsersController < ApplicationController
                                                                                                 })
 
     pre_applications_renew_ids = user.pre_applications.where(season_id: @season)
-                                     .map { |pa| pa.pre_application_activities }
+                                     .map(&:pre_application_activities)
                                      .flatten
-                                     .map { |paa| paa.activity_application_id }
+                                     .map(&:activity_application_id)
                                      .compact
 
     new_activities = user_activities_applications.reject do |activity|

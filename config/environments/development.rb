@@ -69,7 +69,7 @@ Rails.application.configure do
 
   if ENV["USE_SIDEKIQ"]
     Sidekiq.configure_server do |config|
-      config.logger = Logger.new(STDOUT)
+      config.logger = Logger.new($stdout)
     end
   end
 

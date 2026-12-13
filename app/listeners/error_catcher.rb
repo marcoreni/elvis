@@ -50,7 +50,7 @@ module RaiseOverride
     stacktrace = exception.backtrace || caller || []
 
     # on retire la première ligne qui est celle de la méthode raise
-    stacktrace = stacktrace[1..-1] if stacktrace.first&.include?("error_catcher.rb")
+    stacktrace = stacktrace[1..] if stacktrace.first&.include?("error_catcher.rb")
 
     ErrorRegisterJob.perform_later({
                                      error_code_id: exception.respond_to?(:code) ? ErrorCode.find_by(code: exception.code)&.id : ErrorCode::SYSTEM_EXCEPTION.id,

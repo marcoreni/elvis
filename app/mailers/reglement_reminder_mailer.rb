@@ -13,12 +13,12 @@ class ReglementReminderMailer < ApplicationMailer
     @reglements = reglements.as_json
     @reglements.each do |reglement|
       reglement["status"] =
-        "<a type='button' style='color: white; padding: 10px; border-radius: 5px; background-color:" + PaymentStatus.find(reglement["payment_status_id"]).as_json["color"] + "'>" + PaymentStatus.find(reglement["payment_status_id"]).as_json["label"] + "</a>"
+        "<a type='button' style='color: white; padding: 10px; border-radius: 5px; background-color:#{PaymentStatus.find(reglement['payment_status_id']).as_json['color']}'>#{PaymentStatus.find(reglement['payment_status_id']).as_json['label']}</a>"
     end
     @reglements.each do |reglement|
       unless reglement["cashing_date"].nil?
         reglement["cashing_date"] =
-          reglement["cashing_date"].to_date.strftime("%d/%m/%Y") + ""
+          reglement["cashing_date"].to_date.strftime("%d/%m/%Y").to_s
       end
     end
 

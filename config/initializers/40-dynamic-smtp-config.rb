@@ -46,7 +46,7 @@ class EmailConfigInterceptor
 
     redirect = Parameter.get_value("app.email.redirect") || []
 
-    message.to = redirect if redirect.length > 0
+    message.to = redirect if redirect.length.positive?
 
     return if options[:user_name].blank? || options[:password].blank?
 

@@ -64,18 +64,16 @@ module PaymentHelper
       end
     end
 
-    season_packs = []
-
-    Pack.where(season_id: season.id, user_id: students.map { |a| a.user_id }.uniq).each do |pack|
-      season_packs << pack.as_json(include: {
-                                     activity_ref: {},
-                                     activity_ref_pricing: {
-                                       include: {
-                                         pricing_category: {}
-                                       }
-                                     },
-                                     user: {}
-                                   })
+    season_packs = Pack.where(season_id: season.id, user_id: students.map(&:user_id).uniq).map do |pack|
+      pack.as_json(include: {
+                     activity_ref: {},
+                     activity_ref_pricing: {
+                       include: {
+                         pricing_category: {}
+                       }
+                     },
+                     user: {}
+                   })
     end
 
     if season_packs.any?

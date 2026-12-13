@@ -42,8 +42,8 @@ class PaymentMethod < ApplicationRecord
   CREDIT_CARD = find_or_create_by!(id: CREDIT_CARD_ID, label: "CB")
   BANK_TRANSFER = find_or_create_by!(id: BANK_TRANSFER_ID, label: "Virement")
 
-  BUILTINS = [CASH, CHECK, BANK_DEBIT, CREDIT_CARD, BANK_TRANSFER]
-  BUILTIN_IDS = [CASH_ID, CHECK_ID, BANK_DEBIT_ID, CREDIT_CARD_ID, BANK_TRANSFER_ID]
+  BUILTINS = [CASH, CHECK, BANK_DEBIT, CREDIT_CARD, BANK_TRANSFER].freeze
+  BUILTIN_IDS = [CASH_ID, CHECK_ID, BANK_DEBIT_ID, CREDIT_CARD_ID, BANK_TRANSFER_ID].freeze
 
   mark_as_built_in
 

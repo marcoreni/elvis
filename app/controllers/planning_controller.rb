@@ -73,8 +73,8 @@ class PlanningController < ApplicationController
     @evaluation_level_refs = EvaluationLevelRef.all
     @levels = EvaluationLevelRef.all
     @locations = Location.all.as_json
-    @planning_owners = User.teachers.each_with_object({}) do |user, h|
-      h[user.planning_id] = user.id
+    @planning_owners = User.teachers.to_h do |user|
+      [user.planning_id, user.id]
     end
     @show_availabilities = Parameter.get_value("planning.show_disponibilities") == true
     @teacher_can_edit = Parameter.get_value("planning.teacher_can_edit_planning") == true
@@ -541,13 +541,13 @@ class PlanningController < ApplicationController
 
   def add_defaults_to_planning
     planning = Planning.find_by(id: params[:id])
-    save_defaults_to_planning = planning && "#{params[:save_defaults_to_planning]}".downcase == "true"
+    save_defaults_to_planning = planning && params[:save_defaults_to_planning].to_s.downcase == "true"
     school = School.first
     season = params[:season_id].present? ? Season.find(params[:season_id]) : Season.current_apps_season || Season.current
 
     existing_intervals = planning&.time_intervals&.where({ start: (season.start..season.end), kind: "p" }) || []
 
-    if planning&.is_locked || existing_intervals&.count > 0
+    if planning&.is_locked || (existing_intervals&.count&.> 0)
       render json: "already filled or planning locked", status: :bad_request and return
     end
 
@@ -566,12 +566,12 @@ class PlanningController < ApplicationController
                       granularity: "week",
                       date: season.start.to_s
                     })
-            &.to_a || []
+            .to_a
     school_has_default = default_intervals.any?
 
     if default_intervals.empty?
       previous_season = season.previous
-      default_intervals = school.planning&.time_intervals&.where(start: previous_season.start..previous_season.end)&.to_a || []
+      default_intervals = school.planning&.time_intervals&.where(start: previous_season.start..previous_season.end).to_a
     end
 
     if default_intervals.empty?
@@ -672,7 +672,7 @@ class PlanningController < ApplicationController
     end
 
     conflicts = intervals.map do |interval|
-      interval.activity_instance ? interval.activity_instance.check_for_conflict : nil
+      interval.activity_instance&.check_for_conflict
     end
 
     # Plain `as_json(include:)` rather than the AMS serializer: see TimeInterval.planning_include_tree

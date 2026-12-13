@@ -41,9 +41,9 @@ class ApplicationRecord < ActiveRecord::Base
         false # on ignore les associations qui ne sont pas définies
       end
     end
-      .filter { |m| m.present? } # on filtre les valeurs nulles ou vides
+      .filter(&:present?) # on filtre les valeurs nulles ou vides
       .flatten
-      .map { |m| m.values } # on récupère les valeurs des associations (c'est un hash)
+      .map(&:values) # on récupère les valeurs des associations (c'est un hash)
       .flatten
   end
 
@@ -123,7 +123,7 @@ class ApplicationRecord < ActiveRecord::Base
   end
 
   def commit_callback
-    classname = "#{self.class.name}".underscore.to_s
+    classname = self.class.name.to_s.underscore.to_s
     events = []
 
     events << :create if transaction_include_any_action?([:create])

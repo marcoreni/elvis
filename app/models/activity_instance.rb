@@ -149,7 +149,7 @@ class ActivityInstance < ApplicationRecord
   end
 
   def potential_covering_teachers
-    activity_ref = activity && activity.activity_ref_id
+    activity_ref = activity&.activity_ref_id
 
     (User
       .includes(:activity_refs)
@@ -176,7 +176,7 @@ class ActivityInstance < ApplicationRecord
     #  Check if the time_interval for an instance has any conflict
     # if it has, we return the newly created conflict
     season = Season.current
-    season.holidays.map { |h| h.date }
+    season.holidays.map(&:date)
 
     conflict_type = time_interval.check_for_conflict(teacher, room)
 

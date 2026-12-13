@@ -32,7 +32,7 @@ module Activities
           activities_to_group_name[group_name] << a.id
         end
 
-        activities_to_group_name.each_value { |tab| tab.sort! }
+        activities_to_group_name.each_value(&:sort!)
 
         update_object = []
 

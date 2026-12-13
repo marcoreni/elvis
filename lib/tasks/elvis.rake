@@ -69,7 +69,7 @@ namespace :elvis do
   task clean_big_tables: %i[environment] do
     table_to_clean = Parameter.get_value("app.clean_big_tables.tables_to_clean")&.split(",") || %w[event_store_events
                                                                                                    error_histories]
-    logger = Logger.new(STDOUT)
+    logger = Logger.new($stdout)
 
     max_nb_lines = Parameter.get_value("app.clean_big_tables.max_nb_lines")&.to_i || 300_000
 
@@ -120,7 +120,7 @@ namespace :elvis do
 
   namespace :plugins do
     task :logged do
-      @logger = Logger.new(STDOUT)
+      @logger = Logger.new($stdout)
     end
 
     desc 'Parse gemfile to save in db all gem with line marked with "#plugin"'
@@ -173,7 +173,7 @@ namespace :elvis do
         if Dir.exist? file
           dir_path = "#{dest}/#{file.split('/').last}"
 
-          Dir.mkdir dir_path unless Dir.exist? dir_path
+          FileUtils.mkdir_p dir_path
 
           Dir.each_child(file) do |tmp|
             cpf "#{file}/#{tmp}", dir_path
@@ -182,7 +182,7 @@ namespace :elvis do
           f = File.open file, "r+"
           fdest = File.open "#{dest}/#{file.split('/').last}", "w"
 
-          f.readlines.each { |line| fdest.write "#{line}" }
+          f.readlines.each { |line| fdest.write line.to_s }
 
           f.close
           fdest.close
@@ -192,7 +192,7 @@ namespace :elvis do
       plugins.each do |plugin|
         frontend_path = "./frontend/components/plugins/#{plugin.name}"
 
-        FileUtils.makedirs frontend_path unless Dir.exist? frontend_path
+        FileUtils.makedirs frontend_path
 
         react_path = File.join plugin.installed_path, "react_component"
 
@@ -206,7 +206,7 @@ namespace :elvis do
     end
 
     task :npm_dependencies do
-      logger = Logger.new(STDOUT)
+      logger = Logger.new($stdout)
 
       npm_dependencies = []
 
@@ -230,7 +230,7 @@ namespace :elvis do
 
       dependencies = capture_stdout { Rake::Task["elvis:plugins:npm_dependencies"].execute }
 
-      if "#{dependencies}".strip.empty?
+      if dependencies.to_s.strip.empty?
         puts "No dependencies to install"
       else
         puts "Installing dependencies: #{dependencies}"
@@ -240,7 +240,7 @@ namespace :elvis do
     end
 
     task :generate_pluginjson_from_url do
-      raise "PLUGINS_LIST_DOWNLOAD_URL is empty" if "#{ENV.fetch('PLUGINS_LIST_DOWNLOAD_URL', nil)}".empty?
+      raise "PLUGINS_LIST_DOWNLOAD_URL is empty" if ENV.fetch("PLUGINS_LIST_DOWNLOAD_URL", nil).to_s.empty?
 
       puts "Downloading plugins list from #{ENV.fetch('PLUGINS_LIST_DOWNLOAD_URL', nil)}"
 
@@ -314,7 +314,7 @@ namespace :elvis do
     task assets: %i[logged] do
       require_relative "../elvis/plugin_loader"
 
-      FileUtils.remove_dir Elvis::PluginLoader.public_directory if Dir.exist? Elvis::PluginLoader.public_directory
+      FileUtils.rm_rf Elvis::PluginLoader.public_directory
 
       PluginGemUtils.get_plugins_installed(include_libraries: false).each do |plugin|
         Elvis::PluginLoader.mirror_assets(plugin.name)
@@ -335,31 +335,31 @@ namespace :elvis do
     namespace :test do
       desc "Runs the plugins unit tests."
       task units: "db:test:prepare" do |_t|
-        $: << "test"
+        $LOAD_PATH << "test"
         Rails::TestUnit::Runner.rake_run ["plugins/#{ENV['NAME'] || '*'}/test/unit/**/*_test.rb"]
       end
 
       desc "Runs the plugins functional tests."
       task functionals: "db:test:prepare" do |_t|
-        $: << "test"
+        $LOAD_PATH << "test"
         Rails::TestUnit::Runner.rake_run ["plugins/#{ENV['NAME'] || '*'}/test/functional/**/*_test.rb"]
       end
 
       desc "Runs the plugins integration tests."
       task integration: "db:test:prepare" do |_t|
-        $: << "test"
+        $LOAD_PATH << "test"
         Rails::TestUnit::Runner.rake_run ["plugins/#{ENV['NAME'] || '*'}/test/integration/**/*_test.rb"]
       end
 
       desc "Runs the plugins system tests."
       task system: "db:test:prepare" do |_t|
-        $: << "test"
+        $LOAD_PATH << "test"
         Rails::TestUnit::Runner.rake_run ["plugins/#{ENV['NAME'] || '*'}/test/system/**/*_test.rb"]
       end
 
       desc "Runs the plugins ui tests."
       task ui: "db:test:prepare" do |_t|
-        $: << "test"
+        $LOAD_PATH << "test"
         Rails::TestUnit::Runner.rake_run ["plugins/#{ENV['NAME'] || '*'}/test/ui/**/*_test.rb"]
       end
     end

@@ -28,7 +28,7 @@ class ConsentDocumentsController < ApplicationController
              json: jsonize_consent_document_query(document)
     rescue StandardError
       render status: :unprocessable_entity,
-             json: { error: document&.errors.as_json }
+             json: { error: document&.errors&.as_json }
     end
   end
 

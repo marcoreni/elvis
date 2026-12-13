@@ -171,12 +171,12 @@ class TimeInterval < ApplicationRecord
 
     # We need to remove all that are holidays
     holiday_dates = if exclude_bank_holidays
-                      season.holidays.select { |h| h.kind != "bank" }.map(&:date)
+                      season.holidays.reject { |h| h.kind == "bank" }.map(&:date)
                     else
-                      season.holidays.map { |h| h.date }
+                      season.holidays.map(&:date)
                     end
 
-    date_instances = date_instances.select { |instance| !holiday_dates.include? instance }
+    date_instances = date_instances.reject { |instance| holiday_dates.include? instance }
 
     #  To obtain the time_intervals, we map the dates to objects with start & end
     date_instances.each do |d|
@@ -204,13 +204,13 @@ class TimeInterval < ApplicationRecord
   end
 
   def contains?(date)
-    start <= date && date <= self.end
+    date.between?(start, self.end)
   end
 
   def check_for_conflict(teacher, room)
     season = Season.from_interval(self).first
 
-    holiday_dates = season.holidays.map { |h| h.date }
+    holiday_dates = season.holidays.map(&:date)
 
     room_conflict = overlap_room(room.id)
     teacher_conflict = overlap_teacher(teacher.id)
@@ -437,7 +437,7 @@ class TimeInterval < ApplicationRecord
 
   def unlink_dependencies
     appointment = EvaluationAppointment.find_by(time_interval_id: id)
-    appointment.update({ time_interval_id: nil, teacher_id: nil }) unless appointment.nil?
+    appointment&.update({ time_interval_id: nil, teacher_id: nil })
   end
 
   def check_and_adjust_range(from_date, to_date)
@@ -483,10 +483,10 @@ class TimeInterval < ApplicationRecord
   def self.merge_sticked(intervals)
     while intervals.any? { |ti| intervals.any? { |ti2| ti.sticked?(ti2) } }
       merged = intervals.map do |interval|
-        intervals.map { |ava| interval.merge_sticked(ava) }.filter { |ava| ava.present? }.uniq
+        intervals.map { |ava| interval.merge_sticked(ava) }.filter(&:present?).uniq
       end.flatten.uniq { |av| av.start + av.end }
 
-      intervals = intervals.filter { |av| !merged.any? { |ava| ava.overlap_completely?(av) } } + merged
+      intervals = intervals.filter { |av| merged.none? { |ava| ava.overlap_completely?(av) } } + merged
     end
     intervals
   end

@@ -11,7 +11,7 @@ class FormulePricingsController < ApplicationController
     total = query.count
 
     query = query
-            .page(params[:page]&.to_i || 0)
+            .page(params[:page].to_i)
             .per(params[:pageSize])
 
     pages = query.total_pages
@@ -52,7 +52,7 @@ class FormulePricingsController < ApplicationController
 
     formule.formule_pricings.new(
       pricing_category_id: pricing_category.id,
-      price: "#{formule_price}".to_i,
+      price: formule_price.to_s.to_i,
       from_season_id: from_season.id,
       to_season_id: to_season&.id
     )
@@ -83,7 +83,7 @@ class FormulePricingsController < ApplicationController
 
     formule_price.update(
       pricing_category_id: pricing_category.id,
-      price: "#{params[:price]}".to_i,
+      price: params[:price].to_s.to_i,
       from_season_id: from_season.id,
       to_season_id: to_season&.id
     )

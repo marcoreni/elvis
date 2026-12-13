@@ -49,7 +49,7 @@ class DestroyJob < ApplicationJob
             objId: @object&.id
           }
 
-          raise DestroyEndError.new(data)
+          raise DestroyEndError, data
         end
       end
 
@@ -96,7 +96,7 @@ class DestroyJob < ApplicationJob
           objId: @object&.id
         }
 
-        raise DestroyEndError.new(data)
+        raise DestroyEndError, data
       end
 
       # =======================================================================================================
@@ -117,7 +117,7 @@ class DestroyJob < ApplicationJob
       objId: @object&.id
     }
 
-    EventHandler.send("#{@classname.name}").destroy_ended.trigger(
+    EventHandler.send(@classname.name.to_s).destroy_ended.trigger(
       sender: self.class.name,
       args: data
     )
@@ -126,7 +126,7 @@ class DestroyJob < ApplicationJob
 
   # catch all personnal error (bad data, etc.)
   rescue DestroyEndError => e
-    EventHandler.send("#{@classname.name}").destroy_ended.trigger(
+    EventHandler.send(@classname.name.to_s).destroy_ended.trigger(
       sender: self.class.name,
       args: e.data
     )
@@ -144,7 +144,7 @@ class DestroyJob < ApplicationJob
       objId: @object&.id
     }
 
-    EventHandler.send("#{params&.first&.fetch(:classname, 'Inconnue')}").destroy_ended.trigger(
+    EventHandler.send(params&.first&.fetch(:classname, "Inconnue").to_s).destroy_ended.trigger(
       sender: self.class.name,
       args: data
     )
@@ -162,7 +162,7 @@ class DestroyJob < ApplicationJob
       objId: @object&.id
     }
 
-    EventHandler.send("#{@classname.name}").destroy_ended.trigger(
+    EventHandler.send(@classname.name.to_s).destroy_ended.trigger(
       sender: self.class.name,
       args: data
     )
@@ -180,7 +180,7 @@ class DestroyJob < ApplicationJob
       objId: @object&.id
     }
 
-    EventHandler.send("#{@classname&.name || params&.first&.fetch(:classname, 'notFound')}").destroy_ended.trigger(
+    EventHandler.send((@classname&.name || params&.first&.fetch(:classname, "notFound")).to_s).destroy_ended.trigger(
       sender: self.class.name,
       args: data
     )

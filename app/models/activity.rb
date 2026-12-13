@@ -97,7 +97,7 @@ class Activity < ApplicationRecord
   def create_instances(intervals = [], from_date = nil, to_date = nil)
     # If front doesn't provide intervals for any reason,
     # we need to generate them here
-    intervals = time_interval.generate_for_rest_of_season if intervals.length == 0
+    intervals = time_interval.generate_for_rest_of_season if intervals.empty?
 
     time_interval_instances = []
     time_inter_to_add = []
@@ -126,7 +126,7 @@ class Activity < ApplicationRecord
       end
     end
 
-    if time_inter_to_add.length > 0
+    if time_inter_to_add.length.positive?
       TimeInterval.transaction do
         time_intervals = time_inter_to_add.map do |ti|
           ti.attributes.except("id").merge("created_at" => DateTime.now, "updated_at" => DateTime.now)
@@ -168,7 +168,7 @@ class Activity < ApplicationRecord
 
     time_slots_to_add = []
 
-    users.map { |u| u.planning_id }.each do |planning_id|
+    users.map(&:planning_id).each do |planning_id|
       time_interval_instances.each do |ti|
         time_slots_to_add << {
           planning_id: planning_id,
@@ -180,7 +180,7 @@ class Activity < ApplicationRecord
     end
 
     TimeSlot.transaction do
-      TimeSlot.insert_all!(time_slots_to_add) if time_slots_to_add.length > 0
+      TimeSlot.insert_all!(time_slots_to_add) if time_slots_to_add.length.positive?
     end
 
     #  We return the time_intervals to help with perfomance in the controller
@@ -500,6 +500,6 @@ class Activity < ApplicationRecord
   end
 
   def level
-    users.length > 0 ? users.first.levels.find_by(activity_ref_id: activity_ref_id).evaluation_level_ref_id : 0
+    users.length.positive? ? users.first.levels.find_by(activity_ref_id: activity_ref_id).evaluation_level_ref_id : 0
   end
 end

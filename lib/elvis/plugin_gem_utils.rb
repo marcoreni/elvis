@@ -12,7 +12,7 @@ class PluginGemUtils
       plugins_list_download_url = ENV.fetch("PLUGINS_LIST_DOWNLOAD_URL", nil)
 
       begin
-        if plugins_list_download_url.nil? || "#{plugins_list_download_url}".strip.length == 0
+        if plugins_list_download_url.nil? || plugins_list_download_url.to_s.strip.empty?
           plugins_json = JSON.parse(File.read("plugins.json"))
         else
           plugins_list_download_url = "#{plugins_list_download_url}#{plugins_list_download_url.split('/').last.include?('?') ? '&' : '?'}elvisVersion=#{Elvis::VERSION}"
@@ -21,7 +21,7 @@ class PluginGemUtils
       rescue StandardError => e
         if ENV["LOG_PLUGINS_BACKTRACE_ERRORS"] == "true"
           puts "Error while reading #{plugins_list_download_url} or plugins.json: #{e.message}\n#{e.backtrace&.join("\n")}"
-        elsif plugins_list_download_url.nil? || "#{plugins_list_download_url}".strip.length == 0
+        elsif plugins_list_download_url.nil? || plugins_list_download_url.to_s.strip.empty?
           puts "Error in plugins.json file (not found or invalid json or permission denied) ==> no plugins will be considered"
         else
           puts "Error while reading plugins from #{plugins_list_download_url} ==> no plugins will be considered"
@@ -53,7 +53,7 @@ class PluginGemUtils
       plugins.filter do |plugin|
         plugin.installed_path = `bundle show #{plugin.name}`.strip
 
-        plugin.installed_path.length > 0
+        plugin.installed_path.length.positive?
       end
 
       plugins
@@ -75,7 +75,8 @@ class PluginGemUtils
     end
 
     def is_from_tag?
-      tag.nil? == false && tag.length > 0 # present? not existing in base ruby implementation ==> it's a rails thing
+      # present? not existing in base ruby implementation ==> it's a rails thing
+      tag.nil? == false && tag.length.positive?
     end
   end
 end

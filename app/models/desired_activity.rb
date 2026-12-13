@@ -82,7 +82,7 @@ class DesiredActivity < ApplicationRecord
 
   def floor2(value, exp = 0)
     multiplier = 10**exp
-    (value * multiplier).floor.to_f / multiplier.to_f
+    (value * multiplier).floor.to_f / multiplier
   end
 
   def pre_destroy

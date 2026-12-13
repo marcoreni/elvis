@@ -12,7 +12,7 @@ class ActivityInstanceController < ApplicationController
                                                              "following").execute
     results = Activities::ConflictsChecker.new(instances_to_check).execute
 
-    tis = instances_to_check.map { |instance| instance.time_interval }
+    tis = instances_to_check.map(&:time_interval)
 
     # Plain `as_json(include:)` rather than the AMS serializer: see TimeInterval.planning_include_tree
     # for why (TimeInterval -> activity_instance -> Activity -> time_interval is a real cycle in the
@@ -110,9 +110,9 @@ class ActivityInstanceController < ApplicationController
 
     activity_instances = ActivityInstance.where(id: a_param[:instance_ids].split(","))
 
-    activity_instances.destroy_all if activity_instances
+    activity_instances&.destroy_all
 
-    instancesLeft = ActivityInstance.where(activity_id: a_param[:activity_id]).count > 0
+    instancesLeft = ActivityInstance.where(activity_id: a_param[:activity_id]).any?
 
     unless instancesLeft
 

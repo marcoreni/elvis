@@ -39,7 +39,7 @@ class Parameter < ApplicationRecord
     Rails.cache.fetch("parameter_#{label}", expires_in: 1.hour) do
       p = Parameter.find_by(label: label)
 
-      p.nil? ? nil : p.parse
+      p&.parse
     end || default
   end
 

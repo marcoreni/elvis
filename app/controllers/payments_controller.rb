@@ -14,8 +14,8 @@ class PaymentsController < ApplicationController
     @due_statuses = DuePaymentStatus.all.select(:id, :label, :color)
     @payment_statuses = PaymentStatus.all.select(:id, :label, :color)
 
-    @locations = Location.all.each_with_object({}) do |l, h|
-      h[l.id] = l
+    @locations = Location.all.to_h do |l|
+      [l.id, l]
     end
 
     @failed_count = FailedPaymentImport.count
@@ -605,7 +605,7 @@ class PaymentsController < ApplicationController
     @payments.update_all("cashing_date = TIMESTAMP '#{params[:cashing_date]}'") if params.include? "cashing_date"
     @payments.update_all(check_issuer_name: params[:emitter]) if params.include? "emitter"
     if params.include? "first_check_number"
-      (0..params["targets"].length - 1).each do |i|
+      (0..(params["targets"].length - 1)).each do |i|
         Payment.find(params["targets"][i]).update(check_number: params[:first_check_number] + i)
       end
     end
@@ -954,7 +954,7 @@ class PaymentsController < ApplicationController
       }
 
       # si l'utilisateur paie pour au moins une autre personne, on l'ajoute aux payeurs
-      if user.id == @user.id && !arr.last[:payers].any? do |u|
+      if user.id == @user.id && arr.last[:payers].none? do |u|
         u.id == user.id
       end && (@user.is_paying || user.any_users_self_is_paying_for?(s))
         arr.last[:payers] << user
@@ -998,7 +998,7 @@ class PaymentsController < ApplicationController
                      .round(2)
 
     total_payback = payments
-                    .map { |p| p.adjusted_amount }
+                    .map(&:adjusted_amount)
                     .compact
                     .reduce(0.0) { |acc, p| acc + p }
                     .round(2)
@@ -1198,20 +1198,18 @@ class PaymentsController < ApplicationController
       end
     end
 
-    season_packs = []
-
-    Pack.where(season_id: season_id, user_id: @activities_json.map do |a|
+    season_packs = Pack.where(season_id: season_id, user_id: @activities_json.map do |a|
       a.dig("user", "id")
-    end.compact.uniq).each do |pack|
-      season_packs << pack.as_json(include: {
-                                     activity_ref: {},
-                                     activity_ref_pricing: {
-                                       include: {
-                                         pricing_category: {}
-                                       }
-                                     },
-                                     user: {}
-                                   })
+    end.compact.uniq).map do |pack|
+      pack.as_json(include: {
+                     activity_ref: {},
+                     activity_ref_pricing: {
+                       include: {
+                         pricing_category: {}
+                       }
+                     },
+                     user: {}
+                   })
     end
 
     if season_packs.any?

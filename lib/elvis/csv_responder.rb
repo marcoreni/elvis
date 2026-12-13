@@ -46,12 +46,14 @@ ActionController::Renderers.add :csv do |query, options|
   end
 end
 
-class ActionController::Responder
-  def to_csv
-    if options[:stream] == true
-      Elvis::CsvResponder.stream!(controller, resources.last, options)
-    else
-      controller.render({ csv: resources.last, stream: false }.merge(options))
+module ActionController
+  class Responder
+    def to_csv
+      if options[:stream] == true
+        Elvis::CsvResponder.stream!(controller, resources.last, options)
+      else
+        controller.render({ csv: resources.last, stream: false }.merge(options))
+      end
     end
   end
 end

@@ -105,7 +105,7 @@ class DesiredActivityController < ApplicationController
 
     prorata = params[:prorata].to_i
 
-    if prorata < 0
+    if prorata.negative?
       return render json: { error: I18n.t("views.desired_activity.update_prorata.errors.negative_prorata") },
                     status: :unprocessable_entity
     end

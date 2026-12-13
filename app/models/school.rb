@@ -47,7 +47,7 @@ class School < ApplicationRecord
     tel = self[:phone_number]&.strip
 
     if tel.present? && !tel.start_with?("+")
-      tel = "+33#{tel[1..-1]}" # TODO: handle other countries
+      tel = "+33#{tel[1..]}" # TODO: handle other countries
     end
 
     tel

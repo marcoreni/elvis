@@ -97,7 +97,7 @@ class DuePayment < ApplicationRecord
   def self.mark_unpaid(for_date = DateTime.now)
     dues = DuePayment.where(previsional_date: for_date)
     dues = DuePayment.identify_unpaid_dues(dues)
-    dues.each { |due| due.save! }
+    dues.each(&:save!)
   end
 
   def as_json(options = {})
@@ -116,7 +116,7 @@ class DuePayment < ApplicationRecord
       if difference > acceptable_difference
         # unpaid
         due_payment.due_payment_status = unpaid_due_status
-      elsif difference < 0
+      elsif difference.negative?
         # Total paid exceed the due amount -> Too much paid
         #  TODO Create new status
       else

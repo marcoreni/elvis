@@ -6,7 +6,7 @@ class EventsRulesController < ApplicationController
     # EventRules.add_sample
 
     @template_names = NotificationTemplate.all
-    return unless @template_names.length != 0
+    return if @template_names.empty?
 
     @template_names = @template_names.select(%i[id name]).map { |e| { value: e.id, label: e.name } }
   end
@@ -93,7 +93,7 @@ class EventsRulesController < ApplicationController
   end
 
   def searchUser
-    list = User.where("last_name like ?", "%" + params[:last_name] + "%")
+    list = User.where("last_name like ?", "%#{params[:last_name]}%")
 
     respond_to do |format|
       format.json { render json: list }

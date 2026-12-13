@@ -225,7 +225,7 @@ class ApplicationController < ActionController::Base
       base_season.label = "Saison #{current_school_year}-#{current_school_year + 1}"
       base_season.start = DateTime.new current_school_year, 9, 1
       base_season.end   = DateTime.new current_school_year + 1, 6, 30
-      base_season.is_current = nb == 0
+      base_season.is_current = nb.zero?
       # base_season.is_next = nb == 1
       base_season.is_off = nb == -1
       base_season.opening_date_for_applications = base_season.start - 2.month
