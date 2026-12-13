@@ -112,9 +112,9 @@ class ActivityInstanceController < ApplicationController
 
     activity_instances&.destroy_all
 
-    instancesLeft = ActivityInstance.where(activity_id: a_param[:activity_id]).any?
+    instances_left = ActivityInstance.where(activity_id: a_param[:activity_id]).any?
 
-    unless instancesLeft
+    unless instances_left
 
       activity = Activity.find(a_param[:activity_id])
       teacher = activity.teacher

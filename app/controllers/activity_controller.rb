@@ -634,11 +634,11 @@ class ActivityController < ApplicationController
       :activity_id
     )
 
-    activityId = a_params[:activity_id]
+    activity_id = a_params[:activity_id]
     time_intervals = []
 
-    unless activityId.nil?
-      time_intervals = ActivityInstance.where(activity_id: activityId)
+    unless activity_id.nil?
+      time_intervals = ActivityInstance.where(activity_id: activity_id)
                                        .select(:id, :time_interval_id)
                                        .as_json({ include: { student_attendances: {} } })
       time_intervals = time_intervals.map do |ti|

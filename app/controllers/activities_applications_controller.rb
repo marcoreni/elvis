@@ -482,7 +482,7 @@ class ActivitiesApplicationsController < ApplicationController
     @locations = Location.all.to_a
     @all_activity_ref_kinds = ActivityRefKind.all.as_json
     @last_adherent_number = User.maximum("adherent_number")
-    @actionType = 0 # new application
+    @action_type = 0 # new application
     @instruments = Instrument.all.to_a
     @consent_docs = ConsentDocument.jsonize_consent_document_query(ConsentDocument.all.order(:index))
 
@@ -690,7 +690,7 @@ class ActivitiesApplicationsController < ApplicationController
       @pre_selected_user[:family_links_with_user] = pre_selected_user.family_links_with_user(season.previous)
     end
 
-    @actionType = params[:action_type].nil? ? 0 : params[:action_type].to_i
+    @action_type = params[:action_type].nil? ? 0 : params[:action_type].to_i
 
     show_payment_schedule_options_param = Parameter.find_or_create_by(label: "payment_terms.activated",
                                                                       value_type: "boolean")
