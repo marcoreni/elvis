@@ -38,7 +38,10 @@ class Season < ApplicationRecord
 
   scope :order_by_start, -> { order(start: :desc) }
   scope :from_interval, lambda { |interval|
-    includes(:holidays).where("tstzrange(seasons.start, seasons.end, '[]') @> tstzrange(?, ?, '[]')", interval.start, interval.end)
+    includes(:holidays).where(
+      "tstzrange(seasons.start, seasons.end, '[]') @> tstzrange(?, ?, '[]')",
+      interval.start, interval.end
+    )
   }
 
   validates :start, presence: true
@@ -95,7 +98,9 @@ class Season < ApplicationRecord
 
   def self.all_seasons_cached
     Elvis::CacheUtils.cache_block_if_enabled("seasons:all") do
-      Season.all.to_a # if only Season.all cached, it will return an ActiveRecord::Relation object, not the result of the query.
+      # if only Season.all cached, it will return an ActiveRecord::Relation object,
+      # not the result of the query.
+      Season.all.to_a
     end
   end
 
@@ -150,11 +155,13 @@ class Season < ApplicationRecord
       errors.add(:opening_date_for_applications, :before_season_start)
     end
 
-    if opening_date_for_new_applications.present? && opening_date_for_applications.present? && opening_date_for_new_applications < opening_date_for_applications
+    if opening_date_for_new_applications.present? && opening_date_for_applications.present? &&
+       opening_date_for_new_applications < opening_date_for_applications
       errors.add(:opening_date_for_new_applications, :after_applications_opening)
     end
 
-    if opening_date_for_new_applications.present? && closing_date_for_applications.present? && opening_date_for_new_applications > closing_date_for_applications
+    if opening_date_for_new_applications.present? && closing_date_for_applications.present? &&
+       opening_date_for_new_applications > closing_date_for_applications
       errors.add(:opening_date_for_new_applications, :before_applications_closing)
     end
 
@@ -162,11 +169,13 @@ class Season < ApplicationRecord
       errors.add(:closing_date_for_applications, :before_season_end)
     end
 
-    if previous.present? && opening_date_for_applications.present? && previous.closing_date_for_applications > opening_date_for_applications
+    if previous.present? && opening_date_for_applications.present? &&
+       previous.closing_date_for_applications > opening_date_for_applications
       errors.add(:opening_date_for_applications, :after_previous_season_closing)
     end
 
-    if previous.present? && opening_date_for_new_applications.present? && previous.closing_date_for_applications > opening_date_for_new_applications
+    if previous.present? && opening_date_for_new_applications.present? &&
+       previous.closing_date_for_applications > opening_date_for_new_applications
       errors.add(:opening_date_for_new_applications, :after_previous_season_closing)
     end
   end

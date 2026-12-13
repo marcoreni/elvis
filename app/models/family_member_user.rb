@@ -38,7 +38,9 @@ class FamilyMemberUser < ApplicationRecord
                          .where(season_id: [..season_id]).group(:user_id, :member_id)
                          .select(:user_id, :member_id, 'max(season_id) as season_id').to_sql}
                     ) last_fmus
-               on family_member_users.user_id = last_fmus.user_id and family_member_users.member_id = last_fmus.member_id and family_member_users.season_id = last_fmus.season_id")
+               on family_member_users.user_id = last_fmus.user_id
+                 and family_member_users.member_id = last_fmus.member_id
+                 and family_member_users.season_id = last_fmus.season_id")
   }
 
   after_save :invalidate_family_cache

@@ -29,7 +29,9 @@ class EventRules < ApplicationRecord
   #                           "name": "Activité acceptée",
   #                           "sendSMS": false,
   #                           "sendMail": true,
-  #                           "event": "{\"value\":\"activity_accepted\",\"label\":\"une proposition d'activité est acceptée\"}",
+  #                           "event":
+  #                             "{\"value\":\"activity_accepted\",
+  #                              \"label\":\"une proposition d'activité est acceptée\"}",
   #                           "subject": "",
   #                           "created_at": "2023-06-28 14:25:41.054933",
   #                           "updated_at": "2023-07-05 12:32:41.373483",
@@ -73,7 +75,9 @@ class EventRules < ApplicationRecord
   #                           "created_at": "2023-06-27 09:39:24.826615",
   #                           "updated_at": "2023-07-05 07:48:29.309621",
   #                           "templateName": "{\"value\":2,\"label\":\"Activité assignée\"}",
-  #                           "carbon_copy": "[{\"value\":\"is_admin\",\"label\":\"Aux administrateurs\"},{\"value\":\"is_paying\",\"label\":\"Aux payeurs\"}]",
+  #                           "carbon_copy":
+  #                             "[{\"value\":\"is_admin\",\"label\":\"Aux administrateurs\"},
+  #                              {\"value\":\"is_paying\",\"label\":\"Aux payeurs\"}]",
   #                           "eventName": "activity_assigned"
   #                         }
   #                       ])

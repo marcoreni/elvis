@@ -29,7 +29,8 @@ class ApplicationRecord < ActiveRecord::Base
   end
 
   # Récupère les associations qui pointent vers le modèle courant
-  # exemple: si on est dans PaymentMethod, on récupère les associations qui pointent vers PaymentMethod (like: DuePayment, Payment)
+  # exemple: si on est dans PaymentMethod, on récupère les associations qui pointent vers
+  # PaymentMethod (like: DuePayment, Payment)
   # @return [Array<ActiveRecord::Reflection::BelongsToReflection>]
   def self.associations_that_reference_me
     ApplicationRecord
@@ -72,7 +73,9 @@ class ApplicationRecord < ActiveRecord::Base
   end
 
   # Récupère les paramètres de suppression
-  # @return [{ auto_deletable_references: Array<Class<ApplicationRecord>>, ignore_references: Array<Class<ApplicationRecord>>, undeletable_message: String, deletable_message: String, success_message: String }]
+  # @return [{ auto_deletable_references: Array<Class<ApplicationRecord>>,
+  #   ignore_references: Array<Class<ApplicationRecord>>, undeletable_message: String,
+  #   deletable_message: String, success_message: String }]
   def self.destroy_params
     {
       auto_deletable_references: [], # auto delete references before deleting object
@@ -87,10 +90,16 @@ class ApplicationRecord < ActiveRecord::Base
   def objects_that_reference_me
     self.class.associations_that_reference_me
         .filter { |reflection| reflection.active_record != self.class } # on ignore les auto références
-        .filter { |reflection| !reflection.through_reflection? } # on ignore les associations qui sont faite via une autre association
-        .filter { |reflection| !reflection.foreign_key.include?("_csv") } # on ignore les associations qui sont faite pour des CSV
+        # on ignore les associations qui sont faite via une autre association
+        .filter { |reflection| !reflection.through_reflection? }
+        # on ignore les associations qui sont faite pour des CSV
+        .filter { |reflection| !reflection.foreign_key.include?("_csv") }
         .map do |reflection|
-      query = reflection.belongs_to? ? { reflection.foreign_key => self[reflection.association_primary_key] } : { reflection.association_primary_key => self[reflection.foreign_key] }
+      query = if reflection.belongs_to?
+                { reflection.foreign_key => self[reflection.association_primary_key] }
+              else
+                { reflection.association_primary_key => self[reflection.foreign_key] }
+              end
       reflection
         .active_record # on récupère le modèle de l'association
         .where(query) # on récupère les objets qui pointent vers notre modèle
@@ -143,7 +152,9 @@ class ApplicationRecord < ActiveRecord::Base
     events.each do |event|
       EventHandler.send(classname).send(event).trigger(sender: self, args: args)
     rescue StandardError => e
-      Rails.logger.error "Error while triggering event #{event} on #{classname}: #{e.message}\n #{e.backtrace&.join("\n")}"
+      Rails.logger.error(
+        "Error while triggering event #{event} on #{classname}: #{e.message}\n #{e.backtrace&.join("\n")}"
+      )
     end
   end
 end

@@ -86,10 +86,11 @@ class EventSubscription < ApplicationRecord
     if execute_instance.respond_to?(:execute)
       execute_parameters = execute_instance.method(:execute).parameters
 
-      if execute_parameters.size == 3 && execute_parameters.map(&:last) == %i[sender args
-                                                                              sauv_params] && execute_parameters.map(&:first).all? do |p|
-                                                                                                p == :key
-                                                                                              end
+      has_expected_signature = execute_parameters.size == 3 &&
+                                execute_parameters.map(&:last) == %i[sender args sauv_params] &&
+                                execute_parameters.map(&:first).all? { |p| p == :key }
+
+      if has_expected_signature
         self.subscribe_id = EventHandler.send(event_group).send(event).subscribe(async) do |sender:, args:|
           ei = event_class.new
 

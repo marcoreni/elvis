@@ -37,8 +37,9 @@ class Formule < ApplicationRecord
   end
 
   def display_price(season = Season.current_apps_season || Season.current)
-    Elvis::CacheUtils.cache_block_if_enabled("formules_#{id}_price_#{season.id}",
-                                             expires_in: Parameter.get_value("app.cache.max_price.duration") || 5.minutes) do
+    cache_key = "formules_#{id}_price_#{season.id}"
+    cache_expiry = Parameter.get_value("app.cache.max_price.duration") || 5.minutes
+    Elvis::CacheUtils.cache_block_if_enabled(cache_key, expires_in: cache_expiry) do
       max_prices.find_by(season_id: season.id)&.price || 0
     end
   end
