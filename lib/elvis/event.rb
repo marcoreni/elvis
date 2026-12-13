@@ -10,7 +10,7 @@ class Event
 
     event_name = "event_#{@name.underscore}".camelcase
     Object.const_set event_name, Class.new(RailsEventStore::Event)
-    @event_class = eval(event_name)
+    @event_class = Object.const_get(event_name)
 
     @unsubscribe_procs = {}
   end
@@ -33,7 +33,7 @@ class Event
 
       # define the new class name in constant for later use
       Object.const_set event_class_async_name, Class.new(BaseEventJob)
-      event_class_async = eval(event_class_async_name)
+      event_class_async = Object.const_get(event_class_async_name)
 
       event_class_async.block = block
       event_class_async.custom_class_name = "active_job_#{@name}"
