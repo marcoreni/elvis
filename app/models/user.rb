@@ -109,7 +109,7 @@ class User < ApplicationRecord
   has_one :planning_csv, -> { select(:id, :user_id) }, class_name: "Planning", dependent: :destroy, required: false
 
   def planning_id
-    planning.id if planning
+    planning&.id
   end
 
   has_many :teachers_activities, dependent: :restrict_with_exception
@@ -472,7 +472,7 @@ class User < ApplicationRecord
       acc.merge({
                   s.id => get_desired_activities_for_family(s)
                 })
-    end.reject { |_k, v| v.count.zero? }
+    end.reject { |_k, v| v.none? }
   end
 
   # renvoie une liste de Students
@@ -567,7 +567,7 @@ class User < ApplicationRecord
     res = family_member_users
           .for_season(season)
           .where(is_paying_for: true)
-          .map { |fm| fm.member }
+          .map(&:member)
           .compact
 
     res << self if is_paying # || (res.empty? && age >= 18)
@@ -638,8 +638,8 @@ class User < ApplicationRecord
     bd = (birthday or Date.parse("1990-01-01"))
     d = Date.today
     a = d.year - bd.year
-    a -= 1 if bd.month > d.month or
-              (bd.month >= d.month and bd.day > d.day)
+    a -= 1 if (bd.month > d.month) ||
+              ((bd.month >= d.month) && (bd.day > d.day))
 
     a
   end
@@ -724,7 +724,7 @@ class User < ApplicationRecord
     # ignore attached user email in case of save, validate, create or update to avoid duplicate email in database
     return tmp if @ignore_attached_email
 
-    "#{tmp}".blank? ? attached_to&.email : tmp
+    tmp.to_s.blank? ? attached_to&.email : tmp
   end
 
   def email=(value)
@@ -741,7 +741,7 @@ class User < ApplicationRecord
     return nil if tel.nil?
 
     unless tel.start_with?("+")
-      tel = "+33#{tel[1..-1]}" # TODO: handle other countries
+      tel = "+33#{tel[1..]}" # TODO: handle other countries
     end
 
     tel
@@ -854,9 +854,13 @@ class User < ApplicationRecord
   end
 
   # override recoverable method, wich set this method to public (from protected)
+  # rubocop:disable Lint/UselessMethodDefinition -- the override's only purpose is to flip
+  # visibility from protected (Devise::Models::Recoverable) to public; UsersController calls
+  # user.set_reset_password_token externally, which needs this
   def set_reset_password_token
     super
   end
+  # rubocop:enable Lint/UselessMethodDefinition
 
   # TO DO : UPDATE ERROR HANDLING
   def self.initialize_with_errors(_attributes)
@@ -875,13 +879,13 @@ class User < ApplicationRecord
 
     # for each payer, we find her schedule
     get_users_paying_for_self.each do |payer|
-      unless !payer.payment_schedule.nil? and payer.payment_schedule.due_payments.empty?
+      unless !payer.payment_schedule.nil? && payer.payment_schedule.due_payments.empty?
         schedules << payer.payment_schedule
       end
     end
 
     # we find the user own payment_schedule
-    schedules << payment_schedule unless !payment_schedule.nil? and payment_schedule.due_payments.empty?
+    schedules << payment_schedule unless !payment_schedule.nil? && payment_schedule.due_payments.empty?
 
     schedules
   end
@@ -890,7 +894,7 @@ class User < ApplicationRecord
     if schedules.empty?
       []
     else
-      schedules.map { |s| s.due_payments unless s.nil? }.flatten
+      schedules.map { |s| s&.due_payments }.flatten
     end
   end
 
@@ -939,8 +943,7 @@ class User < ApplicationRecord
       .limit(threshold)
 
     n_last_attendances
-      .select { |a| a.attended.nil? ? 0 : a.attended }
-      .length.zero?
+      .none? { |a| a.attended.nil? ? 0 : a.attended }
   end
 
   def self.without_payment_schedule
@@ -951,9 +954,9 @@ class User < ApplicationRecord
 
   def self.without_adhesion_due_payment
     User.all.select do |u|
-      !u.schedules.empty? and u.co_payers_due_payments.count do |dp|
-        dp.number.zero? unless dp.nil?
-      end.zero? and !u.activities.empty?
+      !u.schedules.empty? and u.co_payers_due_payments.none? do |dp|
+        dp&.number&.zero?
+      end and !u.activities.empty?
     end
   end
 

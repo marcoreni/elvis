@@ -81,7 +81,7 @@ module TimeIntervals
         end
                                                           .compact
 
-        raise IntervalError, "err_interval_creation_failed" if new_intervals.length == 0 || has_conflicts
+        raise IntervalError, "err_interval_creation_failed" if new_intervals.empty? || has_conflicts
       end
 
       new_intervals
@@ -113,11 +113,11 @@ module TimeIntervals
       from_time = from.to_datetime
       to_time = to.to_datetime
 
-      if step == 0
+      if step.zero?
         intervals << { start: from_time, end: to_time }
       elsif (interval_count = ((to_time - from_time) * 1.day.in_minutes.to_i / step).to_f.floor - 1)
 
-        for i in 0..interval_count
+        (0..interval_count).each do |i|
           start_date = from_time + (i * step).minutes
           end_date = start_date + step.minutes
 

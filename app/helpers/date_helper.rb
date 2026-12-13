@@ -5,7 +5,7 @@ module DateHelper
   require "i18n"
 
   def self.month_name(month_number)
-    return nil unless month_number >= 1 && month_number <= 12
+    return nil unless month_number.between?(1, 12)
 
     @month_names ||= []
     @month_names[month_number - 1] ||= I18n.t("date.month_names")[month_number]

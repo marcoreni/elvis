@@ -34,7 +34,7 @@ module Users
     end
 
     def addErrorRow(errorType, message)
-      @row_result.has_key?(errorType) ? @row_result[errorType] += " #{message}" : @row_result[errorType] = message
+      @row_result.key?(errorType) ? @row_result[errorType] += " #{message}" : @row_result[errorType] = message
     end
 
     def analyse_field(header, field, _line)
@@ -88,7 +88,7 @@ module Users
       headers = csv_data.shift
       headers.map! { |h| (h.strip! || h).capitalize }
 
-      if headers.sort != MANDATORY_HEADERS.sort.map { |h| h.capitalize }
+      if headers.sort != MANDATORY_HEADERS.sort.map(&:capitalize)
         addMessageReport("Un ou plusieurs en-têtes sont manquant(s) ou invalide(s)",
                          "Les en-têtes doivent être: Prenom, Nom, Date de naissance, Email, Adresse, Code postal, Ville, Telephone, Role.", 0)
         return @import_report[:errors]
@@ -106,11 +106,11 @@ module Users
           end
         end
 
-        for l in 0...line_nb
+        (0...line_nb).each do |l|
           @row_result = {}
           keys = hash_of_arrays.keys
 
-          for c in 0...keys.length
+          (0...keys.length).each do |c|
             analyse_field(keys[c], hash_of_arrays[keys[c]][l], l)
           end
 

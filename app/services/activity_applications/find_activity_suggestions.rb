@@ -43,7 +43,7 @@ module ActivityApplications
 
       application = desired_activity.activity_application
 
-      matches = (matches&.to_a || []).compact
+      matches = matches.to_a.compact
 
       # return with or without active/inactive students
       if @do_format

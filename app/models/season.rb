@@ -233,7 +233,7 @@ class Season < ApplicationRecord
 
     self_index = sorted_seasons.find_index { |s| s.id == id }
 
-    return nil if !self_index || self_index == 0
+    return nil if !self_index || self_index.zero?
 
     sorted_seasons[self_index - 1]
   end

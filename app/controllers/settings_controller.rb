@@ -77,7 +77,7 @@ class SettingsController < ApplicationController
       redirect_to plugin_settings_path(name: @plugin.name)
     else
       @partial = @plugin.partial
-      @settings = Setting.send "#{@plugin.name}"
+      @settings = Setting.send @plugin.name.to_s
     end
   end
 end

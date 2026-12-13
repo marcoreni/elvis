@@ -7,8 +7,8 @@ class PaymentScheduleController < ApplicationController
     @school = School.first
     @schedule = PaymentSchedule.includes({ due_payments: [:payment_method], user: [] }).find(params[:id])
     @activities = @schedule.user.get_list_of_activities
-    @due_payments = @schedule.due_payments.sort_by { |dp| dp.number }
-    @total_due = @schedule.due_payments.sum { |dp| dp.amount }
+    @due_payments = @schedule.due_payments.sort_by(&:number)
+    @total_due = @schedule.due_payments.sum(&:amount)
 
     respond_to do |format|
       format.html

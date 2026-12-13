@@ -20,7 +20,7 @@ module Holidays
       end
 
       # on attend au moins un résultat
-      return [] if response_hash["nhits"] == 0
+      return [] if response_hash["nhits"].zero?
 
       academies_hash = response_hash["records"]
       academies_list = []
@@ -130,7 +130,7 @@ module Holidays
       end
 
       # on attend au moins un résultat cohérent
-      if response_hash.size == 0 || response_hash["features"].nil? || response_hash["features"][0]["properties"]["score"] < 0.5
+      if response_hash.empty? || response_hash["features"].nil? || response_hash["features"][0]["properties"]["score"] < 0.5
         return
       end
 

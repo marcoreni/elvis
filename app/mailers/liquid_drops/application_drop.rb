@@ -78,8 +78,8 @@ module LiquidDrops
       payment_schedules = user["payment_schedules"] || []
 
       due_payments = payment_schedules.map { |schedule| schedule["due_payments"] }.flatten
-      pending_due_payments = due_payments.select do |dp|
-        dp["due_payment_status_id"] != DuePaymentStatus::PAID_ID
+      pending_due_payments = due_payments.reject do |dp|
+        dp["due_payment_status_id"] == DuePaymentStatus::PAID_ID
       end
       pending_due_payments.sum { |dp| dp["amount"].to_f }
     end

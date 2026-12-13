@@ -67,7 +67,7 @@ class ActivityRefController < ApplicationController
     pricings.each do |pricing|
       p = ActivityRefPricing.create(
         activity_ref_id: @activity_ref.id,
-        price: "#{pricing[:price]}".gsub(",", ".").to_f,
+        price: pricing[:price].to_s.gsub(",", ".").to_f,
         from_season_id: pricing[:from_season_id],
         to_season_id: pricing[:to_season_id],
         pricing_category_id: pricing[:pricing_category][:id]
@@ -147,7 +147,7 @@ class ActivityRefController < ApplicationController
 
         @activity_ref.next_cycles.create!(
           params[:activity_ref][:next_cycles]
-            .select { |s| !s.blank? }
+            .reject(&:blank?)
             .map { |to_id| { to_activity_ref_id: to_id } }
         )
       end
@@ -222,7 +222,7 @@ class ActivityRefController < ApplicationController
 
     if undeletable_references.any?
       flash[:destroy_error] = "Impossible de supprimer cette activité car elle est référencée par #{undeletable_references.map do |r|
-        "#{r.class.name&.underscore}".humanize
+        r.class.name&.underscore.to_s.humanize
       end.uniq.join(', ')}}"
 
       redirect_to activity_ref_index_path

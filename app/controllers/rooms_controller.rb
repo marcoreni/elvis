@@ -84,7 +84,7 @@ class RoomsController < ApplicationController
     i = 0
     @rooms.each do |room|
       # si c'est une vérification d'un créneau unique
-      if recurrence == 0
+      if recurrence.zero?
         overlap = interval.overlap_room(room.id)
 
       # si c'est une vérification de tous les créneaux au cours de la saison

@@ -6,10 +6,6 @@ end
 class RegistrationsController < Devise::RegistrationsController
   layout "application", only: %i[edit update]
 
-  def new
-    super
-  end
-
   def create
     verify_recaptcha(action: "sign_up")
     score = if recaptcha_reply.present? # nil == recaptcha not configured
@@ -54,11 +50,9 @@ class RegistrationsController < Devise::RegistrationsController
     else
       # build_ressource
       phones = []
-      unless params[:user][:telephones].nil?
-        params[:user][:telephones].each do |p|
-          phone = Telephone.new({ number: p[:number], label: p[:label] })
-          phones << phone
-        end
+      params[:user][:telephones]&.each do |p|
+        phone = Telephone.new({ number: p[:number], label: p[:label] })
+        phones << phone
       end
       resource.telephones = phones
 

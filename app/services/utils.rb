@@ -47,8 +47,8 @@ module Utils
                                                 activity_applications: {
                                                   desired_activities: {}
                                                 }
-                                              })&.to_a || []
-    inactive_users_ids = instance&.inactive_students&.pluck(:id)&.to_a || []
+                                              }).to_a
+    inactive_users_ids = instance&.inactive_students&.pluck(:id).to_a
 
     result["users"] = instance_users.filter { |u| !inactive_users_ids.include?(u.id) }.as_json(include: {
                                                                                                  levels: {

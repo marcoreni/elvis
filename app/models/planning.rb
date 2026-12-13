@@ -56,7 +56,7 @@ class Planning < ApplicationRecord
                             1.week
                           end
 
-        holiday_dates = season.holidays.map { |h| h.date }
+        holiday_dates = season.holidays.map(&:date)
 
         while interval.end < recurrence_end
           intervalList << interval if !holiday_dates.include?(interval.start&.to_date) && interval.save

@@ -6,7 +6,7 @@ class RemoveController < ApplicationController
   def destroy
     authorize! :destroy, @object
 
-    EventHandler.send("#{@classname.name}").destroy_ended # call to create constant if not set
+    EventHandler.send(@classname.name.to_s).destroy_ended # call to create constant if not set
 
     Rails.configuration.event_store.within do
       DestroyJob.perform_now(*params)
@@ -43,14 +43,14 @@ class RemoveController < ApplicationController
 
     # get all elements to destroy if authorized
     # @type [Array<ApplicationRecord>]
-    elements = ids.length > 0 ? @classname.where(id: ids).accessible_by(current_ability, :destroy).to_a : []
+    elements = ids.length.positive? ? @classname.where(id: ids).accessible_by(current_ability, :destroy).to_a : []
 
     if elements.empty?
       return render json: { message: t("controllers.remove.no_elements"), success: false },
                     status: :not_found
     end
 
-    EventHandler.send("#{@classname.name}").destroy_ended
+    EventHandler.send(@classname.name.to_s).destroy_ended
 
     # update ids with only elements that are accessible
     ids = elements.map(&:id)

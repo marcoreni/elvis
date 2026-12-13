@@ -111,7 +111,7 @@ class FailedPaymentImportsController < ApplicationController
       return
     end
 
-    if Payment.where(due_payment_id: due_payments.map { |d| d.id }).none?
+    if Payment.where(due_payment_id: due_payments.map(&:id)).none?
       Payment.transaction do
         due_payments.each do |due|
           Payment.create(

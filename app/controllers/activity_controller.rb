@@ -266,7 +266,7 @@ class ActivityController < ApplicationController
       # creating the adhesion for accompanient for "Eveil" if non-existing
       if activity.activity_ref.kind == "Eveil Musical"
         accompanient = User.includes(:adhesions).find(desired_activity.user.id)
-        if accompanient.adhesions.length.zero? || (user.adhesions.length.positive? && !user.adhesions.last.is_active)
+        if accompanient.adhesions.empty? || (user.adhesions.length.positive? && !user.adhesions.last.is_active)
           validity_start_date = if Time.now.month == 6
                                   Time.new(Time.now.year, 7, 5, 0, 0, 0) # 5 JUILLET
                                 else
@@ -458,9 +458,9 @@ class ActivityController < ApplicationController
     existing_instances = @activity_ref
                          .activity_instances
                          .select(&:time_interval) # remove instances without time_intervals
-                         .each_with_object({}) do |ai, h|
-      h[ai.time_interval.start.strftime(date_format)] = ai
-    end
+                         .to_h do |ai|
+                           [ai.time_interval.start.strftime(date_format), ai]
+                         end
 
     new_instances = instances_to_create.reject { |i| existing_instances.include? i[:start].strftime(date_format) }
 
@@ -591,9 +591,8 @@ class ActivityController < ApplicationController
 
   def get_availabilities
     ref_ids = params[:activity_ref_ids]
-    activities = []
-    ref_ids.each do |id|
-      activities << Activity.where(activity_ref_id: id)
+    activities = ref_ids.map do |id|
+      Activity.where(activity_ref_id: id)
     end
 
     next_season = Season.next
@@ -907,7 +906,7 @@ class ActivityController < ApplicationController
       when "NOR_EMPTY_NOR_FULL"
         query = query.select do |act|
           if act.activity_ref.is_work_group
-            act.count_active_instruments > 0 && act.count_active_instruments < act.activities_instruments.count
+            act.count_active_instruments.positive? && act.count_active_instruments < act.activities_instruments.count
           else
             active_count = act.count_active_students(reference_date)
             active_count.positive? && active_count < act.activity_ref.occupation_limit

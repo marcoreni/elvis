@@ -35,14 +35,12 @@ module ApplicationHelper
       csv << columns.map { |col_hash| col_hash["display_name"] }
 
       query.each do |row|
-        csv_row = []
-
-        columns.each do |col_hash|
-          csv_row << if col_hash["col_key"].include?("password")
-                       "********"
-                     elsif !col_hash["col_key"].include?("id") && ApplicationHelper.authorized_type?(row[col_hash["col_key"]])
-                       row[col_hash["col_key"]]
-                     end
+        csv_row = columns.map do |col_hash|
+          if col_hash["col_key"].include?("password")
+            "********"
+          elsif !col_hash["col_key"].include?("id") && ApplicationHelper.authorized_type?(row[col_hash["col_key"]])
+            row[col_hash["col_key"]]
+          end
         end
 
         csv << csv_row

@@ -9,7 +9,7 @@ class AddressesController < ApplicationController
       matches = user
                 .family
                 .uniq
-                .map { |m| m.user_addresses }
+                .map(&:user_addresses)
                 .flatten
                 .select { |ua| ua.address.street_address.downcase.match?(/.*#{query}.*/) }
                 .as_json(

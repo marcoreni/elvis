@@ -14,16 +14,14 @@ class UserListener < BaseListener
 
       user = args[:model]
 
-      if ctr_params&.fetch("user", nil)&.fetch(
-        "confirm", nil
-      ) || ctr_params&.fetch(
+      if ctr_params&.dig("user", "confirm") || ctr_params&.fetch(
         "confirm", nil
       )
         EventHandler.notification.user_created.trigger(sender: sender,
                                                        args: args)
       end
 
-      Adhesions::CreateAdhesion.new(user.id).execute if ctr_params&.fetch("user", nil)&.fetch("adherent", nil)
+      Adhesions::CreateAdhesion.new(user.id).execute if ctr_params&.dig("user", "adherent")
     end
   end
 end

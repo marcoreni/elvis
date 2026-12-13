@@ -2,8 +2,8 @@
 
 class HealthcheckController < ActionController::Base
   if ENV["HEALTH_CHECK_USER"].present? && ENV["HEALTH_CHECK_PASSWORD"].present?
-    http_basic_authenticate_with name: "#{ENV.fetch('HEALTH_CHECK_USER', nil)}",
-                                 password: "#{ENV.fetch('HEALTH_CHECK_PASSWORD', nil)}"
+    http_basic_authenticate_with name: ENV.fetch("HEALTH_CHECK_USER", nil).to_s,
+                                 password: ENV.fetch("HEALTH_CHECK_PASSWORD", nil).to_s
   end
 
   def index
@@ -53,7 +53,7 @@ class HealthcheckController < ActionController::Base
         components_status[:redis] = {
           status: 0,
           # remove urls from string
-          message: "#{e.message}",
+          message: e.message.to_s,
           duration: (stop - start) * 1000
         }
       end

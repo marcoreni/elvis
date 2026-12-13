@@ -65,7 +65,7 @@ class ActivityRefKindController < ApplicationController
         end
       else
         activities_ref = activities_ref.pluck(:label)
-        activities_ref = activities_ref.take(2).join(", ") + "..." if activities_ref.length > 2
+        activities_ref = "#{activities_ref.take(2).join(', ')}..." if activities_ref.length > 2
 
         respond_to do |format|
           format.json do

@@ -12,7 +12,7 @@ class PaymentReminderMailer < LayoutMailer
     @user = user
     @payments_unpaid = due_payments.as_json
 
-    @payments = if due_payments.class == Array
+    @payments = if due_payments.instance_of?(Array)
                   LiquidDrops::PaymentDrop.new(due_payments[0].payment_schedule.as_json)
                 else
                   LiquidDrops::PaymentDrop.new(due_payments.payment_schedule.as_json)
@@ -20,14 +20,14 @@ class PaymentReminderMailer < LayoutMailer
 
     @payments_unpaid.each do |payment|
       status_obj = DuePaymentStatus.find(payment["due_payment_status_id"].to_i).as_json
-      status = "<a type='button' style='color: white; padding: 10px; border-radius: 5px; background-color:" + status_obj["color"] + "'>" + status_obj["label"] + "</a>"
+      status = "<a type='button' style='color: white; padding: 10px; border-radius: 5px; background-color:#{status_obj['color']}'>#{status_obj['label']}</a>"
       payment["status"] = status
     end
 
     @payments_unpaid.each do |payment|
       unless payment["previsional_date"].nil?
         payment["previsional_date"] =
-          payment["previsional_date"].to_date.strftime("%d/%m/%Y") + ""
+          payment["previsional_date"].to_date.strftime("%d/%m/%Y").to_s
       end
     end
 

@@ -4,7 +4,7 @@ module Activities
   class FindStudents
     def initialize(time_intervals)
       @time_intervals = time_intervals
-                        .select { |ti| !ti.activity_instance.nil? }
+                        .reject { |ti| ti.activity_instance.nil? }
                         .index_by { |ti| ti.activity_instance.activity_id }
     end
 
@@ -13,13 +13,13 @@ module Activities
 
       # Map students by activity
       activities = Activity.includes(:users, options: { desired_activity: :user }).where(id: activity_ids)
-      activity_students = activities.each_with_object({}) do |activity, h|
-        h[activity.id] = activity.users
+      activity_students = activities.to_h do |activity|
+        [activity.id, activity.users]
       end
-      activity_options = activities.each_with_object({}) do |activity, h|
-        h[activity.id] = activity.options
-                                 .map { |opt| opt.desired_activity.user }
-                                 .compact
+      activity_options = activities.to_h do |activity|
+        [activity.id, activity.options
+                              .map { |opt| opt.desired_activity.user }
+                              .compact]
       end
 
       # Map applications by users

@@ -151,11 +151,11 @@ class Setting < ActiveRecord::Base
     rescue StandardError => e
       logger&.error "Error serializing setting #{name}: #{e.message}"
 
-      if e.class == Psych::DisallowedClass
-        raise StandardError.new("Error while saving settings, class of one or more values are not allowed. Allowed classes are: #{YAML_PERMITTED_CLASSES}.")
+      if e.instance_of?(Psych::DisallowedClass)
+        raise StandardError, "Error while saving settings, class of one or more values are not allowed. Allowed classes are: #{YAML_PERMITTED_CLASSES}."
       end
 
-      raise StandardError.new("Error while saving settings. please check the logs for more information.")
+      raise StandardError, "Error while saving settings. please check the logs for more information."
     end
 
     write_attribute(:value, v.to_s)
@@ -232,7 +232,7 @@ class Setting < ActiveRecord::Base
   # Sets a setting value from params
   def self.set_from_params(name, params)
     params = params.dup
-    params.delete_if { |v| v.blank? } if params.is_a?(Array)
+    params.delete_if(&:blank?) if params.is_a?(Array)
     params.symbolize_keys! if params.is_a?(Hash)
 
     m = "#{name}_from_params"
@@ -267,7 +267,7 @@ class Setting < ActiveRecord::Base
 
   # Helper that returns an array based on per_page_options setting
   def self.per_page_options_array
-    per_page_options.split(/[\s,]/).collect(&:to_i).select { |n| n > 0 }.sort
+    per_page_options.split(/[\s,]/).collect(&:to_i).select(&:positive?).sort
   end
 
   # Helper that returns a Hash with single update keywords as keys
@@ -308,7 +308,7 @@ class Setting < ActiveRecord::Base
   def self.define_plugin_setting(name, default = {})
     return if default.empty?
 
-    name = "#{name}"
+    name = name.to_s
     define_setting name, { "default" => default, "serialized" => true }
   end
 
@@ -367,7 +367,7 @@ class Setting < ActiveRecord::Base
   # (record found in database or new record with default value)
   def self.find_or_default(name)
     name = name.to_s
-    raise "There's no setting named #{name}" unless available_settings.has_key?(name)
+    raise "There's no setting named #{name}" unless available_settings.key?(name)
 
     setting = where(name: name).order(id: :desc).first
     unless setting

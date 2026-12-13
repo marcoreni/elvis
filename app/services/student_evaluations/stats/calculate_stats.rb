@@ -47,7 +47,7 @@ module StudentEvaluations
 
           nb_students = students_act_pairs.count
 
-          next if nb_students == 0
+          next if nb_students.zero?
 
           # Had to form the raw SQL myself because rails
           # was flattening the pairs array I was giving it
@@ -57,7 +57,7 @@ module StudentEvaluations
                                   .where("(activity_id, student_id) IN (#{students_act_pairs.join(', ')})")
                                   .count
 
-          evaluations_completion_rate = (100 * (nb_evaluated_students.to_f / nb_students.to_f)).to_i
+          evaluations_completion_rate = (100 * (nb_evaluated_students.to_f / nb_students)).to_i
 
           evaluations_completion_rate_level = case evaluations_completion_rate
                                               when 0..20
@@ -92,7 +92,7 @@ module StudentEvaluations
                                             })
                                      .count
 
-          redirection_information_rate = 100 * (nb_informed_redirections.to_f / nb_redirections.to_f)
+          redirection_information_rate = 100 * (nb_informed_redirections.to_f / nb_redirections)
 
           redirection_information_rate = 100 if redirection_information_rate.nan?
 

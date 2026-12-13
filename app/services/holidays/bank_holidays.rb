@@ -10,7 +10,7 @@ module Holidays
   class BankHolidays
     ZONES = %w[metropole alsace-moselle guadeloupe guyane la-reunion martinique
                mayotte nouvelle-caledonie polynesie-francaise saint-barthelemy
-               saint-martin saint-pierre-et-miquelon wallis-et-futuna]
+               saint-martin saint-pierre-et-miquelon wallis-et-futuna].freeze
 
     def initialize(year, zone)
       @zone = zone

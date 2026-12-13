@@ -8,7 +8,7 @@ class AdhesionMailer < LayoutMailer
     @user = params[:user]
 
     emails = @user.get_users_paying_for_self.collect(&:email)
-    emails << @user.email if emails.length == 0
+    emails << @user.email if emails.empty?
     emails = emails.uniq.join(",")
 
     name = School.first.name
