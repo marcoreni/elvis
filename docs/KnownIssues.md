@@ -610,24 +610,15 @@ after the current `tab=` param to match — on a URL where `tab` is the last/onl
 regex doesn't match and the reload silently lands back on the original tab/URL instead of
 `?tab=family`. Not confirmed to produce this exact symptom; a `frontend-specialist` task if pursued.
 
-### Holidays zone and SIRET/RNA fields on `/parameters/school` assume a French school
-
-`SchoolParameters.jsx`'s `schoolHolidaysZoneLabel`/`bankHolidaysZoneLabel` selects (`:330-353`) list
-`props.zones`/`props.bankHolidaysZones` — French academic zones (A/B/C) and bank-holiday zones,
-including overseas territories like "Guyane" — regardless of the school's own country, with no
-broader internationalization story yet for a school configured outside France/Belgium. (The
-SIRET/RNA field on the same page no longer has this problem: outside FR/BE it's now a freeform,
-generically-labeled field — see `isSiretRnaCountry` in `SchoolParameters.jsx`.) Worth a dedicated
-product discussion, not a quick fix.
-
 ### Native `<select>` elements render with no spacing around the dropdown arrow
 
-E.g. the `schoolHolidaysZoneLabel` select on `/parameters/school` (`SchoolParameters.jsx:364-381`,
+E.g. the `schoolHolidaysZoneLabel` select on `/parameters/school` (`SchoolParameters.jsx:430-447`,
 screenshotted with "guyane" selected): plain `<select className="form-control">` with no Bootstrap
 `custom-select` class, so the native arrow sits flush against the right edge with no padding. Likely
 affects every bare `<select className="form-control">` in the app (several more in this same file:
-`:309`, `:340`, `:458`), not just this one — a global CSS nit tied to the still-pending Bootstrap 4→5
-migration rather than a one-off.
+`:361`, `:404`), not just this one — a global CSS nit tied to the still-pending Bootstrap 4→5
+migration rather than a one-off. (These line numbers drift easily — this file has had several rounds
+of edits; verify with `grep -n "<select" SchoolParameters.jsx` before trusting them again.)
 
 ### PaymentHelper's payment-summary path has no formula handling at all
 
@@ -683,3 +674,55 @@ Known gaps in the recovered content (left for a human pass):
   règlements (format CSV)" are no longer gaps: they were freshly written against the current
   Planning/Paiement code (they are new documentation, not recovered content, so they deserve a
   product/UX read-through like any new copy).
+
+## SIRET/RNA strict validation doesn't cover French overseas territories
+
+`SchoolParameters.jsx`'s `SIRET_RNA_PATTERNS`/`isSiretRnaCountry` only treat `FR`/`BE` as having a
+real strict SIRET/RNA pattern (per the original SIRET/RNA product decision — see git history, PRs
+#200/#203); every other `countryCode`, including France's own overseas territories (Martinique,
+Guadeloupe, Réunion, etc. — which the holidays-zone fix now correctly treats as French for zone
+purposes, since they use the same SIRET system as metropolitan France), falls back to the generic
+freeform/relabeled validation instead of the strict 14-digit French SIRET pattern they actually use.
+Pre-existing since PR #200, not something a later PR changed — surfaced by comparison while fixing
+the holidays-zone country list. Fix, if pursued: extend `SIRET_RNA_PATTERNS` to also match on the
+same country-code set the holidays-zone fix uses (`Holidays::SchoolHolidays::FRENCH_ZONE_COUNTRY_CODES`
+backend-side, the mirrored JS `Set` frontend-side).
+
+## School zone/academy can render as a blank read-only display instead of an editable select
+
+`SchoolParameters.jsx` seeds `zone`/`academy` React state directly from `props.school.zone`/`.academy`
+(no `|| ""` normalization), which can be `null` for a French-zone school never yet geocoded (e.g. a
+brand-new school). The editable-select-vs-read-only-display check only treats `zone === ""` as unset,
+not `null` — so a never-geocoded school shows a blank "Académie : " read-only line with no way to pick
+a zone, until the admin edits the address fields enough to trigger a live geocode lookup. Pre-existing,
+unrelated to the holidays-zone country-gating fix — surfaced while reviewing that same code area. Fix,
+if pursued: normalize the initial `useState` seed the same way the submit-response path already does
+(`json.zone || ""`), or widen the check to `zone === "" || zone === null`.
+
+## Live address-typed zone lookup silently geocodes without the postal code
+
+`app/controllers/school_controller.rb#get_zone_by_address` reads `params[:postal_code]` (snake_case),
+but `SchoolParameters.jsx`'s `onAddressChange` sends the query param as `postalCode` (camelCase,
+confirmed: `.get("/school/get_zone_by_address", { address, postalCode, city, countryCode })`) — the
+same action reads `countryCode` in camelCase a line below, so there's no param-key normalization
+middleware making these equivalent; `postal_code` is simply always `nil`. The geocoding API is queried
+with the postal code silently omitted from the address string (e.g. "rue de la Paix  Fort-de-France"
+instead of "rue de la Paix 97200 Fort-de-France"), degrading accuracy for the live zone/academy preview
+as an admin types an address — for every French-zone school, not just the overseas territories this
+was found while reviewing. Pre-existing (predates the holidays-zone PR entirely — only the surrounding
+country-gate condition was touched by that PR), likely unnoticed because the geocoding API can often
+still resolve the right académie from street+city alone. Fix, if pursued: read `params[:postalCode]`
+instead of `params[:postal_code]`.
+
+## Manually picking a new school-holidays zone doesn't save it
+
+`SchoolParameters.jsx`'s zone `<select>` (`onChange={onZoneSetByUser}`) only calls
+`setValue("zone_set_by_user", true)` — it never calls `setZone(...)`, so the `zone` React state stays
+at whatever it was before the admin picked a new option. `onSubmit`'s
+`formData.append("zone", zone || data.zone)` then prefers that stale `zone` state over the fresh pick
+whenever `zone` is already a non-empty string (the common case, since this editable select only shows
+once a zone already exists): the admin's manual zone change is silently never sent to the backend.
+Pre-existing (this exact line predates the holidays-zone-hide-outside-FR PR; that PR only wrapped it
+inside a new `isFrenchZoneCountry` branch, it didn't write it). Fix, if pursued: have
+`onZoneSetByUser` also call `setZone(e.target.value)`, or drop the `zone ||` fallback so `data.zone`
+(the live submitted value) always wins.

@@ -3,6 +3,11 @@
 module Holidays
   # récupère les vacances de l'année scolaire en appelant l'API du gouvernement français
   class SchoolHolidays
+    # France and its overseas territories (own ISO codes) share the French holidays-zone system.
+    # Keep in sync with the mirrored JS Set in SchoolParameters.jsx (no shared source of truth
+    # across languages).
+    FRENCH_ZONE_COUNTRY_CODES = %w[FR GF PF GP MQ YT NC RE BL MF PM WF].freeze
+
     def self.fetch_academies_list
       contour_academies_url = "https://data.education.gouv.fr/api/records/1.0/search/?dataset=fr-en-contour-academies-2020&rows=50"
 

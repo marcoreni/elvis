@@ -796,3 +796,315 @@ describe("SchoolParameters — siretRna country-gated validation", () => {
         ).toBe(false);
     });
 });
+
+// ============================================================================================
+// 9. Holidays-zone selects (bankHolidaysZone / zone) — FR-only (fix/holidays-zone-hide-outside-fr).
+//
+//    Unlike the SIRET/RNA country gate above, BE gets NO exception here: French académie
+//    zones (A/B/C, incl. overseas territories) and French bank-holiday zones don't map to
+//    Belgium's own system, so both selects — and the "Vacances et jours fériés" <h3> heading
+//    above them — only render when countryCode === "FR".
+// ============================================================================================
+describe("SchoolParameters — holidays-zone selects are FR-only", () => {
+    const countriesWithIT = [...baseProps.countries, ["Italie", "IT"]];
+
+    test("both holidays-zone selects and the heading render for country FR", async () => {
+        await i18n.changeLanguage("fr");
+        const { container } = render(<SchoolParameters {...baseProps} />);
+
+        expect(
+            screen.getByRole("heading", {
+                name: tP("fr")("editParameters.school.holidaysHeading"),
+            })
+        ).toBeInTheDocument();
+        expect(
+            hasLabel(
+                container,
+                tP("fr")("editParameters.school.bankHolidaysZoneLabel")
+            )
+        ).toBe(true);
+        expect(
+            hasLabel(
+                container,
+                tP("fr")("editParameters.school.schoolHolidaysZoneLabel")
+            )
+        ).toBe(true);
+    });
+
+    test.each([
+        ["MQ", "Martinique"],
+        ["GP", "Guadeloupe"],
+    ])(
+        "both holidays-zone selects and the heading still render for overseas territory %s",
+        async (code, name) => {
+            await i18n.changeLanguage("fr");
+            const { container } = render(
+                <SchoolParameters
+                    {...baseProps}
+                    countries={[...baseProps.countries, [name, code]]}
+                    schoolAddress={{
+                        ...baseProps.schoolAddress,
+                        country: code,
+                    }}
+                />
+            );
+
+            expect(
+                screen.getByRole("heading", {
+                    name: tP("fr")("editParameters.school.holidaysHeading"),
+                })
+            ).toBeInTheDocument();
+            expect(
+                hasLabel(
+                    container,
+                    tP("fr")("editParameters.school.bankHolidaysZoneLabel")
+                )
+            ).toBe(true);
+            expect(
+                hasLabel(
+                    container,
+                    tP("fr")("editParameters.school.schoolHolidaysZoneLabel")
+                )
+            ).toBe(true);
+        }
+    );
+
+    test.each([
+        ["BE", baseProps.countries],
+        ["IT", countriesWithIT],
+    ])(
+        "neither holidays-zone select nor the heading render for country %s",
+        async (country, countries) => {
+            await i18n.changeLanguage("fr");
+            const { container } = render(
+                <SchoolParameters
+                    {...baseProps}
+                    countries={countries}
+                    schoolAddress={{ ...baseProps.schoolAddress, country }}
+                />
+            );
+
+            expect(
+                screen.queryByRole("heading", {
+                    name: tP("fr")("editParameters.school.holidaysHeading"),
+                })
+            ).not.toBeInTheDocument();
+            expect(
+                hasLabel(
+                    container,
+                    tP("fr")("editParameters.school.bankHolidaysZoneLabel")
+                )
+            ).toBe(false);
+            expect(
+                hasLabel(
+                    container,
+                    tP("fr")("editParameters.school.schoolHolidaysZoneLabel")
+                )
+            ).toBe(false);
+        }
+    );
+
+    test("switching the country <select> live from FR to BE hides both selects without remounting, and back to FR shows them again", async () => {
+        await i18n.changeLanguage("fr");
+        const { container } = render(<SchoolParameters {...baseProps} />);
+
+        expect(
+            hasLabel(
+                container,
+                tP("fr")("editParameters.school.bankHolidaysZoneLabel")
+            )
+        ).toBe(true);
+
+        fireEvent.change(container.querySelector('[name="countryCode"]'), {
+            target: { value: "BE" },
+        });
+
+        expect(
+            hasLabel(
+                container,
+                tP("fr")("editParameters.school.bankHolidaysZoneLabel")
+            )
+        ).toBe(false);
+        expect(
+            hasLabel(
+                container,
+                tP("fr")("editParameters.school.schoolHolidaysZoneLabel")
+            )
+        ).toBe(false);
+
+        fireEvent.change(container.querySelector('[name="countryCode"]'), {
+            target: { value: "FR" },
+        });
+
+        expect(
+            hasLabel(
+                container,
+                tP("fr")("editParameters.school.bankHolidaysZoneLabel")
+            )
+        ).toBe(true);
+    });
+
+    test('submitting with country BE does not send the literal string "undefined" for bankHolidaysZone or zone', async () => {
+        await i18n.changeLanguage("fr");
+        global.fetch = vi
+            .fn()
+            .mockResolvedValue({ ok: true, json: () => Promise.resolve({}) });
+        const { container } = render(
+            <SchoolParameters
+                {...baseProps}
+                schoolAddress={{ ...baseProps.schoolAddress, country: "BE" }}
+            />
+        );
+
+        const set = (name, value) =>
+            fireEvent.change(container.querySelector(`[name="${name}"]`), {
+                target: { value },
+            });
+        set("name", "My School");
+        set("email", "school@example.com");
+        set("contactPhone", "0601020304");
+        set("street", "1 rue de la Paix");
+        set("city", "Paris");
+        set("postalCode", "75001");
+        set("siretRna", "1234567890"); // 10 digits -> valid BE SIRET/RNA pattern
+
+        fireEvent.submit(container.querySelector("form"));
+
+        await waitFor(() => expect(global.fetch).toHaveBeenCalled());
+        const body = global.fetch.mock.calls[0][1].body;
+        expect(body.get("bankHolidaysZone")).toBe("");
+        expect(body.get("zone")).toBe("");
+        expect(body.get("academy")).toBe("");
+        expect(body.get("zone_set_by_user")).toBe("false");
+    });
+
+    // Round-3 regression: the success handler used to adopt the blank request echo, zeroing the
+    // stored zone; switching back to a French-zone country then showed the editable select.
+    // Backend now returns the persisted zone/academy (string, or null if never set).
+    describe("zone state across a non-French-zone save", () => {
+        const submitAs = async (container, json) => {
+            global.fetch = vi.fn().mockResolvedValue({
+                ok: true,
+                json: () => Promise.resolve(json),
+            });
+            const set = (name, value) =>
+                fireEvent.change(container.querySelector(`[name="${name}"]`), {
+                    target: { value },
+                });
+            set("name", "My School");
+            set("email", "school@example.com");
+            set("contactPhone", "0601020304");
+            set("street", "1 rue de la Paix");
+            set("city", "Paris");
+            set("postalCode", "75001");
+            set("siretRna", "1234567890");
+            fireEvent.submit(container.querySelector("form"));
+            await waitFor(() => expect(swal.fire).toHaveBeenCalledTimes(2));
+        };
+
+        test("a stored zone returned after a BE save still shows the already-set display after switching back to FR", async () => {
+            await i18n.changeLanguage("fr");
+            const { container } = render(
+                <SchoolParameters
+                    {...baseProps}
+                    zone_set_by_user={false}
+                    schoolAddress={{
+                        ...baseProps.schoolAddress,
+                        country: "BE",
+                    }}
+                    school={{
+                        ...baseProps.school,
+                        zone: "B",
+                        academy: "Paris",
+                    }}
+                />
+            );
+
+            await submitAs(container, {
+                zone: "B",
+                academy: "Paris",
+                picture: "z",
+            });
+            fireEvent.change(container.querySelector('[name="countryCode"]'), {
+                target: { value: "FR" },
+            });
+
+            expect(screen.getByText("(Académie : Paris)")).toBeInTheDocument();
+            expect(container.querySelector('select[name="zone"]')).toBeNull();
+        });
+
+        test("a null zone (never set) returned after a BE save shows the editable select after switching back to FR", async () => {
+            await i18n.changeLanguage("fr");
+            const { container } = render(
+                <SchoolParameters
+                    {...baseProps}
+                    zone_set_by_user={false}
+                    schoolAddress={{
+                        ...baseProps.schoolAddress,
+                        country: "BE",
+                    }}
+                    school={{ ...baseProps.school, zone: "", academy: "" }}
+                />
+            );
+
+            await submitAs(container, {
+                zone: null,
+                academy: null,
+                picture: "z",
+            });
+            fireEvent.change(container.querySelector('[name="countryCode"]'), {
+                target: { value: "FR" },
+            });
+
+            expect(
+                container.querySelector('select[name="zone"]')
+            ).toBeInTheDocument();
+        });
+    });
+});
+
+// ============================================================================================
+// 10. Country <select> onChange keeps react-hook-form's value live (regression).
+//
+//    The select used to spread {...register("countryCode", {required: true})} and then
+//    override its `onChange` with a plain prop — a plain-object-spread key overwrite that
+//    discarded register's own onChange entirely (RHF attaches no separate native listener; its
+//    value-tracking depends solely on whichever onChange function ends up wired to the
+//    element). `setCountryCode`/`addressChange()` still ran (they're not driven by RHF), so the
+//    `countryCode` React state and anything rendered off it (labels, the holidays-zone section,
+//    SIRET/RNA validation) updated correctly — masking the bug — but RHF's own tracked value
+//    for `countryCode` stayed stale, so `data.countryCode` at submit time (and any
+//    `getValues("countryCode")` read before the next native change event) reflected the OLD
+//    country. Fixed by calling register's onChange first, then the custom side effects.
+// ============================================================================================
+describe("SchoolParameters — country <select> onChange keeps RHF's value live", () => {
+    test("switching the country <select> from FR to BE and submitting sends the NEW country, not the stale one", async () => {
+        await i18n.changeLanguage("fr");
+        global.fetch = vi
+            .fn()
+            .mockResolvedValue({ ok: true, json: () => Promise.resolve({}) });
+        const { container } = render(<SchoolParameters {...baseProps} />);
+
+        const set = (name, value) =>
+            fireEvent.change(container.querySelector(`[name="${name}"]`), {
+                target: { value },
+            });
+        set("name", "My School");
+        set("email", "school@example.com");
+        set("contactPhone", "0601020304");
+        set("street", "1 rue de la Paix");
+        set("city", "Paris");
+        set("postalCode", "75001");
+
+        fireEvent.change(container.querySelector('[name="countryCode"]'), {
+            target: { value: "BE" },
+        });
+        set("siretRna", "1234567890"); // 10 digits -> valid BE SIRET/RNA pattern
+
+        fireEvent.submit(container.querySelector("form"));
+
+        await waitFor(() => expect(global.fetch).toHaveBeenCalled());
+        const body = global.fetch.mock.calls[0][1].body;
+        expect(body.get("countryCode")).toBe("BE");
+    });
+});

@@ -12,6 +12,24 @@ const SIRET_RNA_PATTERNS = {
     BE: /^[0-9]{10}$/,
 };
 
+// Countries using the French school-holidays zone system (France + overseas territories).
+// Keep in sync with Holidays::SchoolHolidays::FRENCH_ZONE_COUNTRY_CODES
+// (app/services/holidays/school_holidays.rb) — no shared source of truth across languages.
+const FRENCH_ZONE_COUNTRY_CODES = new Set([
+    "FR",
+    "GF",
+    "PF",
+    "GP",
+    "MQ",
+    "YT",
+    "NC",
+    "RE",
+    "BL",
+    "MF",
+    "PM",
+    "WF",
+]);
+
 export default function SchoolParameters(props) {
     const { t } = useTranslation("parameters");
     const [academy, setAcademy] = useState((props.school || {}).academy);
@@ -28,6 +46,14 @@ export default function SchoolParameters(props) {
         setValue,
     } = useForm();
 
+    // Registered separately (not inline in the JSX below) because the select also needs a
+    // custom onChange (to drive setCountryCode/addressChange); spreading {...register(...)}
+    // and then overriding onChange with a plain prop would discard register's own onChange,
+    // leaving react-hook-form's tracked value for this field stale at submit time.
+    const countryCodeRegistration = register("countryCode", {
+        required: true,
+    });
+
     let file = undefined;
 
     function onSubmit(data) {
@@ -40,7 +66,16 @@ export default function SchoolParameters(props) {
         formData.append("postalCode", data.postalCode);
         formData.append("countryCode", data.countryCode);
         formData.append("picture", file);
-        formData.append("bankHolidaysZone", data.bankHolidaysZone);
+        // The holidays-zone selects only render for French-zone countries (see
+        // FRENCH_ZONE_COUNTRY_CODES) — elsewhere `register(...)` never attaches, so
+        // `data.*` would be `undefined` and FormData would send the literal "undefined".
+        // Send blanks instead; the backend ignores blanks and keeps the stored zone/academy.
+        const isFrenchZoneCountry = FRENCH_ZONE_COUNTRY_CODES.has(countryCode);
+        if (isFrenchZoneCountry) {
+            formData.append("bankHolidaysZone", data.bankHolidaysZone);
+        } else {
+            formData.append("bankHolidaysZone", "");
+        }
         formData.append("recaptcha_score_min", data.min_score_recaptcha);
         formData.append("siret_rna", data.siretRna);
         formData.append("rcs", data.rcs);
@@ -49,9 +84,15 @@ export default function SchoolParameters(props) {
             "activities_not_subject_to_vat",
             data.activitiesNotSubjectToVat
         );
-        formData.append("zone_set_by_user", data.zone_set_by_user);
-        formData.append("academy", academy);
-        formData.append("zone", zone || data.zone);
+        if (isFrenchZoneCountry) {
+            formData.append("zone_set_by_user", data.zone_set_by_user);
+            formData.append("academy", academy);
+            formData.append("zone", zone || data.zone);
+        } else {
+            formData.append("zone_set_by_user", "false");
+            formData.append("academy", "");
+            formData.append("zone", "");
+        }
         swal.fire({
             title: t("common:loading"),
             didOpen: () => swal.showLoading(),
@@ -68,7 +109,7 @@ export default function SchoolParameters(props) {
             if (res.ok) {
                 res.json().then((json) => {
                     setAcademy(json.academy);
-                    setZone(json.zone);
+                    setZone(json.zone || "");
                     setPicture(json.picture);
 
                     swal.fire({
@@ -320,9 +361,10 @@ export default function SchoolParameters(props) {
                         <select
                             className="form-control"
                             name="countryCode"
-                            {...register("countryCode", { required: true })}
+                            {...countryCodeRegistration}
                             defaultValue={props.schoolAddress.country || "FR"}
                             onChange={(e) => {
+                                countryCodeRegistration.onChange(e);
                                 setCountryCode(e.target.value);
                                 addressChange();
                             }}
@@ -340,79 +382,91 @@ export default function SchoolParameters(props) {
                     </div>
                 </div>
 
-                {/*Vacances et jours fériés*/}
-                <div className="param">
-                    <h3 className="mb-4" style={{ color: "black" }}>
-                        {t("editParameters.school.holidaysHeading")}
-                    </h3>
-                    <div className="form-group">
-                        <label>
-                            {t("editParameters.school.bankHolidaysZoneLabel")}{" "}
-                            <small>{t("editParameters.school.optional")}</small>{" "}
-                            :
-                        </label>
-                        <select
-                            className="form-control"
-                            {...register("bankHolidaysZone")}
-                            defaultValue={props.bankHolidaysZone}
-                        >
-                            {Object.values(props.bankHolidaysZones).map(
-                                (zone, index) => (
-                                    <option key={index} value={zone}>
-                                        {zone}
-                                    </option>
-                                )
+                {/*Vacances et jours fériés — French academic/bank-holiday zones only make
+                    sense for a French school; hidden entirely otherwise (see docs/KnownIssues.md
+                    history / the SIRET-RNA country-conditional precedent above for BE handling,
+                    which does NOT apply here: BE does not use the French académie system).*/}
+                {FRENCH_ZONE_COUNTRY_CODES.has(countryCode) && (
+                    <div className="param">
+                        <h3 className="mb-4" style={{ color: "black" }}>
+                            {t("editParameters.school.holidaysHeading")}
+                        </h3>
+                        <div className="form-group">
+                            <label>
+                                {t(
+                                    "editParameters.school.bankHolidaysZoneLabel"
+                                )}{" "}
+                                <small>
+                                    {t("editParameters.school.optional")}
+                                </small>{" "}
+                                :
+                            </label>
+                            <select
+                                className="form-control"
+                                {...register("bankHolidaysZone")}
+                                defaultValue={props.bankHolidaysZone}
+                            >
+                                {Object.values(props.bankHolidaysZones).map(
+                                    (zone, index) => (
+                                        <option key={index} value={zone}>
+                                            {zone}
+                                        </option>
+                                    )
+                                )}
+                            </select>
+                        </div>
+                        <div className="form-group">
+                            {" "}
+                            {/*Zone de vacances scolaires*/}
+                            <label>
+                                {t(
+                                    "editParameters.school.schoolHolidaysZoneLabel"
+                                )}
+                            </label>
+                            {props.zone_set_by_user === true ||
+                            getValues("zone_set_by_user") === "true" ||
+                            zone === "" ? (
+                                <Fragment>
+                                    <select
+                                        className="form-control"
+                                        name="zone"
+                                        {...register("zone")}
+                                        defaultValue={zone}
+                                        onChange={onZoneSetByUser}
+                                    >
+                                        {Object.values(props.zones).map(
+                                            (z, index) => (
+                                                <option
+                                                    key={index}
+                                                    value={z.toString()}
+                                                >
+                                                    {z}
+                                                </option>
+                                            )
+                                        )}
+                                    </select>
+                                </Fragment>
+                            ) : (
+                                <div>
+                                    <i className="fas fa-umbrella-beach h3 color-black m-r-sm" />
+                                    <span className="nav-label">
+                                        <strong>{zone} </strong>
+                                        {t(
+                                            "editParameters.school.academyLine",
+                                            { academy }
+                                        )}
+                                    </span>
+                                </div>
                             )}
-                        </select>
+                        </div>
+                        <input
+                            type="hidden"
+                            name="zone_set_by_user"
+                            {...register("zone_set_by_user")}
+                            defaultValue={props.zone_set_by_user || false}
+                        />
                     </div>
-                    <div className="form-group">
-                        {" "}
-                        {/*Zone de vacances scolaires*/}
-                        <label>
-                            {t("editParameters.school.schoolHolidaysZoneLabel")}
-                        </label>
-                        {props.zone_set_by_user === true ||
-                        getValues("zone_set_by_user") === "true" ||
-                        zone === "" ? (
-                            <Fragment>
-                                <select
-                                    className="form-control"
-                                    name="zone"
-                                    {...register("zone")}
-                                    defaultValue={zone}
-                                    onChange={onZoneSetByUser}
-                                >
-                                    {Object.values(props.zones).map(
-                                        (z, index) => (
-                                            <option
-                                                key={index}
-                                                value={z.toString()}
-                                            >
-                                                {z}
-                                            </option>
-                                        )
-                                    )}
-                                </select>
-                            </Fragment>
-                        ) : (
-                            <div>
-                                <i className="fas fa-umbrella-beach h3 color-black m-r-sm" />
-                                <span className="nav-label">
-                                    <strong>{zone} </strong>
-                                    {t("editParameters.school.academyLine", {
-                                        academy,
-                                    })}
-                                </span>
-                            </div>
-                        )}
-                    </div>
-                    <input
-                        type="hidden"
-                        name="zone_set_by_user"
-                        {...register("zone_set_by_user")}
-                        defaultValue={props.zone_set_by_user || false}
-                    />
-                </div>
+                )}
 
                 {/*/!*Recaptcha*!/*/}
                 {/*<div className="param">*/}
@@ -511,9 +565,10 @@ export default function SchoolParameters(props) {
                             className="m-l-sm"
                             htmlFor={"activitiesNotSubjectToVat"}
                         >
-                            {/* prettier-ignore -- Trans matches its translation string's <1> marker
-                                to this JSX's child index; letting prettier split the leading text
-                                and insert an explicit {" "} shifts <u> to index 2 and breaks it. */}
+                            {/* Trans matches its translation string's <1> marker to this JSX's
+                                child index; letting prettier split the leading text and insert an
+                                explicit {" "} shifts <u> to index 2 and breaks it. */}
+                            {/* prettier-ignore */}
                             <Trans i18nKey="editParameters.school.activitiesNotVatLabel" ns="parameters">
                                 Les activités musicales <u>ne sont pas assujetties</u> à la TVA
                             </Trans>

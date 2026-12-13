@@ -47,8 +47,10 @@ class ParametersController < ApplicationController
 
     # save bank holidays zone
     bankHolidaysZone = Parameter.find_or_create_by(label: "BANK_HOLIDAYS_ZONE", value_type: "string")
-    bankHolidaysZone.value = school_params["bankHolidaysZone"]
-    bankHolidaysZone.save
+    if school_params["bankHolidaysZone"].present?
+      bankHolidaysZone.value = school_params["bankHolidaysZone"]
+      bankHolidaysZone.save
+    end
 
     # captcha score
     min_captcha_score = Parameter.find_or_create_by label: "recaptcha.score_min", value_type: "float"
@@ -65,7 +67,11 @@ class ParametersController < ApplicationController
       zone = "" if zone == value
     end
 
-    if (zone.empty? || academy.empty?) && school_params["street"] != "" && school_params["postalCode"] != "" && school_params["city"] != ""
+    french_zone_country = Holidays::SchoolHolidays::FRENCH_ZONE_COUNTRY_CODES.include?(school_params["countryCode"])
+    needs_zone_lookup = zone.empty? || academy.empty?
+    address_present = school_params["street"] != "" && school_params["postalCode"] != "" && school_params["city"] != ""
+
+    if french_zone_country && needs_zone_lookup && address_present
       address = "#{school_params['street']} #{school_params['postalCode']} #{school_params['city']}"
       location = Holidays::SchoolHolidays.fetch_location_for_address(address)
 
@@ -119,11 +125,15 @@ class ParametersController < ApplicationController
       school.address.save!
     end
 
-    set_zone_by_user_param = Parameter.find_or_create_by label: "ZONE_SET_BY_USER", value_type: "boolean"
-    set_zone_by_user_param.value = (params[:zone_set_by_user] == "true").to_s
-    set_zone_by_user_param.save!
+    if french_zone_country
+      set_zone_by_user_param = Parameter.find_or_create_by label: "ZONE_SET_BY_USER", value_type: "boolean"
+      set_zone_by_user_param.value = (params[:zone_set_by_user] == "true").to_s
+      set_zone_by_user_param.save!
+    end
 
-    render json: { zone: zone, academy: academy, picture: school.logo.attached? ? url_for(school.logo) : nil }
+    render json: {
+      zone: school.zone, academy: school.academy, picture: school.logo.attached? ? url_for(school.logo) : nil
+    }
   end
 
   def mails_parameters_edit
