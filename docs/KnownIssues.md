@@ -753,3 +753,29 @@ Pre-existing (this exact line predates the holidays-zone-hide-outside-FR PR; tha
 inside a new `isFrenchZoneCountry` branch, it didn't write it). Fix, if pursued: have
 `onZoneSetByUser` also call `setZone(e.target.value)`, or drop the `zone ||` fallback so `data.zone`
 (the live submitted value) always wins.
+
+## `drb` default-gem removal warning (Ruby 3.4+)
+
+CI prints: `drb.rb was loaded from the standard library, but will no longer be part of the default
+gems starting from Ruby 3.4.0` — raised from inside `activesupport-6.1.7.10`'s test parallelization
+code (`parallelization.rb:3`), which still implicitly depends on `drb`. Harmless on the current Ruby
+(3.3.12) and doesn't fail anything, but will break once this app upgrades to Ruby 3.4+ unless `drb`
+is added as an explicit dependency first. Fix, if pursued: add `gem "drb"` to the `Gemfile`.
+
+## `PG::UndefinedTable` for `plugins` logged (not raised) during boot/test runs
+
+`PluginInitJob#perform` calls `Elvis::PluginLoader.db_load`, which queries the `plugins` table; if
+that table doesn't exist yet in the current environment (e.g. before migrations/schema load finish,
+or a database that genuinely has no plugin system set up), it raises `PG::UndefinedTable: relation
+"plugins" does not exist`. Already caught by this method's own `rescue StandardError` (logs `"Erreur
+dans load_plugins"` plus the full error, swallows it) — not a crash, just alarming-looking noise in
+CI/test logs. Not fixed here; if it ever needs quieting, check why the job runs before the `plugins`
+table exists in that environment rather than just broadening the rescue further.
+
+## Duplicate `:modal` key silently dropped in `show_for_conflict.html.erb`
+
+`app/views/planning/show_for_conflict.html.erb`'s `react_component("planning/Planning", {...})` hash
+literal sets `modal: true` on one line and `modal: false` a few lines later — Ruby warns ("key :modal
+is duplicated and overwritten") and keeps only the last one, so the component always receives
+`modal: false` regardless of the first value. Not confirmed which value was actually intended; needs
+a look at `Planning.jsx`'s own use of the `modal` prop before deciding which one to drop.
