@@ -39,7 +39,7 @@ module Elvis
 
       # Returns all the listener instances.
       def listeners
-        @listeners ||= @listener_classes.collect { |listener| listener.instance }
+        @listeners ||= @listener_classes.collect(&:instance)
       end
 
       # Returns the listener instances for the given hook.

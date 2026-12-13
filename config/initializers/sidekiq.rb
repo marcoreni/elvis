@@ -19,7 +19,7 @@ if ENV["USE_SIDEKIQ"] == "true" && !sidekiq_redis_url.nil?
 
   Rails.application.config.after_initialize do
     Rails.application.routes.draw do
-      authenticate :user, ->(u) { u.admin? } do
+      authenticate :user, lambda(&:admin?) do
         mount Sidekiq::Web => "/sidekiq"
       end
     end

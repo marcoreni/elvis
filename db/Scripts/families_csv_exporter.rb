@@ -4,7 +4,7 @@ class FamiliesCsvExporter
   def initialize
     @season = Season.current
     @activities = Activity.includes(:time_interval).where(time_intervals: { start: @season.start..@season.end })
-    @activities_ids = @activities.map { |activity| activity.id }
+    @activities_ids = @activities.map(&:id)
   end
 
   def call
@@ -60,7 +60,7 @@ class FamiliesCsvExporter
         # pour chaque user, trouver "sa" famille
         family = user.whole_family
         # derive a unique value for this family from the ids of each member
-        family_id = "--" + family.map(&:id).sort.join("-") + "--"
+        family_id = "--#{family.map(&:id).sort.join('-')}--"
         # if we've already processed this family, skip it
         next if families.include?(family_id)
 

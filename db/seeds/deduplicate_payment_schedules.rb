@@ -15,7 +15,7 @@ payments = {}
 PaymentSchedule.transaction do
   PaymentSchedule.all.group_by do |s|
     [s.payable_id, s.payable_type, s.season_id]
-  end.select { |k, v| !k.include?("Contact") && v.count > 1 }.each do |_k, v|
+  end.select { |k, v| !k.include?("Contact") && v.count > 1 }.each_value do |v|
     to_keep = v.max_by do |ps|
       a = ps.due_payments.max_by(&:updated_at)&.updated_at
 

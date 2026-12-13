@@ -71,7 +71,7 @@ ActiveRecord::Base.transaction do
 
     next unless double.length > 1 && !test
 
-    double = double.sort_by { |d| d.updated_at }
+    double = double.sort_by(&:updated_at)
     double.delete(double.last)
 
     double.each do |d|

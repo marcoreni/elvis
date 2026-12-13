@@ -120,7 +120,7 @@ module Elvis
         elsif prefix
           collect_keys(value, "#{prefix}#{KEY_SEP}#{key}")
         else
-          collect_keys(value, "#{key}")
+          collect_keys(value, key.to_s)
         end
       end
       arr.flatten

@@ -26,7 +26,7 @@ RSpec.describe CsvImporterJob do
   let(:file_path) { Rails.root.join("tmp", "csv_importer_job_locale_spec_#{SecureRandom.uuid}.csv").to_s }
 
   before { File.write(file_path, "a;b\n1;2\n") }
-  after { File.delete(file_path) if File.exist?(file_path) }
+  after { FileUtils.rm_f(file_path) }
 
   def run_job(**kwargs)
     job = described_class.new(file_path, "CsvImporterJobLocaleSpecHandler", **kwargs)

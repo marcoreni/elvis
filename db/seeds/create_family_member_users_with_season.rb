@@ -2,7 +2,7 @@
 
 Season.all.each do |s, i|
   FamilyMemberUser.all.each do |fm|
-    if i == 0
+    if i.zero?
       fm.update(season_id: s.id)
     else
       FamilyMemberUser.find_or_create_by!(

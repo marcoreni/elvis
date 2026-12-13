@@ -40,12 +40,12 @@ module Elvis
     # @return [Array<Elvis::MenuManager::MenuItem>]
     def self.get_menu_with_role(menu, role)
       get_menu(menu)&.select do |item|
-        role.blank? || "#{item.user_role}".include?(role) || item.user_role.blank?
+        role.blank? || item.user_role.to_s.include?(role) || item.user_role.blank?
       end&.sort_by(&:position) || []
     end
 
     def self.get_menu_with_roles(menu, roles)
-      get_menu(menu)&.map { |i| i.dup }&.select do |item|
+      get_menu(menu)&.map(&:dup)&.select do |item|
         item.instance_variable_set "@children", item.children.dup
 
         item.each do |child|
@@ -197,7 +197,7 @@ module Elvis
       # Removes a child
       def remove!(child)
         @children.delete(child)
-        @last_items_count -= +1 if child && child.last
+        @last_items_count -= +1 if child&.last
         child.parent = nil
         child
       end

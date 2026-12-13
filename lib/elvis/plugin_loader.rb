@@ -143,7 +143,7 @@ module Elvis
           mod_name.include?(plugin.name.camelcase)
         end
 
-        menus = if plugin_module && plugin_module.respond_to?(:menu_is_to_add?)
+        menus = if plugin_module.respond_to?(:menu_is_to_add?)
                   config["menus"].filter { |m| plugin_module.menu_is_to_add?(m) }
                 else
                   config["menus"]
@@ -154,7 +154,7 @@ module Elvis
 
         plugin_path.run_initializer
 
-        FileUtils.mkdir(PluginLoader.public_directory) unless Dir.exist?(PluginLoader.public_directory)
+        FileUtils.mkdir_p(PluginLoader.public_directory)
 
         Dir.each_child(PluginLoader.public_directory) do |dir|
           if dir.start_with?("#{plugin.name}_-_")

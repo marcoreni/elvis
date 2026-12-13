@@ -6,7 +6,7 @@ duplicatas = []
 User.transaction do
   User.group("lower(last_name)", "lower(first_name)", :birthday).where.not(birthday: nil).count.select do |_k, v|
     v > 1
-  end.each do |k, _v|
+  end.each_key do |k|
     query = User.where("lower(last_name) = ? AND lower(first_name) = ? AND birthday = ?", k[0], k[1],
                        k[2]).order(updated_at: :desc)
     total += 1
