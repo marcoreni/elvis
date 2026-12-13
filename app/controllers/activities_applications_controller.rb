@@ -32,30 +32,38 @@ class ActivitiesApplicationsController < ApplicationController
 
       # User.joins(:activity_applications).where(activity_applications: { season_id: season.id }).uniq.count
       @applications_count = ActivityApplication.where(season: season).count
+
+      pending_status_id = ActivityApplicationStatus::TREATMENT_PENDING_ID
       @applications_to_process = ActivityApplication.where(season: season)
                                                     .joins(:activity_application_status)
-                                                    .merge(
-                                                      ActivityApplicationStatus.where(id: ActivityApplicationStatus::TREATMENT_PENDING_ID)
-                                                    ).count
+                                                    .merge(ActivityApplicationStatus.where(id: pending_status_id))
+                                                    .count
+
+      # Historiquement exclus: "Cours attribué", "Arrêté", "En attente de traitement"
+      excluded_status_ids = [
+        ActivityApplicationStatus::TREATMENT_PENDING_ID,
+        ActivityApplicationStatus::STOPPED_ID,
+        ActivityApplicationStatus::ACTIVITY_ATTRIBUTED_ID
+      ]
+      excluded_statuses = ActivityApplicationStatus.where.not(id: excluded_status_ids)
       @processing_applications_count = ActivityApplication.where(season: season)
                                                           .joins(:activity_application_status)
-                                                          .merge(
-                                                            # ActivityApplicationStatus.where("label != ? AND label != ? AND label != ?", "Cours attribué", "Arrêté",
-                                                            #                                 "En attente de traitement")
-                                                            ActivityApplicationStatus.where.not(id: [
-                                                                                                  ActivityApplicationStatus::TREATMENT_PENDING_ID, ActivityApplicationStatus::STOPPED_ID, ActivityApplicationStatus::ACTIVITY_ATTRIBUTED_ID
-                                                                                                ])
-                                                          ).count
+                                                          .merge(excluded_statuses)
+                                                          .count
 
+      completed_status_ids = [
+        ActivityApplicationStatus::ACTIVITY_ATTRIBUTED_ID,
+        ActivityApplicationStatus::STOPPED_ID
+      ]
+      completed_statuses = ActivityApplicationStatus.where(id: completed_status_ids)
       @processed_applications_count = ActivityApplication.where(season: season)
                                                          .joins(:activity_application_status)
-                                                         .merge(ActivityApplicationStatus.where(id: [
-                                                                                                  ActivityApplicationStatus::ACTIVITY_ATTRIBUTED_ID, ActivityApplicationStatus::STOPPED_ID
-                                                                                                ]))
+                                                         .merge(completed_statuses)
                                                          .count
     end
 
-    # activity_refs = ActivityRef.all.reject { |ar| ar.activity_type == "child" || ar.activity_type == "cham" }.uniq(&:kind)
+    # activity_refs = ActivityRef.all.reject { |ar| ar.activity_type == "child" || ar.activity_type == "cham" }
+    #                   .uniq(&:kind)
     # activity_refs << ActivityRef.all.select { |ar| ar.activity_type == "child" }
     # activity_refs << ActivityRef.all.select { |ar| ar.activity_type == "cham" }
     @activities = ActivityRef.all.as_json
@@ -140,8 +148,9 @@ class ActivitiesApplicationsController < ApplicationController
 
     unless current_user.is_admin
       tmp_activities_applications = tmp_activities_applications.filter do |a|
-        Abilities::ActivityApplicationAbilities.is_activity_application_concern_any_activity_ref?(a,
-                                                                                                  current_user.activity_refs.pluck(:id))
+        Abilities::ActivityApplicationAbilities.is_activity_application_concern_any_activity_ref?(
+          a, current_user.activity_refs.pluck(:id)
+        )
       end
     end
 
@@ -196,26 +205,26 @@ class ActivitiesApplicationsController < ApplicationController
                                                               .user
                                                               .family_links_with_user(activity_application.season)
 
-    @activity_application["user"]["activity_applications"] = tmp_activities_applications.as_json({
-                                                                                                   include: {
-                                                                                                     pre_application_activity: {},
-                                                                                                     pre_application_desired_activity: {},
-                                                                                                     activity_application_status: {},
-                                                                                                     desired_activities: {
-                                                                                                       include: {
-                                                                                                         activity_ref: { include: [:activity_ref_kind] },
-                                                                                                         activity: {
-                                                                                                           include: {
-                                                                                                             time_interval: {},
-                                                                                                             teacher: {},
-                                                                                                             activity_ref: {}
-                                                                                                           }
-                                                                                                         }
-                                                                                                       }
-                                                                                                     },
-                                                                                                     season: {}
-                                                                                                   }
-                                                                                                 })
+    @activity_application["user"]["activity_applications"] = tmp_activities_applications.as_json(
+      include: {
+        pre_application_activity: {},
+        pre_application_desired_activity: {},
+        activity_application_status: {},
+        desired_activities: {
+          include: {
+            activity_ref: { include: [:activity_ref_kind] },
+            activity: {
+              include: {
+                time_interval: {},
+                teacher: {},
+                activity_ref: {}
+              }
+            }
+          }
+        },
+        season: {}
+      }
+    )
 
     respond_to do |format|
       format.html do
@@ -336,7 +345,8 @@ class ActivitiesApplicationsController < ApplicationController
 
     # etant donnée que l'on récupère toutes les activity_refs pour le front
     # Autant le faire une fois pour toute et ne travailler qu'avec les activity_refs
-    # Cela évite les appels multiples à la base de données et surtout de recalculer les prix à chaque fois (surtout display_prices_by_season)
+    # Cela évite les appels multiples à la base de données et surtout de recalculer les prix à chaque
+    # fois (surtout display_prices_by_season)
 
     ActivityRefMaxPricesCalculatorJob.perform_now(nil) if MaxActivityRefPriceForSeason.all.empty?
 
@@ -369,11 +379,17 @@ class ActivitiesApplicationsController < ApplicationController
 
     default_activity_prices = {}
     if default_activity_ref_ids.any?
+      pricing_columns = "activity_ref_pricings.id, activity_ref_pricings.activity_ref_id, " \
+                        "activity_ref_pricings.price, activity_ref_pricings.from_season_id, " \
+                        "activity_ref_pricings.to_season_id"
+      from_season_join = "inner join seasons as from_seasons on activity_ref_pricings.from_season_id = from_seasons.id"
+      to_season_join = "left join seasons as to_seasons on activity_ref_pricings.to_season_id = to_seasons.id " \
+                       "or activity_ref_pricings.to_season_id is null"
       prices = ActivityRefPricing
-               .select("activity_ref_pricings.id, activity_ref_pricings.activity_ref_id, activity_ref_pricings.price, activity_ref_pricings.from_season_id, activity_ref_pricings.to_season_id")
+               .select(pricing_columns)
                .where(activity_ref_id: default_activity_ref_ids, deleted_at: nil)
-               .joins("inner join seasons as from_seasons on activity_ref_pricings.from_season_id = from_seasons.id")
-               .joins("left join seasons as to_seasons on activity_ref_pricings.to_season_id = to_seasons.id or activity_ref_pricings.to_season_id is null")
+               .joins(from_season_join)
+               .joins(to_season_join)
                .includes(:from_season, :to_season)
 
       @seasons.each do |season|
@@ -428,8 +444,10 @@ class ActivitiesApplicationsController < ApplicationController
     end
 
     # We want only the highest priced activity_ref for each kind
-    display_activity_refs = activity_refs
-                            .select { |ar| ar["activity_type"] != "child" && ar["activity_type"] != "cham" && ar["substitutable"] }
+    substitutable_activity_refs = activity_refs.select do |ar|
+      ar["activity_type"] != "child" && ar["activity_type"] != "cham" && ar["substitutable"]
+    end
+    display_activity_refs = substitutable_activity_refs
                             .group_by { |ar| ar["kind"] }
                             .transform_values do |values|
       default_id = values.first.dig("activity_ref_kind", "default_activity_ref_id")
@@ -612,7 +630,10 @@ class ActivitiesApplicationsController < ApplicationController
                   alert: t("controllers.activities_applications.new_for_existing_user.no_next_season") and return
     end
 
-    pre_application_activity = params[:pre_application_activity_id].to_i.positive? ? PreApplicationActivity.find(params[:pre_application_activity_id]) : nil
+    pre_application_activity_id = params[:pre_application_activity_id]
+    pre_application_activity = if pre_application_activity_id.to_i.positive?
+                                 PreApplicationActivity.find(pre_application_activity_id)
+                               end
 
     @learned_activities = pre_selected_user
                           .activity_applications
@@ -623,12 +644,10 @@ class ActivitiesApplicationsController < ApplicationController
                           .uniq
 
     @current_user_is_admin = current_user ? current_user.is_admin : false
-    @activity_refs = display_activity_refs.flatten.sort_by(&:kind).as_json(methods: %i[display_price display_name
-                                                                                       kind display_prices_by_season highest_pricing])
-    @activity_refs_childhood = display_activity_refs_childhood.flatten.as_json(methods: %i[display_price display_name
-                                                                                           kind display_prices_by_season highest_pricing])
-    @all_activity_refs = ActivityRef.all.as_json(methods: %i[display_price display_name kind
-                                                             display_prices_by_season highest_pricing])
+    activity_ref_methods = %i[display_price display_name kind display_prices_by_season highest_pricing]
+    @activity_refs = display_activity_refs.flatten.sort_by(&:kind).as_json(methods: activity_ref_methods)
+    @activity_refs_childhood = display_activity_refs_childhood.flatten.as_json(methods: activity_ref_methods)
+    @all_activity_refs = ActivityRef.all.as_json(methods: activity_ref_methods)
     @all_activity_ref_kinds = ActivityRefKind.all.as_json
     @activity_refs_cham = []
     @season = season.as_json({ include: :holidays })
@@ -750,8 +769,11 @@ class ActivitiesApplicationsController < ApplicationController
         # pour chaque selected activity, créer un niveau
 
         # params[:application][:selectedActivities].map do |selected_id|
-        #   existing_level = Level.find_by(season_id: params[:application][:season_id], activity_ref_id: selected_id, user_id: @user.id)
-        #   existing_level_questionnaire = NewStudentLevelQuestionnaire.find_by(user_id: @user.id, activity_ref_id: selected_id, season_id: params[:application][:season_id])
+        #   existing_level = Level.find_by(season_id: params[:application][:season_id], activity_ref_id: selected_id,
+        #                                  user_id: @user.id)
+        #   existing_level_questionnaire = NewStudentLevelQuestionnaire.find_by(
+        #     user_id: @user.id, activity_ref_id: selected_id, season_id: params[:application][:season_id]
+        #   )
         #
         #   # Create beginner level if user has no questionnaire and has no existing level
         #   if existing_level.nil? && existing_level_questionnaire.nil?
@@ -896,7 +918,12 @@ class ActivitiesApplicationsController < ApplicationController
         end
 
         default_aa_status = Parameter.find_by(label: "activityApplication.default_status")
-        initial_aa_status = ActivityApplicationStatus.find(default_aa_status&.parse&.positive? ? default_aa_status.parse : ActivityApplicationStatus::TREATMENT_PENDING_ID)
+        default_aa_status_id = if default_aa_status&.parse&.positive?
+                                 default_aa_status.parse
+                               else
+                                 ActivityApplicationStatus::TREATMENT_PENDING_ID
+                               end
+        initial_aa_status = ActivityApplicationStatus.find(default_aa_status_id)
 
         if params[:preApplicationActivityId].present? && params[:preApplicationActivityId] != "0" #  == "Change"
           pre_application_activity = PreApplicationActivity.find(params[:preApplicationActivityId])
@@ -935,7 +962,8 @@ class ActivitiesApplicationsController < ApplicationController
           @activity_application.update(formule_id: formula_id) if formula_id
 
           # Ajout, à l'inscription, des activités souhaitées
-          #  Here, additionalStudenst are indexed incrementaly by their position in family, because they may not be already created
+          # Here, additionalStudents are indexed incrementally by their position in family, because they may
+          # not be already created
           @activity_application.add_activities([act], additional_students, @user.family)
 
           # Ajout des commentaires à l'inscription
@@ -1069,12 +1097,15 @@ class ActivitiesApplicationsController < ApplicationController
         creator = User.find_by(is_creator: true)
 
         if creator.present? && Parameter.get_value("app.notify_wizard_error") == true
-          MessageMailer.with(message: {
+          error_message = {
             title: "Notification d'erreur dans le wizard d'inscription",
             content: "#{e.message}\n#{e.backtrace&.join("\n")} ",
             isSMS: false,
             isEmail: true
-          }.as_json, to: creator.id.to_s, from: User.new(email: Parameter.get_value("app.application_mailer.default_from"), id: 0)).send_message.deliver_later
+          }.as_json
+          default_from = Parameter.get_value("app.application_mailer.default_from")
+          MessageMailer.with(message: error_message, to: creator.id.to_s, from: User.new(email: default_from, id: 0))
+                       .send_message.deliver_later
         end
 
         Sentry.capture_exception(e)
@@ -1093,16 +1124,22 @@ class ActivitiesApplicationsController < ApplicationController
       creator = User.find_by(is_creator: true)
 
       if creator.present? && Parameter.get_value("app.notify_wizard_error") == true
-        MessageMailer.with(message: {
-                             title: "Notification d'erreur dans le wizard d'inscription (non-catcher)",
-                             content: "#{e.message}\n#{e.backtrace&.join("\n")}",
-                             isSMS: false,
-                             isEmail: true
-                           }, to: User.where(id: creator.id, from: User.new(email: Parameter.get_value("app.application_mailer.default_from")))).send_message.deliver_later
+        error_message = {
+          title: "Notification d'erreur dans le wizard d'inscription (non-catcher)",
+          content: "#{e.message}\n#{e.backtrace&.join("\n")}",
+          isSMS: false,
+          isEmail: true
+        }
+        default_from = Parameter.get_value("app.application_mailer.default_from")
+        recipient = User.where(id: creator.id, from: User.new(email: default_from))
+        MessageMailer.with(message: error_message, to: recipient).send_message.deliver_later
       end
 
       render status: 500, json: {
-        errors: ["Une erreur est survenue lors de la création de votre demande d'inscription, veuillez-contacter l'administration."]
+        errors: [
+          "Une erreur est survenue lors de la création de votre demande d'inscription, veuillez-contacter " \
+          "l'administration."
+        ]
       }
     end
   end
@@ -1198,7 +1235,11 @@ class ActivitiesApplicationsController < ApplicationController
 
     filtered_season_id = filter&.dig(:filtered)&.find { |f| f[:id] == "season_id" }&.dig(:value)
 
-    season = filtered_season_id.nil? || filtered_season_id == "all" ? Season.current_apps_season : Season.find(filtered_season_id)
+    season = if filtered_season_id.nil? || filtered_season_id == "all"
+               Season.current_apps_season
+             else
+               Season.find(filtered_season_id)
+             end
 
     if params[:targets].empty?
       render json: {
@@ -1228,8 +1269,10 @@ class ActivitiesApplicationsController < ApplicationController
     end
 
     if mails_to_send.empty?
-      render json: { success: false, message: t("controllers.activities_applications.send_all_confirmation_mail.already_processed") },
-             status: 400 and return
+      already_processed_message = t(
+        "controllers.activities_applications.send_all_confirmation_mail.already_processed"
+      )
+      render json: { success: false, message: already_processed_message }, status: 400 and return
     end
 
     NotifyUsersOfApplicationStateJob.perform_later(applications_ids: mails_to_send.ids,
@@ -1338,7 +1381,8 @@ class ActivitiesApplicationsController < ApplicationController
       activities_application.each do |activity_application|
         if restricted_statuses.include?(activity_application.activity_application_status_id)
           raise ActiveRecord::Rollback,
-                "Les demandes dont le statut sont : proposition acceptée, cours proposé et cours attribué, ne peuvent être supprimées."
+                "Les demandes dont le statut sont : proposition acceptée, cours proposé et cours attribué, " \
+                "ne peuvent être supprimées."
         end
 
         raise CanCan::AccessDenied unless can? :destroy, activity_application
@@ -1440,16 +1484,19 @@ class ActivitiesApplicationsController < ApplicationController
       activity_application.save!
 
       if p[:begin_at] && (activity_application.begin_at > old_begin_at)
-        unregisterer = ActivityApplications::UnregisterStudentFromActivityInstances.new(activity_application,
-                                                                                        old_begin_at, activity_application.begin_at - 1.day)
+        unregisterer = ActivityApplications::UnregisterStudentFromActivityInstances.new(
+          activity_application, old_begin_at, activity_application.begin_at - 1.day
+        )
         unregisterer.execute
       end
 
-      # si l'inscription est validée et qu'on a décalé la date de début d'inscription, il faut mettre à jour les participations aux séances
+      # si l'inscription est validée et qu'on a décalé la date de début d'inscription, il faut mettre à jour
+      # les participations aux séances
       activity_application.desired_activities.each do |des|
         if des&.is_validated && p[:begin_at] && (activity_application.begin_at <= old_begin_at)
-          registerer = Activities::RegisterStudentToActivityInstances.new(des.activity.id, des.id, false,
-                                                                          activity_application.begin_at, old_begin_at.to_date - 1.day)
+          registerer = Activities::RegisterStudentToActivityInstances.new(
+            des.activity.id, des.id, false, activity_application.begin_at, old_begin_at.to_date - 1.day
+          )
           registerer.execute
         end
         # On supprime les participations aux séances si l'inscription prend fin
@@ -1457,7 +1504,8 @@ class ActivitiesApplicationsController < ApplicationController
 
         next unless des.activity
 
-        # Enfin, on actualise le nombre de séances dues par l'utilisateur (parce qu'il n'a pas commencé en début de saison/terminé en fin de saison)
+        # Enfin, on actualise le nombre de séances dues par l'utilisateur (parce qu'il n'a pas commencé en
+        # début de saison/terminé en fin de saison)
         user_id = activity_application.user.id
         des.update(
           prorata: des.activity.calculate_prorata_for_student(
@@ -1484,12 +1532,14 @@ class ActivitiesApplicationsController < ApplicationController
       user_applications = ActivityApplication.joins(:activity_application_status)
                                              .where(season_id: current_season.id, user_id: user.id)
                                              .where.not(id: params[:id]) # pas celle que l'on update
-                                             .where.not(activity_application_statuses: { id: adh_del_status_ids }) # pas celles qui sont annulées ou non satisfaites
+                                             # pas celles qui sont annulées ou non satisfaites
+                                             .where.not(activity_application_statuses: { id: adh_del_status_ids })
 
       # si pas d'autre demande d'inscription, on supprime l'adhésion
       active_adhesion.destroy if active_adhesion && user_applications.none?
     else
-      # en cas de changement du statut de la demande pour autre chose qu'annulée ou non statisfaite, si l'adhésion n'existe pas/plus, on la (re)crée
+      # en cas de changement du statut de la demande pour autre chose qu'annulée ou non statisfaite, si
+      # l'adhésion n'existe pas/plus, on la (re)crée
       unless active_adhesion
         deleted_adhesion = Adhesion.only_deleted.find_by(season_id: current_season.id, user_id: user.id)
 
@@ -1669,7 +1719,8 @@ class ActivitiesApplicationsController < ApplicationController
         query = query.joins(desired_activities: { activity_ref: { activity_ref_kind: {} } }, user: {}, season: {})
                      .where("CASE activity_ref_kinds.is_for_child
                   WHEN true THEN
-                    (SELECT COUNT(*) FROM time_interval_preferences WHERE activity_application_id = activity_applications.id) = :v
+                    (SELECT COUNT(*) FROM time_interval_preferences
+                     WHERE activity_application_id = activity_applications.id) = :v
                   ELSE
                     (SELECT COUNT(*) FROM time_intervals
                     JOIN time_slots ON time_slots.time_interval_id = time_intervals.id
@@ -1687,21 +1738,26 @@ class ActivitiesApplicationsController < ApplicationController
       elsif prop == "action"
         non_new_actions = val.reject { |v| v == "new" }
 
+        paa_join = "LEFT OUTER JOIN pre_application_activities AS paa " \
+                   "ON paa.activity_application_id = activity_applications.id"
+        pada_join = "LEFT OUTER JOIN pre_application_desired_activities AS pada " \
+                    "ON pada.activity_application_id = activity_applications.id"
+        action_condition = "pada.action IN (:non_new_actions) OR paa.action IN (:non_new_actions) OR " \
+                           "('new' IN (:actions) AND (pada.action = 'new' OR (pada.id ISNULL AND paa.id ISNULL)))"
+
         query = query
-                .joins("LEFT OUTER JOIN pre_application_activities AS paa ON paa.activity_application_id = activity_applications.id")
-                .joins("LEFT OUTER JOIN pre_application_desired_activities AS pada ON pada.activity_application_id = activity_applications.id")
-                .where("pada.action IN (:non_new_actions) OR paa.action IN (:non_new_actions) OR ('new' IN (:actions) AND (pada.action = 'new' OR (pada.id ISNULL AND paa.id ISNULL)))", {
-                         actions: val,
-                         non_new_actions: non_new_actions
-                       })
+                .joins(paa_join)
+                .joins(pada_join)
+                .where(action_condition, { actions: val, non_new_actions: non_new_actions })
       elsif prop == "adherent_number"
         query = query.joins(:user).where("users.adherent_number = ?", val)
       elsif prop == "referent_id"
         query = query.where(referent_id: val)
       elsif prop == "name"
-        query = query.joins(:user).where(
-          "translate(trim(users.first_name || ' ' || users.last_name), '-éàçäëïöüâêîôû''', ' eacaeiouaeiou') ILIKE translate(?, '-éàçäëïöüâêîôû''', ' eacaeiouaeiou')", "%#{val}%"
-        )
+        name_search_sql = "translate(trim(users.first_name || ' ' || users.last_name), " \
+                          "'-éàçäëïöüâêîôû''', ' eacaeiouaeiou') ILIKE " \
+                          "translate(?, '-éàçäëïöüâêîôû''', ' eacaeiouaeiou')"
+        query = query.joins(:user).where(name_search_sql, "%#{val}%")
       elsif prop == "mail_sent"
         if val != "all"
           if val == "true"

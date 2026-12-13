@@ -249,7 +249,9 @@ class UsersController < ApplicationController
             .per(params[:pageSize])
 
     if params[:sorted]
-      query = query.order(Arel.sql("(users.first_#{params[:sorted][:id]} || users.last_#{params[:sorted][:id]}) #{params[:sorted][:desc] ? 'desc' : 'asc'}"))
+      sort_field = params[:sorted][:id]
+      sort_direction = params[:sorted][:desc] ? "desc" : "asc"
+      query = query.order(Arel.sql("(users.first_#{sort_field} || users.last_#{sort_field}) #{sort_direction}"))
     end
 
     pages = query.total_pages
@@ -302,7 +304,10 @@ class UsersController < ApplicationController
       { user: u, fml: u.family_link_with(@user, @season),
         attached_to: u.attached_to }
     end
-                                    .sort_by { |d| (-2 * (d[:fml]&.is_to_call || false).to_i) - (d[:fml]&.is_paying_for || false).to_i }
+                                    .sort_by do |d|
+                                      (-2 * (d[:fml]&.is_to_call || false).to_i) -
+                                        (d[:fml]&.is_paying_for || false).to_i
+                                    end
     @users_to_show_in_family_list += attached_account_to_show.map do |u|
       { user: u, fml: nil, attached_to: u.attached_to }
     end
@@ -425,7 +430,10 @@ class UsersController < ApplicationController
 
         absences = absences.where("Date(time_intervals.start) = :year", year: date)
       when "teacher"
-        absences = absences.where("LOWER(teachers.last_name) like '%#{filter[:value].downcase}%' or LOWER(teachers.first_name) like '%#{filter[:value].downcase}%'")
+        term = filter[:value].downcase
+        absences = absences.where(
+          "LOWER(teachers.last_name) like '%#{term}%' or LOWER(teachers.first_name) like '%#{term}%'"
+        )
       when "activity"
         absences = absences.where("LOWER(activity_refs.label) like '%#{filter[:value].downcase}%'")
       when "type"
@@ -619,7 +627,10 @@ class UsersController < ApplicationController
                                         activity: :activity_ref
                                       }
                                     })
-                          .where("date_trunc('month', time_intervals.start) = '#{year}-#{month}-01'::date AND time_intervals.kind IN ('c', 'p', 'o') AND time_intervals.is_validated")
+                          .where(
+                            "date_trunc('month', time_intervals.start) = '#{year}-#{month}-01'::date " \
+                            "AND time_intervals.kind IN ('c', 'p', 'o') AND time_intervals.is_validated"
+                          )
                           .group_by { |ti| ti.start.to_date.to_s }
 
       # separates hours worked in the morning and the ones worked in the afternoon
@@ -690,7 +701,8 @@ class UsersController < ApplicationController
 
     @user ||= User.new
     @errors = params[:errors] || []
-    # Utilisation des erreurs via get = façon plus rapide de faire. => Mieux = appel de la creation via react & message dynamique
+    # Utilisation des erreurs via get = façon plus rapide de faire.
+    # => Mieux = appel de la creation via react & message dynamique
     @errors = nil if !@errors.is_a?(Array) || @errors.empty? || !@errors[0].is_a?(String)
 
     load_new_form_collections
@@ -949,9 +961,10 @@ class UsersController < ApplicationController
                              }
                            }
                          })
+    order_sql = "extract(isodow from time_intervals.start)::text || time_intervals.start::time::text asc"
     @activities = temp_act.where({ activity_ref: { activity_type: nil } })
                           .or(temp_act.where.not({ activity_ref: { activity_type: %w[child cham] } }))
-                          .order(Arel.sql("extract(isodow from time_intervals.start)::text || time_intervals.start::time::text asc"))
+                          .order(Arel.sql(order_sql))
     # order regardless of date in year, just day of week and time
 
     # Both @activities_json and the referenceData.activities used by SelectQuestion's
@@ -969,9 +982,12 @@ class UsersController < ApplicationController
   def evaluate
     @current_user = current_user
     @user = User.find(params[:id])
-    @activity_ref = Activity.joins(activity_ref: { activity_ref_kind: {} }).includes(activity_ref: { activity_ref_kind: {} }).find(params[:activity_id])
+    @activity_ref = Activity.joins(activity_ref: { activity_ref_kind: {} })
+                            .includes(activity_ref: { activity_ref_kind: {} })
+                            .find(params[:activity_id])
     season = Season.from_interval(@activity_ref.time_interval).first
-    @season = season.next.as_json(methods: :previous) # les évaluations des étudiants sont associés à la saison n+1 si l'activity était en saison n
+    # les évaluations des étudiants sont associés à la saison n+1 si l'activity était en saison n
+    @season = season.next.as_json(methods: :previous)
 
     activities = @user
                  .season_teacher_activities(season)
@@ -1267,7 +1283,8 @@ class UsersController < ApplicationController
                           })
   end
 
-  # (pour élèves/admin) page de gestion des inscriptions, affiche les inscriptions actuelles, les réinscription et les demandes d'inscription
+  # (pour élèves/admin) page de gestion des inscriptions, affiche les inscriptions actuelles,
+  # les réinscription et les demandes d'inscription
   def new_application
     @hide_navigation = false
     # @type [User]
@@ -1465,35 +1482,38 @@ class UsersController < ApplicationController
       @user = reference_user
       @pre_application = jsonize_pre_application.call(pre_application_id)
 
-      @current_activity_applications = user.activity_applications.where(season_id: @season.previous).as_json(include: {
-                                                                                                               activity_application_status: {},
-                                                                                                               desired_activities: {
-                                                                                                                 include: {
-                                                                                                                   activity_ref: {
-                                                                                                                     include: {
-                                                                                                                       next_cycles: {
-                                                                                                                         include: {
-                                                                                                                           to: {
-                                                                                                                             methods: %i[is_default_in_kind?]
-                                                                                                                           }
-                                                                                                                         }
-                                                                                                                       }
-                                                                                                                     },
-                                                                                                                     methods: %i[is_default_in_kind?]
-                                                                                                                   },
-                                                                                                                   activity: {
-                                                                                                                     include: {
-                                                                                                                       activity_ref: {
-                                                                                                                         methods: %i[is_default_in_kind?]
-                                                                                                                       },
-                                                                                                                       teacher: {},
-                                                                                                                       room: {},
-                                                                                                                       time_interval: {}
-                                                                                                                     }
-                                                                                                                   }
-                                                                                                                 }
-                                                                                                               }
-                                                                                                             })
+      previous_activity_applications = user.activity_applications.where(season_id: @season.previous)
+      @current_activity_applications = previous_activity_applications.as_json(
+        include: {
+          activity_application_status: {},
+          desired_activities: {
+            include: {
+              activity_ref: {
+                include: {
+                  next_cycles: {
+                    include: {
+                      to: {
+                        methods: %i[is_default_in_kind?]
+                      }
+                    }
+                  }
+                },
+                methods: %i[is_default_in_kind?]
+              },
+              activity: {
+                include: {
+                  activity_ref: {
+                    methods: %i[is_default_in_kind?]
+                  },
+                  teacher: {},
+                  room: {},
+                  time_interval: {}
+                }
+              }
+            }
+          }
+        }
+      )
 
       pre_application_activities = user.pre_applications.find_by(season_id: @season)&.pre_application_activities || []
 
@@ -1505,26 +1525,29 @@ class UsersController < ApplicationController
         end
       end
 
-      user_activities_applications = user.activity_applications.where(season_id: @season).as_json(include: {
-                                                                                                    activity_application_status: {},
-                                                                                                    desired_activities: {
-                                                                                                      include: {
-                                                                                                        activity_ref: {
-                                                                                                          methods: %i[is_default_in_kind?]
-                                                                                                        },
-                                                                                                        activity: {
-                                                                                                          include: {
-                                                                                                            activity_ref: {
-                                                                                                              methods: %i[is_default_in_kind?]
-                                                                                                            },
-                                                                                                            teacher: {},
-                                                                                                            room: {},
-                                                                                                            time_interval: {}
-                                                                                                          }
-                                                                                                        }
-                                                                                                      }
-                                                                                                    }
-                                                                                                  })
+      current_season_applications = user.activity_applications.where(season_id: @season)
+      user_activities_applications = current_season_applications.as_json(
+        include: {
+          activity_application_status: {},
+          desired_activities: {
+            include: {
+              activity_ref: {
+                methods: %i[is_default_in_kind?]
+              },
+              activity: {
+                include: {
+                  activity_ref: {
+                    methods: %i[is_default_in_kind?]
+                  },
+                  teacher: {},
+                  room: {},
+                  time_interval: {}
+                }
+              }
+            }
+          }
+        }
+      )
 
       pre_applications_renew_ids = user.pre_applications.where(season_id: @season)
                                        .map(&:pre_application_activities)
@@ -1641,7 +1664,8 @@ class UsersController < ApplicationController
                              activity_type: ActivityRef.activity_types.except(:cham).keys.append(nil)
                            }
                          )
-                         .pluck("activity_application.user_id", "activities.id") # activity_application au singulier car le where crée un alias avec le nom de la relation
+                         # activity_application au singulier car le where crée un alias avec le nom de la relation
+                         .pluck("activity_application.user_id", "activities.id")
                          .group_by(&:first)
 
     all_pre_app_activities = []
@@ -1662,35 +1686,38 @@ class UsersController < ApplicationController
   end
 
   def get_current_activities_for_user(user)
-    current_activities = user.activity_applications.where(season_id: @season.previous).as_json(include: {
-                                                                                                 activity_application_status: {},
-                                                                                                 desired_activities: {
-                                                                                                   include: {
-                                                                                                     activity_ref: {
-                                                                                                       include: {
-                                                                                                         next_cycles: {
-                                                                                                           include: {
-                                                                                                             to: {
-                                                                                                               methods: %i[is_default_in_kind?]
-                                                                                                             }
-                                                                                                           }
-                                                                                                         }
-                                                                                                       },
-                                                                                                       methods: %i[is_default_in_kind?]
-                                                                                                     },
-                                                                                                     activity: {
-                                                                                                       include: {
-                                                                                                         activity_ref: {
-                                                                                                           methods: %i[is_default_in_kind?]
-                                                                                                         },
-                                                                                                         teacher: {},
-                                                                                                         room: {},
-                                                                                                         time_interval: {}
-                                                                                                       }
-                                                                                                     }
-                                                                                                   }
-                                                                                                 }
-                                                                                               })
+    previous_activity_applications = user.activity_applications.where(season_id: @season.previous)
+    current_activities = previous_activity_applications.as_json(
+      include: {
+        activity_application_status: {},
+        desired_activities: {
+          include: {
+            activity_ref: {
+              include: {
+                next_cycles: {
+                  include: {
+                    to: {
+                      methods: %i[is_default_in_kind?]
+                    }
+                  }
+                }
+              },
+              methods: %i[is_default_in_kind?]
+            },
+            activity: {
+              include: {
+                activity_ref: {
+                  methods: %i[is_default_in_kind?]
+                },
+                teacher: {},
+                room: {},
+                time_interval: {}
+              }
+            }
+          }
+        }
+      }
+    )
 
     pre_application_activities = user.pre_applications.find_by(season_id: @season)&.pre_application_activities || []
 
@@ -1715,26 +1742,29 @@ class UsersController < ApplicationController
                          .select { |paa| %w[renew pursue_childhood].include?(paa["action"]) }
     end
 
-    user_activities_applications = user.activity_applications.where(season_id: @season).as_json(include: {
-                                                                                                  activity_application_status: {},
-                                                                                                  desired_activities: {
-                                                                                                    include: {
-                                                                                                      activity_ref: {
-                                                                                                        methods: %i[is_default_in_kind?]
-                                                                                                      },
-                                                                                                      activity: {
-                                                                                                        include: {
-                                                                                                          activity_ref: {
-                                                                                                            methods: %i[is_default_in_kind?]
-                                                                                                          },
-                                                                                                          teacher: {},
-                                                                                                          room: {},
-                                                                                                          time_interval: {}
-                                                                                                        }
-                                                                                                      }
-                                                                                                    }
-                                                                                                  }
-                                                                                                })
+    current_season_applications = user.activity_applications.where(season_id: @season)
+    user_activities_applications = current_season_applications.as_json(
+      include: {
+        activity_application_status: {},
+        desired_activities: {
+          include: {
+            activity_ref: {
+              methods: %i[is_default_in_kind?]
+            },
+            activity: {
+              include: {
+                activity_ref: {
+                  methods: %i[is_default_in_kind?]
+                },
+                teacher: {},
+                room: {},
+                time_interval: {}
+              }
+            }
+          }
+        }
+      }
+    )
 
     pre_applications_renew_ids = user.pre_applications.where(season_id: @season)
                                      .map(&:pre_application_activities)
