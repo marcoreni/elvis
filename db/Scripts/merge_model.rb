@@ -11,7 +11,8 @@ classes_to_exclude = [TeachersActivity]
 
 objects = class_to_use.associations_that_reference_me
                       .filter { |reflection| reflection.active_record != class_to_use } # on ignore les auto références
-                      .filter { |reflection| !reflection.through_reflection? } # on ignore les associations qui sont faite via une autre association
+                      # on ignore les associations qui sont faite via une autre association
+                      .filter { |reflection| !reflection.through_reflection? }
                       .filter { |reflection| !reflection.foreign_key.include?("_csv") }
 
 un = class_to_use.find id_to_delete

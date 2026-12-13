@@ -3,7 +3,8 @@
 Season.find(5) # cela correspond à la saison 2020-2022 sur la prod, à changer si besoin
 
 vendredi15 = DateTime.parse "2021-10-15" # changer ces deux date pour les autres vacance si besoin
-samedi16 = DateTime.parse "2021-10-16T23:59" # mettre 23h59 car sinon ce n'est que les cours entre vendredi minuit et samedi minuit qui seront sélectionnés
+# mettre 23h59 car sinon ce n'est que les cours entre vendredi minuit et samedi minuit qui seront sélectionnés
+samedi16 = DateTime.parse "2021-10-16T23:59"
 
 activities = ActivityInstance.joins(:time_interval).where({ time_intervals: { start: (vendredi15..samedi16) } })
 
