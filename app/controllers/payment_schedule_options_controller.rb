@@ -2,7 +2,7 @@
 
 class PaymentScheduleOptionsController < ApplicationController
   before_action :set_current_user
-  before_action :get_all_payment_schedule_option_indexes
+  before_action :payment_schedule_option_indexes
   before_action -> { @pricing_categories = PricingCategory.all }, only: %i[new edit]
 
   def index
@@ -104,7 +104,7 @@ class PaymentScheduleOptionsController < ApplicationController
     doc_to_move_up = PaymentScheduleOptions.find(params[:id])
     return if doc_to_move_up.index == PaymentScheduleOptions.minimum(:index)
 
-    move_up_index = find_nearest_smaller_number(get_all_payment_schedule_option_indexes, doc_to_move_up.index)
+    move_up_index = find_nearest_smaller_number(payment_schedule_option_indexes, doc_to_move_up.index)
     doc_to_move_down = PaymentScheduleOptions.find_by(index: move_up_index)
 
     doc_to_move_down.index = doc_to_move_up.index
@@ -120,7 +120,7 @@ class PaymentScheduleOptionsController < ApplicationController
     doc_to_move_down = PaymentScheduleOptions.find(params[:id])
     return if doc_to_move_down.index == PaymentScheduleOptions.maximum(:index)
 
-    move_down_index = find_nearest_greater_number(get_all_payment_schedule_option_indexes, doc_to_move_down.index)
+    move_down_index = find_nearest_greater_number(payment_schedule_option_indexes, doc_to_move_down.index)
     doc_to_move_up = PaymentScheduleOptions.find_by(index: move_down_index)
 
     doc_to_move_up.index = doc_to_move_down.index
@@ -134,7 +134,7 @@ class PaymentScheduleOptionsController < ApplicationController
 
   private
 
-  def get_all_payment_schedule_option_indexes
+  def payment_schedule_option_indexes
     PaymentScheduleOptions.all.pluck(:index)
   end
 

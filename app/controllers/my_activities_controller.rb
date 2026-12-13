@@ -258,7 +258,7 @@ class MyActivitiesController < ApplicationController
     end
   end
 
-  def get_upcoming_activities_for_user_by_month
+  def upcoming_activities_for_user_by_month
     user = User.find(params[:user_id])
     upcoming_activities_this_month = []
     date = DateTime.now

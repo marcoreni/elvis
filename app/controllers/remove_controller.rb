@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class RemoveController < ApplicationController
-  before_action :get_object
+  before_action :load_object
 
   def destroy
     authorize! :destroy, @object
@@ -94,6 +94,9 @@ class RemoveController < ApplicationController
     }
   end
 
+  # rubocop:disable Naming/AccessorMethodName -- Rails controller action (config/routes.rb's
+  # "/references/:classname/:id"), and the name is documented/relied on directly by
+  # spec/controllers/remove_controller_display_class_name_spec.rb; not a plain Ruby reader.
   def get_references
     references = @object.objects_that_reference_me
                         .filter { |ref| !@destroy_params[:auto_deletable_references].include?(ref.class) }
@@ -107,10 +110,11 @@ class RemoveController < ApplicationController
       }
     end
   end
+  # rubocop:enable Naming/AccessorMethodName
 
   private
 
-  def get_object
+  def load_object
     # @type [Class<ApplicationRecord>]
     @classname = params[:classname].camelcase.constantize
 
