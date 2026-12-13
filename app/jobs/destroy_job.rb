@@ -53,9 +53,10 @@ class DestroyJob < ApplicationJob
         end
       end
 
-      # ===================================================================================================================
-      # | On supprime les dépendances sélectionnées non supprimables automatiquement mais qui peuvent l'être manuellement |
-      # ===================================================================================================================
+      # =====================================================================================
+      # | On supprime les dépendances sélectionnées non supprimables automatiquement mais   |
+      # | qui peuvent l'être manuellement                                                   |
+      # =====================================================================================
       if @selected_dep_to_destroy.any?
         tmp.each do |ref|
           next unless @selected_dep_to_destroy.include?(ref.class) && ref.undeletable_instruction(@object)[:possible]
@@ -171,7 +172,10 @@ class DestroyJob < ApplicationJob
 
   # catch all other errors with généric message
   rescue StandardError => e
-    Rails.logger.error("Une erreur est survenue lors de la suppression de l'objet. #{e.message}\n#{(e.backtrace || []).join("\n")}")
+    Rails.logger.error(
+      "Une erreur est survenue lors de la suppression de l'objet. " \
+      "#{e.message}\n#{(e.backtrace || []).join("\n")}"
+    )
 
     data = {
       success: false,
@@ -194,7 +198,8 @@ class DestroyJob < ApplicationJob
     # @type [Class<ApplicationRecord>]
     @classname = params[:classname].camelcase.constantize
 
-    # @type [{ auto_deletable_references: Array<Class<ApplicationRecord>>, undeletable_message: String, deletable_message: String, success_message: String }]
+    # @type [{ auto_deletable_references: Array<Class<ApplicationRecord>>, undeletable_message: String,
+    #   deletable_message: String, success_message: String }]
     @destroy_params = @classname.destroy_params
 
     # @type [ApplicationRecord]
@@ -204,7 +209,10 @@ class DestroyJob < ApplicationJob
       # @type [Array<Class<ApplicationRecord>>]
       @selected_dep_to_destroy = (params[:selected_dep_to_destroy] || []).map(&:constantize)
     rescue StandardError => e
-      Rails.logger.error("Une erreur est survenue lors de la récupération des dépendances sélectionnées. #{e.message}\n#{(e.backtrace || []).join("\n")}")
+      Rails.logger.error(
+        "Une erreur est survenue lors de la récupération des dépendances sélectionnées. " \
+        "#{e.message}\n#{(e.backtrace || []).join("\n")}"
+      )
       @selected_dep_to_destroy = []
     end
   end

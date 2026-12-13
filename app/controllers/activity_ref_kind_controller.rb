@@ -69,7 +69,10 @@ class ActivityRefKindController < ApplicationController
 
         respond_to do |format|
           format.json do
-            render json: { message: t("controllers.activity_ref_kind.destroy.linked_activities"), activities: activities_ref },
+            render json: {
+                     message: t("controllers.activity_ref_kind.destroy.linked_activities"),
+                     activities: activities_ref
+                   },
                    status: :internal_server_error
           end
         end

@@ -175,7 +175,12 @@ class PaymentsController < ApplicationController
           @season = Season.current
         end
 
-        due_payment_ids = (params[:payer_id].present? ? @schedules.dig(@season.id, params[:payer_id].to_i) : @schedules[@season.id]&.values&.first)&.fetch(
+        due_payments_source = if params[:payer_id].present?
+                                @schedules.dig(@season.id, params[:payer_id].to_i)
+                              else
+                                @schedules[@season.id]&.values&.first
+                              end
+        due_payment_ids = due_payments_source&.fetch(
           "due_payments", []
         )&.map do |d|
           d["id"]
@@ -528,11 +533,14 @@ class PaymentsController < ApplicationController
         query = query.joins(due_payment: { payment_schedule: :user })
                      .where("users.first_name ILIKE '%#{val}%' or users.last_name ILIKE '%#{val}%'")
       elsif prop == "users.adherent_number"
-        query = query.joins("LEFT OUTER JOIN family_member_users fmuInv ON fmuInv.member_id = users.id AND fmuInv.season_id = payment_schedules.season_id
-                            LEFT OUTER JOIN family_member_users fmu ON fmu.user_id = users.id AND fmuInv.season_id = payment_schedules.season_id
+        query = query.joins("LEFT OUTER JOIN family_member_users fmuInv ON fmuInv.member_id = users.id
+                            AND fmuInv.season_id = payment_schedules.season_id
+                            LEFT OUTER JOIN family_member_users fmu ON fmu.user_id = users.id
+                            AND fmuInv.season_id = payment_schedules.season_id
                             LEFT OUTER JOIN users u3 ON fmuInv.user_id = u3.id
                             LEFT OUTER JOIN users u2 ON fmu.member_id = u2.id")
-                     .where("fmu.is_paying_for or fmuInv.is_paying_for or users.adherent_number::TEXT ILIKE '%#{val}%'") # users.adherent_number is check twice, to take into account users whose family is nil
+                     # users.adherent_number is check twice, to take into account users whose family is nil
+                     .where("fmu.is_paying_for or fmuInv.is_paying_for or users.adherent_number::TEXT ILIKE '%#{val}%'")
                      .where("u2.adherent_number::TEXT ILIKE '%#{val}%' or u3.adherent_number::TEXT ILIKE '%#{val}%'
                       or users.adherent_number::TEXT ILIKE '%#{val}%'")
       elsif prop == "reference_date"
@@ -855,7 +863,8 @@ class PaymentsController < ApplicationController
   def send_reglement_mail
     if params[:targets].length == 1
       payment = Payment.find(params[:targets][0])
-      if !payment.nil? && (payment.payment_status_id == PaymentStatus::UNPAID_ID) && (payment.cashing_date.nil? || payment.cashing_date <= DateTime.now)
+      if !payment.nil? && (payment.payment_status_id == PaymentStatus::UNPAID_ID) &&
+         (payment.cashing_date.nil? || payment.cashing_date <= DateTime.now)
         ReglementReminderMailer.send_reglement_reminder(payment.user, [payment]).deliver_later
       end
     else
@@ -929,15 +938,18 @@ class PaymentsController < ApplicationController
 
       # verify if exist a due_payment for the user
       why_payers_added = {}
-      tmp_payers = tmp_fm
-                   .filter { |fm| fm.is_paying_for || fm.member.payment_schedules.find_by(season_id: s.id)&.due_payments&.any? }
-                   .map do |fm|
-        # add an atribute to get the payer adding decision (added because is_paying or added because of a payment schedule)
+      filtered_fm = tmp_fm.filter do |fm|
+        fm.is_paying_for ||
+          fm.member.payment_schedules.find_by(season_id: s.id)&.due_payments&.any?
+      end
+      tmp_payers = filtered_fm.map do |fm|
+        # add an atribute to get the payer adding decision
+        # (added because is_paying or added because of a payment schedule)
         why_payers_added[fm.member_id] = fm.is_paying_for
 
         fm.member
       end
-                     .compact
+                               .compact
 
       # Also add the user to tmp_payers if they are paying or have due payments for the season
       if user.is_paying || user.payment_schedules.find_by(season_id: s.id)&.due_payments&.any?
@@ -1021,7 +1033,8 @@ class PaymentsController < ApplicationController
   end
 
   def generate_data_for_payment_summary_table(season_id)
-    # ce code est une stricte retranscription en Ruby de la fonction generateDataForPaymentSummaryTable() (userPayments/PaymentsManagement.js)
+    # ce code est une stricte retranscription en Ruby de la fonction
+    # generateDataForPaymentSummaryTable() (userPayments/PaymentsManagement.js)
     data = []
     desired = @desired_activities[season_id.to_s]
     season_activities = @activities_json.select { |act| desired.select { |d| d["activity_id"] == act["activity_id"] } }
@@ -1055,7 +1068,8 @@ class PaymentsController < ApplicationController
         amount = 0
 
         if activity_ref_pricing&.price
-          amount = ((activity_ref_pricing.price / activity_nb_lessons) * (des["prorata"] || activity_nb_lessons)).round(2)
+          amount = ((activity_ref_pricing.price / activity_nb_lessons) *
+                    (des["prorata"] || activity_nb_lessons)).round(2)
         end
 
         data.push({
@@ -1170,7 +1184,8 @@ class PaymentsController < ApplicationController
 
     if Adhesion.enabled
       # users = season_activities.map { |a| a["user"] }
-      # adhesion_objects = users.map { |u| u["adhesions"] }.flatten.filter { |a| a["season_id"] == season_id }.uniq { |a| a["id"] }
+      # adhesion_objects = users.map { |u| u["adhesions"] }.flatten
+      #   .filter { |a| a["season_id"] == season_id }.uniq { |a| a["id"] }
 
       @adhesions.each do |adhesion|
         next unless adhesion["season_id"] == season_id

@@ -227,7 +227,8 @@ module Elvis
 
       include Rails.application.routes.url_helpers
 
-      # @param [Proc<Hash>] route_params executed to get routes params. Block is executed with instance_eval in PluginManager by default, otherwise in object in url method params
+      # @param [Proc<Hash>] route_params executed to get routes params. Block is executed with
+      #   instance_eval in PluginManager by default, otherwise in object in url method params
       def initialize(name, controller, action, options = {}, &route_params)
         if options[:if] && !options[:if].respond_to?(:call)
           raise ArgumentError, "Invalid option :if for menu item '#{name}'"

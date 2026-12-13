@@ -35,12 +35,16 @@ class RoomsController < ApplicationController
   # **Paramètres**
   # - start : le début du créneau sur lequel vérifier les disponibilités
   # - end : la fin du créneau sur lequel vérifier les disponibilités
-  # - recurrence (optionnel) : 1 pour vérifier la disponibilité toutes les semaines ; 0 ou absent si on ne veut vérifier les disponibilités que sur le créneau spécifié
-  # - from_date (optionnel) : date de début pour la récurrence ; absent si on ne veut vérifier les disponibilités que sur le créneau spécifié
-  # - to_date (optionnel) : date de fin pour la récurrence ; absent si on ne veut vérifier les disponibilités que sur le créneau spécifié
+  # - recurrence (optionnel) : 1 pour vérifier la disponibilité toutes les semaines ; 0 ou absent
+  #   si on ne veut vérifier les disponibilités que sur le créneau spécifié
+  # - from_date (optionnel) : date de début pour la récurrence ; absent si on ne veut vérifier
+  #   les disponibilités que sur le créneau spécifié
+  # - to_date (optionnel) : date de fin pour la récurrence ; absent si on ne veut vérifier
+  #   les disponibilités que sur le créneau spécifié
   # **Retourne**
   # - un JSON avec les objets Room correspondant aux salles et enrichi avec une propriété "has_overlap"
-  # - la propriété "has_overlap" vaut false si la salle est disponible ; sinon, elle contient le 1er créneau où la salle n'est pas disponible
+  # - la propriété "has_overlap" vaut false si la salle est disponible ; sinon, elle contient
+  #   le 1er créneau où la salle n'est pas disponible
   def index_with_overlap
     @current_user = current_user
     authorize! :manage, @current_user.is_admin

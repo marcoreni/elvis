@@ -47,7 +47,9 @@ module Activities
           application = applications[s.id]
           lesson_time = @time_intervals[activity_id].start
 
-          is_inactive = application.nil? || (!application.stopped_at.nil? && application.stopped_at <= lesson_time) || (application.begin_at > lesson_time)
+          is_inactive = application.nil? ||
+                        (!application.stopped_at.nil? && application.stopped_at <= lesson_time) ||
+                        (application.begin_at > lesson_time)
 
           is_inactive
         end.as_json(level_includes)

@@ -11,10 +11,12 @@ class ActivityTiCorrectorJob < ApplicationJob
       activities_without_ti.find_in_batches(batch_size: 1000) do |activities|
         puts_s << "Processing batch of #{activities.size} activities"
         activities.each do |activity|
-          first_activity_instance = activity.activity_instances.joins(:time_interval).order("time_intervals.start").first
+          first_activity_instance = activity.activity_instances.joins(:time_interval)
+                                            .order("time_intervals.start").first
           next unless first_activity_instance.present?
 
-          puts_s << "Activity #{activity.id} has no time_interval, setting it from #{activity.time_interval_id} to #{first_activity_instance.time_interval_id}"
+          puts_s << "Activity #{activity.id} has no time_interval, setting it from " \
+                    "#{activity.time_interval_id} to #{first_activity_instance.time_interval_id}"
 
           activity.time_interval_id = first_activity_instance.time_interval_id
 

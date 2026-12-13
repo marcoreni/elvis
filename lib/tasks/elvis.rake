@@ -25,7 +25,8 @@ namespace :elvis do
       Attachment.prune
     end
 
-    desc "Moves attachments stored at the root of the file directory (ie. created before Redmine 2.3) to their subdirectories"
+    desc "Moves attachments stored at the root of the file directory (ie. created before " \
+         "Redmine 2.3) to their subdirectories"
     task move_to_subdirectories: :environment do
       Attachment.move_from_root_to_target_directory
     end
@@ -44,7 +45,8 @@ namespace :elvis do
   end
 
   namespace :users do
-    desc "Removes registered users that have not been activated after a number of days. Use DAYS to set the number of days, defaults to 30 days."
+    desc "Removes registered users that have not been activated after a number of days. " \
+         "Use DAYS to set the number of days, defaults to 30 days."
     task prune: :environment do
       days = 30
       env_days = ENV.fetch("DAYS", nil)
@@ -82,7 +84,10 @@ namespace :elvis do
         if nb_lines > max_nb_lines
           logger.info "Cleaning #{table} table"
 
-          ActiveRecord::Base.connection.execute("DELETE FROM #{table} WHERE id IN (SELECT id FROM #{table} ORDER BY id ASC LIMIT #{nb_lines - max_nb_lines})")
+          ActiveRecord::Base.connection.execute(
+            "DELETE FROM #{table} WHERE id IN (SELECT id FROM #{table} " \
+            "ORDER BY id ASC LIMIT #{nb_lines - max_nb_lines})"
+          )
         else
           logger.info "No cleaning needed for #{table} table"
         end

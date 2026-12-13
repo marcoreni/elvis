@@ -147,7 +147,8 @@ class Plugin < ApplicationRecord
     )
 
     if parent_menu.nil?
-      # Elvis::MenuManager.add_menu_item menu, plugin_menu_item if Elvis::MenuManager.find_item_by_name(menu, plugin).present?
+      # Elvis::MenuManager.add_menu_item menu, plugin_menu_item if
+      #   Elvis::MenuManager.find_item_by_name(menu, plugin).present?
       Elvis::MenuManager.add_menu_item menu, plugin_menu_item
     else
       parent_menu.add plugin_menu_item unless parent_menu.children.include?(plugin_menu_item)

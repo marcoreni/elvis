@@ -25,7 +25,9 @@ module ActivityApplications
         desired_activity = DesiredActivity.includes({
                                                       activity_application: {
                                                         season: {},
-                                                        desired_activities: { activity: { activity_ref: [:activity_ref_kind] } },
+                                                        desired_activities: {
+                                                          activity: { activity_ref: [:activity_ref_kind] }
+                                                        },
                                                         user: [:levels, { planning: :time_intervals }]
                                                       },
                                                       options: {},
@@ -50,7 +52,8 @@ module ActivityApplications
         matches.map do |activity|
           from_date = application.stopped_at ? Time.zone.now : application.begin_at
 
-          Elvis::CacheUtils.cache_block_if_enabled("format_for_suggestion_u:#{application.user_id}_a:#{activity.id}_fd:#{from_date.to_date}") do
+          cache_key = "format_for_suggestion_u:#{application.user_id}_a:#{activity.id}_fd:#{from_date.to_date}"
+          Elvis::CacheUtils.cache_block_if_enabled(cache_key) do
             Utils.format_for_suggestion(application.user, activity, from_date)
           end
         end
@@ -124,7 +127,8 @@ module ActivityApplications
       end
 
       # On récupère les disponibilités renseignées par l'utilisateur et on fusionne ceux qui sont adjacents
-      # NB : pour les activités qui proposent des créneaux, les intervalles sont renvoyés ordonnés par préférence (le préféré d'abord)
+      # NB : pour les activités qui proposent des créneaux, les intervalles sont renvoyés
+      # ordonnés par préférence (le préféré d'abord)
       availability_intervals = TimeInterval.merge_sticked application.availabilities(include_validated: true)
 
       unless skip_intervals_matching

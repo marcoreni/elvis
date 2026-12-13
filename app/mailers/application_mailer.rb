@@ -20,9 +20,12 @@ class ApplicationMailer < LayoutMailer
 
     application = ActivityApplication.find(activity_application_id)
 
-    @application = LiquidDrops::ApplicationDrop.new(application.as_json(include: {
-                                                                          desired_activities: { activity_ref: {} }, user: {}, season: {}
-                                                                        }))
+    @application = LiquidDrops::ApplicationDrop.new(application.as_json(
+                                                      include: {
+                                                        desired_activities: { activity_ref: {} },
+                                                        user: {}, season: {}
+                                                      }
+                                                    ))
 
     @activity_refs = application
                      .desired_activities
@@ -36,7 +39,11 @@ class ApplicationMailer < LayoutMailer
     @user = application.user
 
     name = School.first.name
-    subject = name.nil? ? t("application_mailer.notify_new_application.subject_no_school") : default_i18n_subject(name: name)
+    subject = if name.nil?
+                t("application_mailer.notify_new_application.subject_no_school")
+              else
+                default_i18n_subject(name: name)
+              end
     mail(to: @user.email, subject: subject)
   end
 

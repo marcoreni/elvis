@@ -52,10 +52,9 @@ class PlanningController < ApplicationController
     @rooms = Room.includes(:activity_refs).for_user_activities(planning.user).as_json(include: [:activity_refs])
     room_refs = Room.includes(:location).all
     @room_refs = ActiveModelSerializers::SerializableResource.new(room_refs, each_serializer: RoomSerializer)
-    @teachers = User.teachers.order(:last_name, :first_name).includes(:teachers_activity_refs,
-                                                                      :planning).as_json(include: %i[
-                                                                                           teachers_activity_refs planning
-                                                                                         ])
+    @teachers = User.teachers.order(:last_name, :first_name)
+                    .includes(:teachers_activity_refs, :planning)
+                    .as_json(include: %i[teachers_activity_refs planning])
     @users_for_navigation = @teachers
 
     # ouid = origin user id
@@ -203,10 +202,9 @@ class PlanningController < ApplicationController
     @rooms = Room.includes(:activity_refs).for_user_activities(planning.user).as_json(include: [:activity_refs])
     room_refs = Room.includes(:location).all
     @room_refs = ActiveModelSerializers::SerializableResource.new(room_refs, each_serializer: RoomSerializer)
-    @teachers = User.teachers.order(:last_name, :first_name).includes(:teachers_activity_refs,
-                                                                      :planning).as_json(include: %i[
-                                                                                           teachers_activity_refs planning
-                                                                                         ])
+    @teachers = User.teachers.order(:last_name, :first_name)
+                    .includes(:teachers_activity_refs, :planning)
+                    .as_json(include: %i[teachers_activity_refs planning])
     @levels = EvaluationLevelRef.all
     @locations = Location.all.as_json
     @show_activity_code = Parameter.get_value("planning.card.show_activity_code", default: false)
@@ -245,18 +243,30 @@ class PlanningController < ApplicationController
                             }
                           })
                 .joins("LEFT OUTER JOIN activity_instances ON activity_instances.time_interval_id = time_intervals.id")
-                .where("NOT time_intervals.is_validated OR time_intervals.kind = 'e' OR activity_instances.id IS NOT NULL") # If the interval is validated it must have an activity_instance
-                .where("date_trunc(:granularity, time_intervals.start AT TIME ZONE 'Europe/Paris') = date_trunc(:granularity, :date::date AT TIME ZONE 'Europe/Paris')", {
-                         granularity: params[:granularity],
-                         date: params[:date]
-                       })
+                # If the interval is validated it must have an activity_instance
+                .where(
+                  "NOT time_intervals.is_validated OR time_intervals.kind = 'e' OR " \
+                  "activity_instances.id IS NOT NULL"
+                )
+                .where(
+                  "date_trunc(:granularity, time_intervals.start AT TIME ZONE 'Europe/Paris') = " \
+                  "date_trunc(:granularity, :date::date AT TIME ZONE 'Europe/Paris')",
+                  {
+                    granularity: params[:granularity],
+                    date: params[:date]
+                  }
+                )
 
     intervals = intervals.uniq
 
-    holidays = Holiday.where("date_trunc(:granularity, date AT TIME ZONE 'Europe/Paris') = date_trunc(:granularity, :target_date::date AT TIME ZONE 'Europe/Paris')", {
-                               granularity: params[:granularity],
-                               target_date: params[:date]
-                             })
+    holidays = Holiday.where(
+      "date_trunc(:granularity, date AT TIME ZONE 'Europe/Paris') = " \
+      "date_trunc(:granularity, :target_date::date AT TIME ZONE 'Europe/Paris')",
+      {
+        granularity: params[:granularity],
+        target_date: params[:date]
+      }
+    )
 
     @intervals = intervals.as_json(include: TimeInterval.planning_include_tree)
 
@@ -285,17 +295,26 @@ class PlanningController < ApplicationController
     )
                                          .joins(:time_interval)
                                          .where(room: @room)
-                                         .where("date_trunc(:granularity, time_intervals.start AT TIME ZONE 'Europe/Paris') = date_trunc(:granularity, :date::date AT TIME ZONE 'Europe/Paris')", {
-                                                  granularity: params[:granularity],
-                                                  date: params[:date]
-                                                })
+                                         .where(
+                                           "date_trunc(:granularity, time_intervals.start " \
+                                           "AT TIME ZONE 'Europe/Paris') = " \
+                                           "date_trunc(:granularity, :date::date AT TIME ZONE 'Europe/Paris')",
+                                           {
+                                             granularity: params[:granularity],
+                                             date: params[:date]
+                                           }
+                                         )
 
     intervals = activity_instances.map(&:time_interval).compact
 
-    holidays = Holiday.where("date_trunc(:granularity, date AT TIME ZONE 'Europe/Paris') = date_trunc(:granularity, :target_date::date AT TIME ZONE 'Europe/Paris')", {
-                               granularity: params[:granularity],
-                               target_date: params[:date]
-                             })
+    holidays = Holiday.where(
+      "date_trunc(:granularity, date AT TIME ZONE 'Europe/Paris') = " \
+      "date_trunc(:granularity, :target_date::date AT TIME ZONE 'Europe/Paris')",
+      {
+        granularity: params[:granularity],
+        target_date: params[:date]
+      }
+    )
 
     @intervals = intervals.as_json include: {
       activity_instance: {
@@ -385,10 +404,9 @@ class PlanningController < ApplicationController
     @locations = Location.all.as_json
     @activity_refs = ActivityRef.all
     @evaluation_level_refs = EvaluationLevelRef.all
-    @teachers = User.teachers.order(:last_name, :first_name).includes(:teachers_activity_refs,
-                                                                      :planning).as_json(include: %i[
-                                                                                           teachers_activity_refs planning
-                                                                                         ])
+    @teachers = User.teachers.order(:last_name, :first_name)
+                    .includes(:teachers_activity_refs, :planning)
+                    .as_json(include: %i[teachers_activity_refs planning])
 
     day = DateTime.now.to_date
 
@@ -410,10 +428,9 @@ class PlanningController < ApplicationController
     @locations = Location.all.as_json
     @activity_refs = ActivityRef.all
     @show_activity_code = Parameter.get_value("planning.card.show_activity_code", default: false)
-    @teachers = User.teachers.order(:last_name, :first_name).includes(:teachers_activity_refs,
-                                                                      :planning).as_json(include: %i[
-                                                                                           teachers_activity_refs planning
-                                                                                         ])
+    @teachers = User.teachers.order(:last_name, :first_name)
+                    .includes(:teachers_activity_refs, :planning)
+                    .as_json(include: %i[teachers_activity_refs planning])
 
     @season = Season.current.as_json({ include: [:holidays] })
     @next_season = Season.next.as_json({ include: [:holidays] })
@@ -482,7 +499,8 @@ class PlanningController < ApplicationController
                                                                users: {
                                                                  include: {
                                                                    levels: { include: [:evaluation_level_ref] }
-                                                                   # :activity_application => { :include => {:desired_activities => {:include => [:user]}} }
+                                                                   # :activity_application => { :include =>
+                                                                   #   {:desired_activities => {:include => [:user]}} }
                                                                  }
                                                                },
                                                                location: {}
@@ -543,7 +561,11 @@ class PlanningController < ApplicationController
     planning = Planning.find_by(id: params[:id])
     save_defaults_to_planning = planning && params[:save_defaults_to_planning].to_s.downcase == "true"
     school = School.first
-    season = params[:season_id].present? ? Season.find(params[:season_id]) : Season.current_apps_season || Season.current
+    season = if params[:season_id].present?
+               Season.find(params[:season_id])
+             else
+               Season.current_apps_season || Season.current
+             end
 
     existing_intervals = planning&.time_intervals&.where({ start: (season.start..season.end), kind: "p" }) || []
 
@@ -562,10 +584,14 @@ class PlanningController < ApplicationController
             &.time_intervals
             &.where("kind = 'p'")
             &.where("EXTRACT(YEAR FROM start) = :year", year: season.start.year)
-            &.where("date_trunc(:granularity, time_intervals.start AT TIME ZONE 'Europe/Paris') = date_trunc(:granularity, :date::date AT TIME ZONE 'Europe/Paris')", {
-                      granularity: "week",
-                      date: season.start.to_s
-                    })
+            &.where(
+              "date_trunc(:granularity, time_intervals.start AT TIME ZONE 'Europe/Paris') = " \
+              "date_trunc(:granularity, :date::date AT TIME ZONE 'Europe/Paris')",
+              {
+                granularity: "week",
+                date: season.start.to_s
+              }
+            )
             .to_a
     school_has_default = default_intervals.any?
 
@@ -693,9 +719,10 @@ class PlanningController < ApplicationController
       next unless user.students.any?
 
       user.planning.time_slots.each do |slot|
-        if !slot.time_interval.activity.nil? && user.students.joins(:activity).where("activities.time_interval_id": slot.time_interval_id).none?
-          students.push user
-        end
+        has_incoherent_activity = !slot.time_interval.activity.nil? &&
+                                  user.students.joins(:activity)
+                                      .where("activities.time_interval_id": slot.time_interval_id).none?
+        students.push user if has_incoherent_activity
       end
     end
 
@@ -710,9 +737,10 @@ class PlanningController < ApplicationController
       next unless user.students.any?
 
       user.planning.time_slots.each do |slot|
-        if !slot.time_interval.activity.nil? && user.students.joins(:activity).where("activities.time_interval_id": slot.time_interval_id).none?
-          slot.destroy!
-        end
+        has_incoherent_activity = !slot.time_interval.activity.nil? &&
+                                  user.students.joins(:activity)
+                                      .where("activities.time_interval_id": slot.time_interval_id).none?
+        slot.destroy! if has_incoherent_activity
       end
     end
   end

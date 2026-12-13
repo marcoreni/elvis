@@ -79,7 +79,10 @@ class AdhesionController < ApplicationController
       if filter[:id] == "users.adherent_number" && filter[:value].match?(/\d+/)
         adhesions = adhesions.where("users.adherent_number = #{Integer(params[:filtered][0][:value], 10)}")
       elsif filter[:id] == "validity_end_date" && filter[:value]
-        adhesions = adhesions.where("extract(days from adhesions.validity_end_date - now()) > 0 AND extract(days from adhesions.validity_end_date - now()) < 30")
+        adhesions = adhesions.where(
+          "extract(days from adhesions.validity_end_date - now()) > 0 AND " \
+          "extract(days from adhesions.validity_end_date - now()) < 30"
+        )
       elsif ["users.first_name", "users.last_name"].include?(filter[:id])
         adhesions = adhesions.where("LOWER(#{params[:filtered][0][:id]}) LIKE ?",
                                     "#{params[:filtered][0][:value].downcase}%")

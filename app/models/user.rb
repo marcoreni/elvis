@@ -186,13 +186,16 @@ class User < ApplicationRecord
   end
 
   # Récupère les paramètres de suppression
-  # @return [{ auto_deletable_references: Array<Class<ApplicationRecord>>, undeletable_message: String, deletable_message: String, success_message: String }]
+  # @return [{ auto_deletable_references: Array<Class<ApplicationRecord>>,
+  #   undeletable_message: String, deletable_message: String, success_message: String }]
   def self.destroy_params
     base_params = ApplicationRecord.destroy_params
 
     base_params.merge({
-                        auto_deletable_references: [FamilyMemberUser, UserAddress, Adhesion, Planning, Student, Level,
-                                                    NewStudentLevelQuestionnaire, PreApplication, ConsentDocumentUser, PayerPaymentTerms],
+                        auto_deletable_references: [
+                          FamilyMemberUser, UserAddress, Adhesion, Planning, Student, Level,
+                          NewStudentLevelQuestionnaire, PreApplication, ConsentDocumentUser, PayerPaymentTerms
+                        ],
                         undeletable_message: I18n.t("models.user.destroy_params.undeletable_message"),
                         success_message: success_message
                       })
@@ -248,8 +251,10 @@ class User < ApplicationRecord
       where(conditions).where(["lower(email) = :value OR adherent_number::varchar(255) = :value",
                                { value: login.downcase }]).first
     else
-      where(birthday: conditions["birthday"]).ci_find(:first_name, conditions["first_name"]).ci_find(:last_name,
-                                                                                                     conditions["last_name"]).first
+      where(birthday: conditions["birthday"])
+        .ci_find(:first_name, conditions["first_name"])
+        .ci_find(:last_name, conditions["last_name"])
+        .first
     end
   end
 

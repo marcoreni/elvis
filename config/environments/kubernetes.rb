@@ -132,7 +132,8 @@ Rails.application.configure do
 
   if ENV["STORAGE_ACCOUNT"].nil?
     # by default use amazon or azure services. amazon by default and azure if AZURE_STORAGE_ACCOUNT is set
-    config.active_storage.service = ENV["AZURE_STORAGE_ACCOUNT"].nil? ? :amazon : :azure # for compatibility with existing apps, to remove where not needed
+    # for compatibility with existing apps, to remove where not needed
+    config.active_storage.service = ENV["AZURE_STORAGE_ACCOUNT"].nil? ? :amazon : :azure
   else
     config.active_storage.service = ENV["STORAGE_ACCOUNT"].to_sym
   end

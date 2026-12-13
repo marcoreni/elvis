@@ -22,7 +22,8 @@ module Abilities
       end
 
       def is_activity_application_concern_any_activity_ref?(activity_application, user_activity_ref_ids)
-        desired_activity_activity_ref_ids = Elvis::CacheUtils.cache_block_if_enabled("desired_activity_activity_ref_ids_#{activity_application.id}") do
+        cache_key = "desired_activity_activity_ref_ids_#{activity_application.id}"
+        desired_activity_activity_ref_ids = Elvis::CacheUtils.cache_block_if_enabled(cache_key) do
           activity_application.desired_activities.pluck(:activity_ref_id)
         end
 

@@ -8,7 +8,11 @@ class DeviseMailer < Devise::Mailer
 
     mail.from ||= Parameter.get_value("app.application_mailer.default_from")
     name = School.first.name
-    name.nil? ? subject = "Réinitialisation de votre mot de passe" : subject = "#{name} - Réinitialisation de votre mot de passe"
+    subject = if name.nil?
+                "Réinitialisation de votre mot de passe"
+              else
+                "#{name} - Réinitialisation de votre mot de passe"
+              end
     # logic
     mail.subject = subject
     mail
@@ -19,7 +23,11 @@ class DeviseMailer < Devise::Mailer
 
     mail.from ||= Parameter.get_value("app.application_mailer.default_from")
     name = School.first.name
-    name.nil? ? subject = "Confirmation de la création de votre compte" : subject = "#{name} - Confirmation de la création de votre compte"
+    subject = if name.nil?
+                "Confirmation de la création de votre compte"
+              else
+                "#{name} - Confirmation de la création de votre compte"
+              end
     # logic
     mail.subject = subject
     mail

@@ -56,7 +56,8 @@ RSpec.describe ApplicationController, type: :controller do
       expect(Parameter).to have_received(:get_values).once
     end
 
-    it "falls back to an actually-available locale, not the raw I18n.default_locale, when the admin disabled it (regression: PR #5 finding #3)" do
+    it "falls back to an actually-available locale, not the raw I18n.default_locale, " \
+       "when the admin disabled it (regression: PR #5 finding #3)" do
       # Admin enabled only "en"; there is no default_language row, so it resolves to the raw
       # I18n.default_locale ("fr") — which is not in the enabled set and must not be picked.
       Parameter.create!(label: "app.localization.available_languages", value_type: "json", value: ["en"].to_json)

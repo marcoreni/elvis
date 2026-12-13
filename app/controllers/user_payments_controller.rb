@@ -43,7 +43,8 @@ class UserPaymentsController < ApplicationController
         id: due_payment.id,
         amount: due_payment.adjusted_amount,
         due_date: due_payment.previsional_date,
-        status: if due_payment.payments.where(payment_status_id: PaymentStatus::PAID_ID).sum(:amount) >= due_payment.adjusted_amount
+        status: if due_payment.payments.where(payment_status_id: PaymentStatus::PAID_ID)
+                              .sum(:amount) >= due_payment.adjusted_amount
                   0 # paid
                 elsif due_payment.previsional_date < DateTime.now
                   2 # late
@@ -57,15 +58,20 @@ class UserPaymentsController < ApplicationController
 
     # methode de paiement
 
-    payer_payment_terms = user.payer_payment_terms.where(season_id: season.id).first&.as_json(include: %i[
-                                                                                                payment_schedule_options payment_method
-                                                                                              ])
+    payer_payment_terms = user.payer_payment_terms.where(season_id: season.id).first&.as_json(
+      include: %i[payment_schedule_options payment_method]
+    )
     payment_schedule_option = payer_payment_terms&.dig("payment_schedule_options")
 
     payment_terms_data = {
       term_name: payer_payment_terms&.dig("payment_schedule_options", "label"),
       payment_method: payer_payment_terms&.dig("payment_method", "label"),
-      day_for_collection: payment_schedule_option.nil? || payer_payment_terms.nil? ? 0 : payment_schedule_option["available_payments_days"][payer_payment_terms["day_for_collection"]]
+      day_for_collection: if payment_schedule_option.nil? || payer_payment_terms.nil?
+                            0
+                          else
+                            day_index = payer_payment_terms["day_for_collection"]
+                            payment_schedule_option["available_payments_days"][day_index]
+                          end
     }
 
     # fin de la methode de paiement

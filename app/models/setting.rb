@@ -152,7 +152,9 @@ class Setting < ActiveRecord::Base
       logger&.error "Error serializing setting #{name}: #{e.message}"
 
       if e.instance_of?(Psych::DisallowedClass)
-        raise StandardError, "Error while saving settings, class of one or more values are not allowed. Allowed classes are: #{YAML_PERMITTED_CLASSES}."
+        raise StandardError,
+              "Error while saving settings, class of one or more values are not allowed. " \
+              "Allowed classes are: #{YAML_PERMITTED_CLASSES}."
       end
 
       raise StandardError, "Error while saving settings. please check the logs for more information."
@@ -248,7 +250,8 @@ class Setting < ActiveRecord::Base
   # Example:
   # params = {:keywords => ['fixes', 'closes'], :status_id => ["3", "5"], :done_ratio => ["", "100"]}
   # Setting.commit_update_keywords_from_params(params)
-  # # => [{'keywords => 'fixes', 'status_id' => "3"}, {'keywords => 'closes', 'status_id' => "5", 'done_ratio' => "100"}]
+  # # => [{'keywords => 'fixes', 'status_id' => "3"},
+  # #     {'keywords => 'closes', 'status_id' => "5", 'done_ratio' => "100"}]
   def self.commit_update_keywords_from_params(params)
     s = []
     if params.is_a?(Hash) && params.key?(:keywords) && params.values.all? { |v| v.is_a? Array }

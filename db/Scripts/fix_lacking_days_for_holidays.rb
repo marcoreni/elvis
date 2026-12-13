@@ -8,9 +8,12 @@ dates = [DateTime.parse("2021-12-17"), DateTime.parse("2021-12-18"), DateTime.pa
 
 Activity.transaction do
   dates.each do |date|
-    activities = Activity.includes(:time_interval).joins(:time_interval).where({ time_intervals: { start: (s.start..s.end) } }).where(
-      "extract(dow from time_intervals.start) = extract(dow from ?::date)", date
-    )
+    activities = Activity.includes(:time_interval)
+                         .joins(:time_interval)
+                         .where({ time_intervals: { start: (s.start..s.end) } })
+                         .where(
+                           "extract(dow from time_intervals.start) = extract(dow from ?::date)", date
+                         )
 
     activities.each do |activity|
       if ActivityInstance.joins(:time_interval).where(activity: activity).where("time_intervals.start::date = ?::date",

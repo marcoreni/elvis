@@ -383,7 +383,9 @@ module MenuGenerator
 
       plugin.register_settings(config["settings"]) if plugin.configurable?
 
-      menus = if Module.const_defined?(plugin.name.camelcase) && (plugin_module = Module.const_get(plugin.name.camelcase)) && plugin_module.respond_to?(:menu_is_to_add?)
+      has_module = Module.const_defined?(plugin.name.camelcase)
+      plugin_module = Module.const_get(plugin.name.camelcase) if has_module
+      menus = if has_module && plugin_module.respond_to?(:menu_is_to_add?)
                 config["menus"].filter { |m| plugin_module.menu_is_to_add?(m) }
               else
                 config["menus"]

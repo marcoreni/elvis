@@ -37,7 +37,8 @@ Question.create!(
   name: "slow_progression_rate_reason",
   label: "Si non, quels ont été les obstacles ?",
   select_target: nil,
-  select_values: "Assiduité:0;Difficulté de compréhension:1;Investissement / engagement:2;Relationnel dans le cours collectif:3;Élève particulièrement engagé et motivé:4",
+  select_values: "Assiduité:0;Difficulté de compréhension:1;Investissement / engagement:2;" \
+                 "Relationnel dans le cours collectif:3;Élève particulièrement engagé et motivé:4",
   default_value: nil,
   condition: "was_progression_rate_satisfying=false",
   order: 3

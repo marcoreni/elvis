@@ -21,7 +21,8 @@ class RegistrationsController < Devise::RegistrationsController
     min_score = Parameter.get_value("recaptcha.score_min") || 0.7
 
     if score < min_score
-      resource.errors[:uniqueness] << "Quelque chose dans le comportement de votre navigateur nous a intrigué. Pourriez-vous réessayer ?"
+      resource.errors[:uniqueness] <<
+        "Quelque chose dans le comportement de votre navigateur nous a intrigué. Pourriez-vous réessayer ?"
 
       begin
         if !Rails.env.development? && Sentry.initialized?

@@ -40,10 +40,10 @@ module Scripts
           d = instance.time_interval.start + 1.week
           duration = instance.time_interval.end - instance.time_interval.start
 
-          if a.teacher.nil? || ActivityInstance.includes(:time_interval).joins(:time_interval).where(activity_id: a.id,
-                                                                                                     time_intervals: {
-                                                                                                       start: d, end: (d + duration)
-                                                                                                     }).any?
+          if a.teacher.nil? || ActivityInstance.includes(:time_interval).joins(:time_interval).where(
+            activity_id: a.id,
+            time_intervals: { start: d, end: (d + duration) }
+          ).any?
             next
           end
 

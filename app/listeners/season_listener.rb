@@ -28,7 +28,8 @@ class SeasonListener < BaseListener
           diff = 1
           diff_duration = diff.year
 
-          # pas besoin d'associer la nouvelle saison à la précédente, car la création va déclencher l'événement season.create ci-dessus
+          # pas besoin d'associer la nouvelle saison à la précédente, car la création va
+          # déclencher l'événement season.create ci-dessus
           new_season = Season.create!(
             start: season.start + diff_duration,
             end: season.end + diff_duration,
@@ -37,7 +38,9 @@ class SeasonListener < BaseListener
             opening_date_for_applications: season.opening_date_for_applications + diff_duration,
             opening_date_for_new_applications: season.opening_date_for_new_applications + diff_duration,
             closing_date_for_applications: season.closing_date_for_applications + diff_duration,
-            date_for_teacher_planning_validation: season.date_for_teacher_planning_validation ? season.date_for_teacher_planning_validation + diff_duration : nil,
+            date_for_teacher_planning_validation: if season.date_for_teacher_planning_validation
+                                                    season.date_for_teacher_planning_validation + diff_duration
+                                                  end,
             label: "Saison #{season.start.year + diff}-#{season.end.year + diff}"
           )
 

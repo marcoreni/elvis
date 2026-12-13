@@ -74,7 +74,10 @@ Rails.application.routes.draw do
     post "localization_parameters/update", to: "localization_parameters#update"
   end
   devise_for :users,
-             controllers: { sessions: "sessions", registrations: "registrations", confirmations: "confirmations", passwords: "passwords" }, path: "u"
+             controllers: {
+               sessions: "sessions", registrations: "registrations",
+               confirmations: "confirmations", passwords: "passwords"
+             }, path: "u"
   devise_scope :user do
     get "/sign_up" => "registrations#new"
     patch "/confirm" => "confirmations#confirm"
@@ -195,12 +198,17 @@ Rails.application.routes.draw do
   # (pour élèves) demande d'inscription pour renouveler l'activité
   post "/pre_application/:user_id/renew", to: "activities_applications#renew"
 
-  # (pour admin) lister les demandes d'arrêt de préinscription - utilisé par le composant StopList, appelé par un clic sur le bouton "liste des arrêts" dans la page "Demandes d'inscription"
+  # (pour admin) lister les demandes d'arrêt de préinscription - utilisé par le composant
+  # StopList, appelé par un clic sur le bouton "liste des arrêts" dans la page "Demandes d'inscription"
   get "/pre_application_activities/stop", to: "pre_application_activities#list_stop"
 
-  # (pour admin) vérifier si une préinscription existe - utilisé par un composant qui n'était pas utilisé jusqu'à présent (AddPreAppFromStopApp), pour présinscrire qqun qui avait choisi d'arrêter en cours d'année
+  # (pour admin) vérifier si une préinscription existe - utilisé par un composant qui n'était
+  # pas utilisé jusqu'à présent (AddPreAppFromStopApp), pour présinscrire qqun qui avait
+  # choisi d'arrêter en cours d'année
   post "/pre_application_activities/exist", to: "pre_application_activities#exist"
-  # (pour admin) créer une préinscription à partir d'une activité - utilisé par un composant qui n'était pas utilisé jusqu'à présent (AddPreAppFromStopApp), pour présinscrire qqun qui avait choisi d'arrêter en cours d'année
+  # (pour admin) créer une préinscription à partir d'une activité - utilisé par un composant
+  # qui n'était pas utilisé jusqu'à présent (AddPreAppFromStopApp), pour présinscrire qqun
+  # qui avait choisi d'arrêter en cours d'année
   patch "/pre_application_activities/create_from_activity", to: "pre_application_activities#create_from_activity"
 
   get "/time_interval_preferences/:season_id/:activity_ref_id",
@@ -270,7 +278,8 @@ Rails.application.routes.draw do
 
   get "/update_family_members_unsafe", to: "family_members#update_all"
 
-  # (pour élèves/admin) page de demande d'inscription pour la saison prochaine (renouveler/arrêter les activités actuelles + nouvelles activités)
+  # (pour élèves/admin) page de demande d'inscription pour la saison prochaine
+  # (renouveler/arrêter les activités actuelles + nouvelles activités)
   get "/new_application/:id", to: "users#new_application", as: "new_application"
   get "/create_account/:id", to: "users#create_account"
   patch "/save_new_account/:id", to: "users#save_new_account"

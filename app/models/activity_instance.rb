@@ -77,7 +77,8 @@ class ActivityInstance < ApplicationRecord
     activity.users
             .joins(activity_applications: :desired_activities)
             .where("desired_activities.activity_id = ?
-              AND ((activity_applications.stopped_at IS NOT NULL AND (activity_applications.stopped_at AT TIME ZONE 'GMT' AT TIME ZONE 'Europe/Paris')::date <= ?::date)
+              AND ((activity_applications.stopped_at IS NOT NULL AND
+                (activity_applications.stopped_at AT TIME ZONE 'GMT' AT TIME ZONE 'Europe/Paris')::date <= ?::date)
               OR (activity_applications.begin_at AT TIME ZONE 'GMT' AT TIME ZONE 'Europe/Paris')::date > ?::date)",
                    activity_id, lesson_time, lesson_time)
   end

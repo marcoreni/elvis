@@ -14,7 +14,8 @@ class EvaluationLevelRefController < ApplicationController
       user_activity_ref_ids = []
       application.desired_activities.each do |da|
         user_activity_ref_ids.push(da.activity_ref_id) unless user_activity_ref_ids.include?(da.activity_ref_id)
-        # Level.create(activity_ref_id: activity_ref_id, evaluation_level_ref_id: evaluation_level_ref_id, user_id: user_id)
+        # Level.create(activity_ref_id: activity_ref_id,
+        #   evaluation_level_ref_id: evaluation_level_ref_id, user_id: user_id)
       end
       user_activity_ref_ids.each do |activity_ref_id|
         Level.create(activity_ref_id: activity_ref_id, evaluation_level_ref_id: evaluation_level_ref_id,

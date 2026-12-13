@@ -74,10 +74,16 @@ pass. One real regression was caught in review before merging (not in the commit
 purpose is flipping that method's visibility from `protected` (inherited from
 `Devise::Models::Recoverable`) to `public` — `UsersController` calls it externally. Restored with a
 `# rubocop:disable Lint/UselessMethodDefinition` + explanatory comment, same pattern as the existing
-`Lint/MissingSuper` exceptions in `app/mailers/liquid_drops/*.rb`. What's left:
+`Lint/MissingSuper` exceptions in `app/mailers/liquid_drops/*.rb`. A third pass (2026-12-13) cleared
+the full `Layout/LineLength` backlog by hand (rubocop's corrector only reflows a handful
+mechanically; the other ~230 needed a human call on how to wrap) across 93 files in
+`app/controllers`, `app/models`, `app/services`, `app/jobs`, `app/listeners`, `app/mailers`,
+`config`, `db/seeds`, `lib/elvis`, `lib/tasks`, `spec`, and the `Gemfile`, taking the count to
+**347 offenses across 123 files**, zero of them `Layout/LineLength`
+(`bundle exec rubocop`, 2026-12-13). One dead, fully-commented-out block in
+`db/seeds/deduplicate_payment_schedules.rb` embedding raw JSON data snapshots (individual lines up
+to ~26k chars) got a `# rubocop:disable Layout/LineLength` instead of being mangled. What's left:
 
-- `Layout/LineLength` (~340) — rubocop's corrector can only reflow what it can mechanically split;
-  the rest need a human call on how to wrap.
 - The remaining offenses are spread across cops needing real code changes rather than reformatting
   (`Style/OptionalBooleanParameter`, `Naming/VariableName`, `Naming/AccessorMethodName`, a long tail
   of *unsafe*-correctable style cops) — a future, more surgical pass, not a blind `-A`.

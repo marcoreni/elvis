@@ -114,7 +114,10 @@ class PaymentScheduleController < ApplicationController
       PaymentSchedule.transaction do
         new_owner_schedule = new_owner
                              .payment_schedules
-                             .create_with(payment_schedule_status_id: schedule.payment_schedule_status_id, payable_type: "User")
+                             .create_with(
+                               payment_schedule_status_id: schedule.payment_schedule_status_id,
+                               payable_type: "User"
+                             )
                              .find_or_create_by!(season: schedule.season)
 
         # retrieve original owners paying members

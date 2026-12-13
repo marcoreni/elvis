@@ -19,7 +19,8 @@ class PreApplicationActivitiesController < ApplicationController
     render json: pre_application_activity
   end
 
-  # (pour admin) lister les demandes d'arrêt de préinscription - utilisé par le composant StopList, appelé par un clic sur le bouton "liste des arrêts" dans la page "Demandes d'inscription"
+  # (pour admin) lister les demandes d'arrêt de préinscription - utilisé par le composant
+  # StopList, appelé par un clic sur le bouton "liste des arrêts" dans la page "Demandes d'inscription"
   def list_stop
     query = PreApplicationActivity
             .includes({
@@ -51,7 +52,9 @@ class PreApplicationActivitiesController < ApplicationController
     render json: res
   end
 
-  # (pour admin) créer une préinscription à partir d'une activité - utilisé par un composant qui n'était pas utilisé jusqu'à présent (AddPreAppFromStopApp), pour présinscrire qqun qui avait choisi d'arrêter en cours d'année
+  # (pour admin) créer une préinscription à partir d'une activité - utilisé par un composant
+  # qui n'était pas utilisé jusqu'à présent (AddPreAppFromStopApp), pour présinscrire qqun
+  # qui avait choisi d'arrêter en cours d'année
   def create_from_activity
     can? :read, PreApplicationActivity
     user = User.find(params[:user_id])
@@ -79,7 +82,9 @@ class PreApplicationActivitiesController < ApplicationController
     render json: res
   end
 
-  # (pour admin) vérifier si une préinscription existe - utilisé par un composant qui n'était pas utilisé jusqu'à présent (AddPreAppFromStopApp), pour présinscrire qqun qui avait choisi d'arrêter en cours d'année
+  # (pour admin) vérifier si une préinscription existe - utilisé par un composant qui n'était pas
+  # utilisé jusqu'à présent (AddPreAppFromStopApp), pour présinscrire qqun qui avait choisi
+  # d'arrêter en cours d'année
   def exist
     can? :read, PreApplicationActivity
     user = User.find(params[:user_id])

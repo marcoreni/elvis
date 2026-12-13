@@ -37,8 +37,11 @@ class ActivityApplicationStatusesController < ApplicationController
     respond_to do |format|
       format.json do
         if linked_applications.any?
-          render json: t("controllers.activity_application_statuses.destroy.linked_applications", count: linked_applications.count),
-                 status: :unprocessable_entity
+          message = t(
+            "controllers.activity_application_statuses.destroy.linked_applications",
+            count: linked_applications.count
+          )
+          render json: message, status: :unprocessable_entity
         else
           status.destroy
           render json: t("controllers.activity_application_statuses.destroy.success")

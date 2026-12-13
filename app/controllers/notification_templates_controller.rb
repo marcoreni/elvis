@@ -49,8 +49,10 @@ class NotificationTemplatesController < ApplicationController
     if params.nil?
       render json: { status: "not ok" }, status: 500
     else
-      template = NotificationTemplate.new(name: params[:name], body: params[:html], path: params[:path],
-                                          json: params[:json].to_json, partial: false, format: "html", handler: "liquid")
+      template = NotificationTemplate.new(
+        name: params[:name], body: params[:html], path: params[:path],
+        json: params[:json].to_json, partial: false, format: "html", handler: "liquid"
+      )
       template.save!
 
       render json: { status: "ok" }, status: 200

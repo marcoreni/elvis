@@ -42,7 +42,10 @@ class FailedPaymentImportsController < ApplicationController
     last_name = params[:last_name]
 
     payer = User.where(
-      "translate(LOWER(trim(last_name)), '-éàçäëïöüâêîôû''', ' eacaeiouaeiou') = translate(LOWER(trim(?)), '-éàçäëïöüâêîôû''', ' eacaeiouaeiou') AND translate(LOWER(trim(first_name)), '-éàçäëïöüâêîôû''', ' eacaeiouaeiou') = translate(LOWER(trim(?)), '-éàçäëïöüâêîôû''', ' eacaeiouaeiou')",
+      "translate(LOWER(trim(last_name)), '-éàçäëïöüâêîôû''', ' eacaeiouaeiou') = " \
+      "translate(LOWER(trim(?)), '-éàçäëïöüâêîôû''', ' eacaeiouaeiou') AND " \
+      "translate(LOWER(trim(first_name)), '-éàçäëïöüâêîôû''', ' eacaeiouaeiou') = " \
+      "translate(LOWER(trim(?)), '-éàçäëïöüâêîôû''', ' eacaeiouaeiou')",
       last_name,
       first_name
     ).first
@@ -68,7 +71,10 @@ class FailedPaymentImportsController < ApplicationController
     due_payment_candidates = payer
                              .payment_schedule
                              .due_payments
-                             .where("DATE(previsional_date) >= ? AND DATE(previsional_date) <= ?", due_date - 2, due_date + 2)
+                             .where(
+                               "DATE(previsional_date) >= ? AND DATE(previsional_date) <= ?",
+                               due_date - 2, due_date + 2
+                             )
                              .to_a
                              .each_with_object({}) do |due, h|
                                key = due.previsional_date.strftime("%Y-%m-%d")

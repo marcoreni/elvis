@@ -79,7 +79,8 @@ module Practice
         bu = bands_users&.find_by(first_name: user[:first_name], last_name: user[:last_name])
 
         edit_user = if user[:id].zero?
-                      User.new(first_name: user[:first_name], last_name: user[:last_name]) # creer un user fictif qui ne seras pas persister en bdd
+                      # creer un user fictif qui ne seras pas persister en bdd
+                      User.new(first_name: user[:first_name], last_name: user[:last_name])
                     else
                       User.find_by(id: user[:id])
                     end
@@ -98,15 +99,19 @@ module Practice
 
       params[:users]&.each do |user|
         edit_user = if user[:id].zero?
-                      User.new(first_name: user[:first_name], last_name: user[:last_name]) # creer un user fictif qui ne seras pas persister en bdd
+                      # creer un user fictif qui ne seras pas persister en bdd
+                      User.new(first_name: user[:first_name], last_name: user[:last_name])
                     else
                       User.find_by(id: user[:id])
                     end
         bu = bands_users&.find_by(first_name: user[:first_name], last_name: user[:last_name])
 
         if bu.nil?
-          @band.bands_users.create!(user: edit_user, instrument_id: user[:instrument_id], first_name: user[:first_name],
-                                    last_name: user[:last_name], email: edit_user.email.nil? || edit_user.email.empty? ? user[:email] : edit_user.email, joined_at: Time.now.utc)
+          email = edit_user.email.nil? || edit_user.email.empty? ? user[:email] : edit_user.email
+          @band.bands_users.create!(
+            user: edit_user, instrument_id: user[:instrument_id], first_name: user[:first_name],
+            last_name: user[:last_name], email: email, joined_at: Time.now.utc
+          )
         else
           bu.instrument_id = user[:instrument_id]
           bu.first_name = user[:first_name]

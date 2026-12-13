@@ -5,7 +5,8 @@ require "mimemagic"
 class ParametersController < ApplicationController
   before_action :set_base_parameters, only: %i[index]
 
-  # pour les plugins, il faudras faire append_before_action :method_name, only: %i[index] afin d'ajouter des catégories/params
+  # pour les plugins, il faudras faire append_before_action :method_name, only: %i[index]
+  # afin d'ajouter des catégories/params
   def index
     @parameters.each_key { |key| @parameters[key].each { |e| e[:text] = e[:text].to_s[0..(54 * 2)] } }
   end

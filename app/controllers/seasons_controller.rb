@@ -236,7 +236,14 @@ class SeasonsController < ApplicationController
     result = Seasons::SeasonSwitcher.execute(season)
 
     if result
-      render json: { id: season.id, new_next_season: next_season.nil?, next: (next_season || season.next)&.as_json(except: %i[created_at updated_at deleted_at], include: :next_season, methods: %i[start_formatted end_formatted]) },
+      next_season_json = (next_season || season.next)&.as_json(
+        except: %i[created_at updated_at deleted_at],
+        include: :next_season,
+        methods: %i[start_formatted end_formatted]
+      )
+      render json: {
+               id: season.id, new_next_season: next_season.nil?, next: next_season_json
+             },
              status: :ok
     else
       head :unprocessable_entity
@@ -264,7 +271,8 @@ class SeasonsController < ApplicationController
 
     # workaround pour supprimer la saison suivante
     # lorsque le front renvoie 0 pour next_season_id
-    # (NB : le fait de remplacer dans params la valeur "0" par nil déclenche une Exception ActiveRecord - genre paramètres invalides)
+    # (NB : le fait de remplacer dans params la valeur "0" par nil déclenche une Exception
+    # ActiveRecord - genre paramètres invalides)
     if params[:season][:next_season_id] == "0"
       @season.next_season_id = nil
       result &&= @season.save
@@ -277,7 +285,8 @@ class SeasonsController < ApplicationController
 
       redirect_to seasons_path
     else
-      # redirect_to edit_season_path(season_params), alert: {title: "Impossible de sauvegarder la saison", errors: @season.errors.to_h}
+      # redirect_to edit_season_path(season_params),
+      #   alert: {title: "Impossible de sauvegarder la saison", errors: @season.errors.to_h}
       @current_user = current_user
       @holidays = Holidays::HolidaysPacker.pack_holidays(@season)
       flash.now[:alert] = { errors: @season.errors.to_h }

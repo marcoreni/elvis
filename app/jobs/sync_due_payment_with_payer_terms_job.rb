@@ -22,7 +22,8 @@ class SyncDuePaymentWithPayerTermsJob < ApplicationJob
 
       amount_per_due = total_des / payer_payment_terms.payment_schedule_options.payments_months.length
 
-      day_to_collect = payer_payment_terms.payment_schedule_options.available_payments_days[payer_payment_terms.day_for_collection]
+      day_to_collect = payer_payment_terms.payment_schedule_options
+                                          .available_payments_days[payer_payment_terms.day_for_collection]
 
       base_due_data = {
         payment_method_id: payer_payment_terms.payment_method_id,
@@ -63,7 +64,9 @@ class SyncDuePaymentWithPayerTermsJob < ApplicationJob
           prevision_date = due_payment.previsional_date
 
           # set day of month at day for collection
-          due_payment.previsional_date = prevision_date.change(day: payer_payment_terms.payment_schedule_options.available_payments_days[payer_payment_terms.day_for_collection])
+          day_to_collect = payer_payment_terms.payment_schedule_options
+                                              .available_payments_days[payer_payment_terms.day_for_collection]
+          due_payment.previsional_date = prevision_date.change(day: day_to_collect)
 
           due_payment.save!
         end

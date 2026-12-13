@@ -174,7 +174,9 @@ class ActivityRefController < ApplicationController
     # et enfin on enregistre les changements sur la composition de l'atelier (le cas échéant)
     begin
       ActivityRef.transaction do
-        @activity_ref.activity_refs_instruments.where.not(instrument_id: params[:activity_ref][:instruments].keys).destroy_all
+        @activity_ref.activity_refs_instruments
+                     .where.not(instrument_id: params[:activity_ref][:instruments].keys)
+                     .destroy_all
 
         params[:activity_ref][:instruments].each do |instrument_id, count|
           next if count.blank? || count.to_i.zero?
@@ -183,7 +185,10 @@ class ActivityRefController < ApplicationController
           instrument = Instrument.find(instrument_id)
 
           if base_count > count.to_i
-            @activity_ref.activity_refs_instruments.where(instrument_id: instrument_id).limit(base_count - count.to_i).destroy_all
+            @activity_ref.activity_refs_instruments
+                         .where(instrument_id: instrument_id)
+                         .limit(base_count - count.to_i)
+                         .destroy_all
           else
             # add instrument as many times as requested
             (0...(count - base_count)).each do
@@ -221,9 +226,11 @@ class ActivityRefController < ApplicationController
     end
 
     if undeletable_references.any?
-      flash[:destroy_error] = "Impossible de supprimer cette activité car elle est référencée par #{undeletable_references.map do |r|
+      referencing_classes = undeletable_references.map do |r|
         r.class.name&.underscore.to_s.humanize
-      end.uniq.join(', ')}}"
+      end.uniq.join(", ")
+      flash[:destroy_error] =
+        "Impossible de supprimer cette activité car elle est référencée par #{referencing_classes}"
 
       redirect_to activity_ref_index_path
       return

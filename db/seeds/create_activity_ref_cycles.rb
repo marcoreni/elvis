@@ -42,7 +42,9 @@ ActivityRefCycle.create!([
                          ])
 
 # On ouvre découverte instru et petit orchestre aux cours d'instrument
-ActivityRef.where.not("UPPER(kind) IN ('ENFANCE', 'ACTIONS CULTURELLES', 'CHAM', 'FORMATION PROFESSIONNELLE', 'REPETITION')").each do |ref|
+excluded_kinds = "UPPER(kind) IN ('ENFANCE', 'ACTIONS CULTURELLES', 'CHAM', " \
+                 "'FORMATION PROFESSIONNELLE', 'REPETITION')"
+ActivityRef.where.not(excluded_kinds).each do |ref|
   ActivityRefCycle.create!([
                              {
                                from: petit_orchestre,

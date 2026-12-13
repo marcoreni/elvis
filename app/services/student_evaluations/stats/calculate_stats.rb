@@ -32,7 +32,8 @@ module StudentEvaluations
 
           season_activities = season_activities_query
                               .where.not(activity_refs: { activity_type: %w[child cham] })
-                              .or(season_activities_query.where(activity_refs: { activity_type: nil })) # where.not with tab remove the null values by default, so we have to add them back
+                              # where.not with tab remove the null values by default, so we have to add them back
+                              .or(season_activities_query.where(activity_refs: { activity_type: nil }))
 
           #  .season_teacher_activities(@season)
           #  .includes(:students)

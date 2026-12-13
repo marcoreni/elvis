@@ -31,8 +31,12 @@
 #
 
 # CSV_TEMPLATES = {
-#   full: %w[id label created_at updated_at image occupation_limit occupation_hard_limit monthly_price quarterly_price annual_price special_price has_additional_student is_lesson is_visible_to_admin deleted_at from_age to_age is_evaluable is_unpopular is_work_group activity_ref_kind_id activity_type allows_timeslot_selection kind
-#               activity_ref_kind.id activity_ref_kind/name activity_ref_kind/pour_enfants activity_ref_kind/pour_enfants3],
+#   full: %w[id label created_at updated_at image occupation_limit occupation_hard_limit
+#               monthly_price quarterly_price annual_price special_price has_additional_student
+#               is_lesson is_visible_to_admin deleted_at from_age to_age is_evaluable is_unpopular
+#               is_work_group activity_ref_kind_id activity_type allows_timeslot_selection kind
+#               activity_ref_kind.id activity_ref_kind/name activity_ref_kind/pour_enfants
+#               activity_ref_kind/pour_enfants3],
 #   light: %w[activity_ref_kind.name label],
 # }
 
@@ -135,9 +139,15 @@ class ActivityRef < ApplicationRecord
   end
 
   def display_price(season = Season.current_apps_season || Season.current)
-    Elvis::CacheUtils.cache_block_if_enabled("activity_ref_#{id}_price_#{season.id}",
-                                             expires_in: Parameter.get_value("app.cache.max_price.duration") || 5.minutes) do
-      (substitutable ? activity_ref_kind.max_prices.find_by(season_id: season.id)&.price : max_prices.find_by(season_id: season.id)&.price) || 0
+    cache_key = "activity_ref_#{id}_price_#{season.id}"
+    cache_expiry = Parameter.get_value("app.cache.max_price.duration") || 5.minutes
+    Elvis::CacheUtils.cache_block_if_enabled(cache_key, expires_in: cache_expiry) do
+      price = if substitutable
+                activity_ref_kind.max_prices.find_by(season_id: season.id)&.price
+              else
+                max_prices.find_by(season_id: season.id)&.price
+              end
+      price || 0
     end
   end
 

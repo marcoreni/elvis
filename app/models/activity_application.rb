@@ -42,7 +42,8 @@ class ActivityApplication < ApplicationRecord
   }, class_name: "Comment", as: :commentable
 
   belongs_to :activity_application_status
-  # belongs_to :activity_application_status_csv, -> { select(:id, :label) }, class_name: "ActivityApplicationStatus", required: false
+  # belongs_to :activity_application_status_csv, -> { select(:id, :label) },
+  #   class_name: "ActivityApplicationStatus", required: false
 
   has_one :pre_application_activity # dependent: :destroy #, optional: true
   has_one :pre_application_activity_csv, lambda {

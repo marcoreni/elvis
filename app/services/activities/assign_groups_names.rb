@@ -17,8 +17,10 @@ module Activities
                                        }
                                      })
                            .joins(:time_interval)
-                           .order(Arel.sql("(extract(dow FROM start AT TIME ZONE 'GMT' AT TIME ZONE 'Europe/Paris')::text ||
-                    (start AT TIME ZONE 'GMT' AT TIME ZONE 'Europe/Paris')::time::text) asc"))
+                           .order(Arel.sql(
+                                    "(extract(dow FROM start AT TIME ZONE 'GMT' AT TIME ZONE 'Europe/Paris')::text ||
+                    (start AT TIME ZONE 'GMT' AT TIME ZONE 'Europe/Paris')::time::text) asc"
+                                  ))
 
       Activity.transaction do
         activities.update_all(group_name: nil)

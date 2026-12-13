@@ -99,7 +99,9 @@ module Elvis
         rescue StandardError => e
           path = File.basename(plugin.absolute_path)
 
-          puts "An error occurred while loading the routes definition of '#{path.empty? ? plugin.name : path}' plugin (#{routes}): #{e.message}."
+          plugin_label = path.empty? ? plugin.name : path
+          puts "An error occurred while loading the routes definition of '#{plugin_label}' " \
+               "plugin (#{routes}): #{e.message}."
         end
 
         # Adds plugin locales if any

@@ -36,10 +36,13 @@ class SwitchSeasonJob < ApplicationJob
     ##################################################################
 
     # on duplique pour la nouvelle saison les liens familiaux de la saison précédente
-    # seulement s'ils n'existent pas déjà pour la nouvelle saison (ça évite d'écraser des liens familiaux déclarés récemment)
+    # seulement s'ils n'existent pas déjà pour la nouvelle saison (ça évite d'écraser des liens
+    # familiaux déclarés récemment)
     ActiveRecord::Base.connection.exec_query(
-      "INSERT INTO public.family_member_users (user_id, member_id, link, is_accompanying, is_paying_for, is_legal_referent, is_to_call, season_id, created_at, updated_at,  deleted_at)
-        SELECT user_id, member_id, link, is_accompanying, is_paying_for, is_legal_referent, is_to_call, $2, NOW(), NOW(), NULL
+      "INSERT INTO public.family_member_users (user_id, member_id, link, is_accompanying,
+          is_paying_for, is_legal_referent, is_to_call, season_id, created_at, updated_at,  deleted_at)
+        SELECT user_id, member_id, link, is_accompanying, is_paying_for, is_legal_referent,
+          is_to_call, $2, NOW(), NOW(), NULL
         FROM public.family_member_users AS fmu1
         WHERE season_id = $1 and deleted_at IS NULL
         AND NOT EXISTS(

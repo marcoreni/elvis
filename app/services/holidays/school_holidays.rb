@@ -35,7 +35,9 @@ module Holidays
     end
 
     def self.fetch_zones_list(year)
-      school_holidays_service_url = "https://data.education.gouv.fr/api/records/1.0/search/?dataset=fr-en-calendrier-scolaire&rows=1&facet=zones&refine.annee_scolaire=#{year}-#{year + 1}"
+      school_holidays_service_url =
+        "https://data.education.gouv.fr/api/records/1.0/search/?dataset=fr-en-calendrier-scolaire" \
+        "&rows=1&facet=zones&refine.annee_scolaire=#{year}-#{year + 1}"
 
       uri = URI(school_holidays_service_url)
       begin
@@ -133,7 +135,8 @@ module Holidays
       end
 
       # on attend au moins un résultat cohérent
-      if response_hash.empty? || response_hash["features"].nil? || response_hash["features"][0]["properties"]["score"] < 0.5
+      if response_hash.empty? || response_hash["features"].nil? ||
+         response_hash["features"][0]["properties"]["score"] < 0.5
         return
       end
 
@@ -173,7 +176,8 @@ module Holidays
       validate!
     end
 
-    # Renvoie les jours fériés de l'année civile sous la forme d'un tableau [{:date => DateTime, :label => String}, etc...]
+    # Renvoie les jours fériés de l'année civile sous la forme d'un tableau
+    # [{:date => DateTime, :label => String}, etc...]
     # ou renvoie {} en cas d'erreur
     def fetch_school_holidays
       # Le principe est le suivant
@@ -183,11 +187,17 @@ module Holidays
 
       # si on a une académie
       if @academie
-        school_holidays_service_url = "https://data.education.gouv.fr/api/records/1.0/search/?dataset=fr-en-calendrier-scolaire&facet=description&facet=start_date&facet=end_date&facet=location&facet=zones&facet=annee_scolaire&refine.location=#{@academie}&refine.annee_scolaire=#{@year}-#{@year + 1}"
+        school_holidays_service_url =
+          "https://data.education.gouv.fr/api/records/1.0/search/?dataset=fr-en-calendrier-scolaire" \
+          "&facet=description&facet=start_date&facet=end_date&facet=location&facet=zones" \
+          "&facet=annee_scolaire&refine.location=#{@academie}&refine.annee_scolaire=#{@year}-#{@year + 1}"
 
         # si pas d'académie, on doit avoir une zone
       else
-        school_holidays_service_url = "https://data.education.gouv.fr/api/records/1.0/search/?dataset=fr-en-calendrier-scolaire&facet=description&facet=start_date&facet=end_date&facet=location&facet=zones&facet=annee_scolaire&refine.zones=#{@zone}&refine.annee_scolaire=#{@year}-#{@year + 1}"
+        school_holidays_service_url =
+          "https://data.education.gouv.fr/api/records/1.0/search/?dataset=fr-en-calendrier-scolaire" \
+          "&facet=description&facet=start_date&facet=end_date&facet=location&facet=zones" \
+          "&facet=annee_scolaire&refine.zones=#{@zone}&refine.annee_scolaire=#{@year}-#{@year + 1}"
       end
 
       uri = URI(school_holidays_service_url)
@@ -210,7 +220,10 @@ module Holidays
     end
 
     def fetch_school_zone
-      school_holidays_service_url = "https://data.education.gouv.fr/api/records/1.0/search/?dataset=fr-en-calendrier-scolaire&rows=1&facet=description&facet=start_date&facet=end_date&facet=location&facet=zones&facet=annee_scolaire&refine.location=#{@academie}&refine.annee_scolaire=#{@year}-#{@year + 1}"
+      school_holidays_service_url =
+        "https://data.education.gouv.fr/api/records/1.0/search/?dataset=fr-en-calendrier-scolaire" \
+        "&rows=1&facet=description&facet=start_date&facet=end_date&facet=location&facet=zones" \
+        "&facet=annee_scolaire&refine.location=#{@academie}&refine.annee_scolaire=#{@year}-#{@year + 1}"
 
       uri = URI(school_holidays_service_url)
 
