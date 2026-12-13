@@ -955,7 +955,10 @@ class User < ApplicationRecord
   def self.without_adhesion_due_payment
     User.all.select do |u|
       !u.schedules.empty? and u.co_payers_due_payments.none? do |dp|
-        dp&.number&.zero?
+        # rubocop:disable Style/SafeNavigation -- dp.number can be nil (nullable column); the
+        # original behavior deliberately crashes on that, &. would silently treat it as no match
+        dp.number.zero? unless dp.nil?
+        # rubocop:enable Style/SafeNavigation
       end and !u.activities.empty?
     end
   end
