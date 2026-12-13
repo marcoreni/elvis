@@ -6,14 +6,14 @@ class UpcomingPaymentMailer < ApplicationMailer
   prepend_view_path NotificationTemplate.resolver
 
   # @param [User] user
-  # @param [Array] generatedDataForPaymentSummary
-  def upcoming_payment(user, season, generatedDataForPaymentSummary)
+  # @param [Array] generated_data_for_payment_summary
+  def upcoming_payment(user, season, generated_data_for_payment_summary)
     name = School.first.name
     @user = user
     @confirmation_token = user.confirmation_token
     @season_label = season.label
 
-    @total_due = generatedDataForPaymentSummary
+    @total_due = generated_data_for_payment_summary
                  .reduce(0.0) { |acc, d| acc + Float(d[:due_total]) }
                  .round(2)
 

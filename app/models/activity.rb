@@ -118,8 +118,8 @@ class Activity < ApplicationRecord
         new_time_interval = time_interval.dup
 
         start = interval[:start]
-        endTime = interval[:end]
-        new_time_interval.change_start_and_end(start, endTime)
+        end_time = interval[:end]
+        new_time_interval.change_start_and_end(start, end_time)
 
         new_time_interval.is_validated = true
         new_time_interval.kind = "c"

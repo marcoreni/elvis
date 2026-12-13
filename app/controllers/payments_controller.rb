@@ -674,13 +674,13 @@ class PaymentsController < ApplicationController
     tmp = CSV.parse(file_csv, col_sep: ";")
 
     bank_payments = tmp[1..].map do |row|
-      rowTmp = {}.as_json
+      row_tmp = {}.as_json
 
       tmp[0].each_with_index do |colname, i|
-        rowTmp[colname] = row[i]
+        row_tmp[colname] = row[i]
       end
 
-      rowTmp
+      row_tmp
     end
 
     # On itère sur chaque ligne du CSV
@@ -1166,7 +1166,7 @@ class PaymentsController < ApplicationController
         amount = ((activity_ref_pricing.price / activity_nb_lessons) * (des["prorata"] || activity_nb_lessons)).round(2)
       end
 
-      formattedOption = {
+      formatted_option = {
         id: des["id"],
         activity: "#{a['activity_ref']['label']} (#{a['activity_ref']['kind']})",
         des: nil,
@@ -1179,7 +1179,7 @@ class PaymentsController < ApplicationController
         due_total: amount || 0,
         isOption: true
       }
-      data.push(formattedOption)
+      data.push(formatted_option)
     end
 
     if Adhesion.enabled

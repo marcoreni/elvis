@@ -417,7 +417,7 @@ class DuePaymentController < ApplicationController
   end
 
   def payments_list_json(query, payment_method_id)
-    totalDueAmount = query.distinct.pluck(
+    total_due_amount = query.distinct.pluck(
       :id, Arel.sql("adjusted_amount(due_payments.operation, due_payments.amount)")
     ).map do |pair|
       pair[1]
@@ -427,12 +427,12 @@ class DuePaymentController < ApplicationController
 
     total_paid_query = query.where(payments: { payment_method_id: payment_method_id }) if payment_method_id
 
-    totalPaidAmount = total_paid_query
-                      .distinct
-                      .pluck("payments.id", Arel.sql("adjusted_amount(payments.operation, payments.amount)"))
-                      .map { |pair| pair[1] }
-                      .compact
-                      .sum
+    total_paid_amount = total_paid_query
+                        .distinct
+                        .pluck("payments.id", Arel.sql("adjusted_amount(payments.operation, payments.amount)"))
+                        .map { |pair| pair[1] }
+                        .compact
+                        .sum
 
     rows_count = query.count
 
@@ -466,8 +466,8 @@ class DuePaymentController < ApplicationController
       payments: payments,
       pages: pages,
       rowsCount: rows_count,
-      totalDueAmount: totalDueAmount,
-      totalPaidAmount: totalPaidAmount
+      totalDueAmount: total_due_amount,
+      totalPaidAmount: total_paid_amount
     }
   end
 

@@ -6,20 +6,20 @@ class TeachersController < ApplicationController
       :activityId
     )
 
-    activityId = t_params[:activityId]
+    activity_id = t_params[:activityId]
 
     @current_user = current_user
     @teachers = User.where(is_teacher: true).order(last_name: :asc)
 
     authorize! :manage, @current_user.is_admin
 
-    unless activityId.nil?
+    unless activity_id.nil?
       @teachers = @teachers.includes({
                                        teachers_activity_refs: :activity_ref
                                      }).where({
                                                 teachers_activity_refs: {
                                                   activity_refs: {
-                                                    id: activityId
+                                                    id: activity_id
                                                   }
                                                 }
                                               })
@@ -264,9 +264,9 @@ class TeachersController < ApplicationController
     teacher_json[:has_overlap] = !overlap.nil?
 
     if teacher_json[:has_overlap]
-      activityInstanceOverlapped = ActivityInstance.find_by(time_interval_id: overlap["id"]).as_json
-      room_id = activityInstanceOverlapped["room_id"]
-      activity_id = activityInstanceOverlapped["activity_id"]
+      activity_instance_overlapped = ActivityInstance.find_by(time_interval_id: overlap["id"]).as_json
+      room_id = activity_instance_overlapped["room_id"]
+      activity_id = activity_instance_overlapped["activity_id"]
       activity_ref_id = Activity.find(activity_id)&.activity_ref_id
 
       teacher_json[:activity_overlapped] = {

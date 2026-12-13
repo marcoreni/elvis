@@ -47,10 +47,10 @@ class ParametersController < ApplicationController
     adhesion_fee.save
 
     # save bank holidays zone
-    bankHolidaysZone = Parameter.find_or_create_by(label: "BANK_HOLIDAYS_ZONE", value_type: "string")
+    bank_holidays_zone = Parameter.find_or_create_by(label: "BANK_HOLIDAYS_ZONE", value_type: "string")
     if school_params["bankHolidaysZone"].present?
-      bankHolidaysZone.value = school_params["bankHolidaysZone"]
-      bankHolidaysZone.save
+      bank_holidays_zone.value = school_params["bankHolidaysZone"]
+      bank_holidays_zone.save
     end
 
     # captcha score
@@ -224,9 +224,9 @@ class ParametersController < ApplicationController
 
     if params[:selected] == "PDF"
       if params[:document_cleared]
-        rules_PDF = Parameter.find_or_create_by(label: "school.rules_of_procedure.blob_id", value_type: "int")
-        rules_PDF.value = nil
-        rules_PDF.save!
+        rules_pdf = Parameter.find_or_create_by(label: "school.rules_of_procedure.blob_id", value_type: "int")
+        rules_pdf.value = nil
+        rules_pdf.save!
       end
 
       @errors = "ne peut pas être vide" if !params[:document_cleared] && !params[:pdf_file]
@@ -237,11 +237,11 @@ class ParametersController < ApplicationController
         elsif MimeMagic.by_magic(File.open(params[:pdf_file])).type == "application/pdf"
           file = params[:pdf_file].open
           blob = ActiveStorage::Blob.create_and_upload!(io: file, filename: params[:pdf_file].original_filename)
-          blob_ID = ActiveStorage::Blob.find_by(key: blob.key).id
+          blob_id = ActiveStorage::Blob.find_by(key: blob.key).id
 
-          rules_PDF = Parameter.find_or_create_by(label: "school.rules_of_procedure.blob_id", value_type: "int")
-          rules_PDF.value = blob_ID
-          rules_PDF.save!
+          rules_pdf = Parameter.find_or_create_by(label: "school.rules_of_procedure.blob_id", value_type: "int")
+          rules_pdf.value = blob_id
+          rules_pdf.save!
         else
           @errors = "Mauvais format"
         end

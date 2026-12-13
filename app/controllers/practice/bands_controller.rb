@@ -42,15 +42,15 @@ module Practice
       authorize! :manage, @band
       params[:users]&.each do |user|
         if user[:id].zero?
-          createUser = User.new
-          createUser.first_name = user[:first_name]
-          createUser.last_name = user[:last_name]
-          createUser.save
+          create_user = User.new
+          create_user.first_name = user[:first_name]
+          create_user.last_name = user[:last_name]
+          create_user.save
 
-          @band.bands_users.create(user: createUser, instrument_id: user[:instrument_id])
+          @band.bands_users.create(user: create_user, instrument_id: user[:instrument_id])
         else
-          editUser = User.find_by(id: user[:id])
-          @band.bands_users.create(user: editUser, instrument_id: user[:instrument_id])
+          edit_user = User.find_by(id: user[:id])
+          @band.bands_users.create(user: edit_user, instrument_id: user[:instrument_id])
         end
       end
 

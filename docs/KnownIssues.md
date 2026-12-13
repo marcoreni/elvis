@@ -82,11 +82,21 @@ mechanically; the other ~230 needed a human call on how to wrap) across 93 files
 **347 offenses across 123 files**, zero of them `Layout/LineLength`
 (`bundle exec rubocop`, 2026-12-13). One dead, fully-commented-out block in
 `db/seeds/deduplicate_payment_schedules.rb` embedding raw JSON data snapshots (individual lines up
-to ~26k chars) got a `# rubocop:disable Layout/LineLength` instead of being mangled. What's left:
+to ~26k chars) got a `# rubocop:disable Layout/LineLength` instead of being mangled. A fourth pass
+(2026-12-13) cleared the full `Naming/VariableName` backlog (79 offenses across 18 files) by hand —
+this cop has no `AutoCorrector` in rubocop 1.90 despite being autocorrect-eligible-looking, so `-A`
+is a no-op for it. Renames were scoped strictly to local/block/instance variables and the two
+method parameters rubocop's own offenses targeted directly; camelCase hash/params keys that mirror
+the frontend's JSON/FormData contract (e.g. `school_params["bankHolidaysZone"]`,
+`params[:activityId]`) were left untouched. Incidentally also cleared 3 offenses from
+`Naming/MethodParameterName`/`Naming/BlockParameterName` (same identifiers, different cops) and
+fixed 2 files' `Layout/MultilineMethodCallIndentation`/`Layout/FirstHashElementIndentation`
+continuation-line drift caused by the renamed identifiers changing column widths. Taking the count
+to **265 offenses across 115 files** (`bundle exec rubocop`, 2026-12-13). What's left:
 
 - The remaining offenses are spread across cops needing real code changes rather than reformatting
-  (`Style/OptionalBooleanParameter`, `Naming/VariableName`, `Naming/AccessorMethodName`, a long tail
-  of *unsafe*-correctable style cops) — a future, more surgical pass, not a blind `-A`.
+  (`Style/OptionalBooleanParameter`, `Naming/AccessorMethodName`, a long tail of *unsafe*-correctable
+  style cops) — a future, more surgical pass, not a blind `-A`.
 - `Style/Documentation` is disabled in `.rubocop.yml` (conflicts with this repo's no-boilerplate-
   comments convention) — not a backlog item, a deliberate config choice.
 - 17 `Lint/Syntax` offenses in `lib/generators/elvis_plugin_model/templates/migration.rb` are not a

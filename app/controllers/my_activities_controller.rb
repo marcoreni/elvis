@@ -319,17 +319,17 @@ class MyActivitiesController < ApplicationController
     user_pack = Pack.find(params[:pack_id])
 
     if user_pack.lessons_remaining.positive?
-      params[:wish_list].each do |activityInstance|
+      params[:wish_list].each do |activity_instance|
         # inscrire l'élève au cours sélectionné, si ce n'est pas encore le cas
-        Student.find_or_create_by!(user_id: params[:user_id], activity_id: activityInstance["activity_id"])
+        Student.find_or_create_by!(user_id: params[:user_id], activity_id: activity_instance["activity_id"])
 
-        attendance = StudentAttendance.create(user_id: params[:user_id], activity_instance_id: activityInstance["id"],
+        attendance = StudentAttendance.create(user_id: params[:user_id], activity_instance_id: activity_instance["id"],
                                               is_pack: true)
         attendance.save!
 
         # ajouter la séance au planning de l'élève
         planning = Planning.find_by(user_id: params[:user_id])
-        session = ActivityInstance.find(activityInstance["id"])
+        session = ActivityInstance.find(activity_instance["id"])
         planning.time_intervals << session.time_interval
 
         if attendance
