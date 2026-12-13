@@ -551,7 +551,10 @@ exit non-zero even though every test passed. Confirmed flaky, not deterministic:
 same job (`gh run rerun`) passed cleanly. Likely a sweetalert2 cleanup timer that isn't always
 cancelled on unmount, racing against vitest's environment teardown depending on timing/test order.
 Not fixed here — if a PR's `vitest` check fails with 0 actual test failures and this exact
-`HTMLElement is not defined` error, rerun the job before investigating the PR's own diff.
+`HTMLElement is not defined` error, rerun the job before investigating the PR's own diff. Fix, if
+pursued: cancel sweetalert2's focus-restore timer on unmount in `ActivityDetailsModal.test.jsx` (or
+whichever component mounts the modal), or stub/mock sweetalert2 in that test file so no real timer
+is ever scheduled.
 
 ## `Planning.jsx`'s `handleRemoveStudent`/`handleRemoveOptionalStudent` have no live call site today
 
