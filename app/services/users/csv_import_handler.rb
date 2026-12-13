@@ -40,8 +40,11 @@ module Users
     def analyse_field(header, field, _line)
       if field.nil?
         if MANDATORY_VALUES.any? header
-          addErrorRow("Une ou plusieurs valeurs obligatoires sont manquantes",
-                      "Les valeurs obligatoires sont celles du nom, du prénom, de la date de naissance et de l'adresse mail de votre utilisateur.")
+          addErrorRow(
+            "Une ou plusieurs valeurs obligatoires sont manquantes",
+            "Les valeurs obligatoires sont celles du nom, du prénom, de la date de naissance " \
+            "et de l'adresse mail de votre utilisateur."
+          )
           return
         else
           field = ""
@@ -49,8 +52,11 @@ module Users
       else
         field = field.gsub(/\A[[:space:]]+|[[:space:]]+\z/, "")
         if field.empty? && MANDATORY_VALUES.any?(header)
-          addErrorRow("Une ou plusieurs valeurs obligatoires sont manquantes",
-                      "Les valeurs obligatoires sont celles du nom, du prénom, de la date de naissance et de l'adresse mail de votre utilisateur.")
+          addErrorRow(
+            "Une ou plusieurs valeurs obligatoires sont manquantes",
+            "Les valeurs obligatoires sont celles du nom, du prénom, de la date de naissance " \
+            "et de l'adresse mail de votre utilisateur."
+          )
         end
       end
 
@@ -77,8 +83,11 @@ module Users
       return unless header == "Role"
       return unless field != "administrateur" && field != "professeur" && field.present?
 
-      addErrorRow("Un ou plusieurs rôles sont invalides",
-                  "Le rôle renseigné est invalide. Les options sont soit 'administrateur', soit 'professeur', dans tout autre cas laissez le champ vide.")
+      addErrorRow(
+        "Un ou plusieurs rôles sont invalides",
+        "Le rôle renseigné est invalide. Les options sont soit 'administrateur', " \
+        "soit 'professeur', dans tout autre cas laissez le champ vide."
+      )
     end
 
     def import_users(file)
@@ -89,8 +98,11 @@ module Users
       headers.map! { |h| (h.strip! || h).capitalize }
 
       if headers.sort != MANDATORY_HEADERS.sort.map(&:capitalize)
-        addMessageReport("Un ou plusieurs en-têtes sont manquant(s) ou invalide(s)",
-                         "Les en-têtes doivent être: Prenom, Nom, Date de naissance, Email, Adresse, Code postal, Ville, Telephone, Role.", 0)
+        addMessageReport(
+          "Un ou plusieurs en-têtes sont manquant(s) ou invalide(s)",
+          "Les en-têtes doivent être: Prenom, Nom, Date de naissance, Email, Adresse, " \
+          "Code postal, Ville, Telephone, Role.", 0
+        )
         return @import_report[:errors]
       end
 

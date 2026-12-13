@@ -50,26 +50,31 @@ module Utils
                                               }).to_a
     inactive_users_ids = instance&.inactive_students&.pluck(:id).to_a
 
-    result["users"] = instance_users.filter { |u| !inactive_users_ids.include?(u.id) }.as_json(include: {
-                                                                                                 levels: {
-                                                                                                   include: {
-                                                                                                     activity_ref: { include: [:activity_ref_kind] },
-                                                                                                     evaluation_level_ref: {}
-                                                                                                   }
-                                                                                                 },
-                                                                                                 activity_applications: {
-                                                                                                   include: {
-                                                                                                     desired_activities: {}
-                                                                                                   }
-                                                                                                 }
-                                                                                               }) || []
-    result["inactive_users"] = instance_users.filter { |u| inactive_users_ids.include?(u.id) }.as_json(include: {
-                                                                                                         activity_applications: {
-                                                                                                           include: {
-                                                                                                             desired_activities: {}
-                                                                                                           }
-                                                                                                         }
-                                                                                                       }) || []
+    active_users_include = {
+      levels: {
+        include: {
+          activity_ref: { include: [:activity_ref_kind] },
+          evaluation_level_ref: {}
+        }
+      },
+      activity_applications: {
+        include: {
+          desired_activities: {}
+        }
+      }
+    }
+    inactive_users_include = {
+      activity_applications: {
+        include: {
+          desired_activities: {}
+        }
+      }
+    }
+
+    active_users = instance_users.filter { |u| !inactive_users_ids.include?(u.id) }
+    result["users"] = active_users.as_json(include: active_users_include) || []
+    inactive_users = instance_users.filter { |u| inactive_users_ids.include?(u.id) }
+    result["inactive_users"] = inactive_users.as_json(include: inactive_users_include) || []
 
     result
   end
