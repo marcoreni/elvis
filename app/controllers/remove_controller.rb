@@ -114,7 +114,8 @@ class RemoveController < ApplicationController
     # @type [Class<ApplicationRecord>]
     @classname = params[:classname].camelcase.constantize
 
-    # @type [{ auto_deletable_references: Array<Class<ApplicationRecord>>, undeletable_message: String, deletable_message: String, success_message: String }]
+    # @type [{ auto_deletable_references: Array<Class<ApplicationRecord>>, undeletable_message: String,
+    #   deletable_message: String, success_message: String }]
     @destroy_params = @classname.destroy_params
 
     # @type [ApplicationRecord]
@@ -124,7 +125,10 @@ class RemoveController < ApplicationController
       # @type [Array<Class<ApplicationRecord>>]
       @selected_dep_to_destroy = (params[:selected_dep_to_destroy] || []).map(&:constantize)
     rescue StandardError => e
-      Rails.logger.error("Une erreur est survenue lors de la récupération des dépendances sélectionnées. #{e.message}\n#{(e.backtrace || []).join("\n")}")
+      Rails.logger.error(
+        "Une erreur est survenue lors de la récupération des dépendances sélectionnées. " \
+        "#{e.message}\n#{(e.backtrace || []).join("\n")}"
+      )
       @selected_dep_to_destroy = []
     end
   rescue NameError => e
@@ -152,7 +156,10 @@ class RemoveController < ApplicationController
       end
     end
   rescue StandardError => e
-    Rails.logger.error("Une erreur est survenue lors de la suppression de l'objet. #{e.message}\n#{(e.backtrace || []).join("\n")}")
+    Rails.logger.error(
+      "Une erreur est survenue lors de la suppression de l'objet. " \
+      "#{e.message}\n#{(e.backtrace || []).join("\n")}"
+    )
 
     respond_to do |format|
       format.html do

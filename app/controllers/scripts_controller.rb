@@ -13,12 +13,14 @@ class ScriptsController < ApplicationController
   ].freeze
 
   def merge_users
-    #  TODO analyser l'impact de la modification de déf de Season.current (ne renvoie plus un tableau d'un seul élément mais renvoie désormais le 1er (et seul) élément de ce tableau)
+    #  TODO analyser l'impact de la modification de déf de Season.current (ne renvoie plus
+    #  un tableau d'un seul élément mais renvoie désormais le 1er (et seul) élément de ce tableau)
     @season = Season.current
   end
 
   def fix_activities_holidays
-    #  TODO analyser l'impact de la modification de déf de Season.current (ne renvoie plus un tableau d'un seul élément mais renvoie désormais le 1er (et seul) élément de ce tableau)
+    #  TODO analyser l'impact de la modification de déf de Season.current (ne renvoie plus
+    #  un tableau d'un seul élément mais renvoie désormais le 1er (et seul) élément de ce tableau)
     @season = Season.current
   end
 

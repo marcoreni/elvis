@@ -8,7 +8,8 @@ class StudentAttendancesController < ApplicationController
   end
 
   def update_all
-    student_attendances = params.permit({ student_attendances: {} })[:student_attendances].to_h.transform_keys(&StudentAttendance.method(:find))
+    student_attendances = params.permit({ student_attendances: {} })[:student_attendances]
+                                 .to_h.transform_keys(&StudentAttendance.method(:find))
     attendances = student_attendances.keys
 
     StudentAttendance.transaction do
