@@ -19,7 +19,8 @@ module Holidays
       @bank_holidays_url = "https://calendrier.api.gouv.fr/jours-feries/#{zone}/#{year}.json"
     end
 
-    # Renvoie les jours fériés de l'année civile sous la forme d'un tableau [{:date => DateTime, :label => String}, etc...]
+    # Renvoie les jours fériés de l'année civile sous la forme d'un tableau
+    # [{:date => DateTime, :label => String}, etc...]
     # ou renvoie {} en cas d'erreur
     def fetch_bank_holidays
       uri = URI(@bank_holidays_url)
