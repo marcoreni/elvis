@@ -20,7 +20,10 @@ module Holidays
       end
 
       # on attend au moins un résultat
-      return [] if response_hash["nhits"].zero?
+      # rubocop:disable Style/NumericPredicate -- nhits can be absent/nil from the API response;
+      # `.zero?` would raise NoMethodError on nil, `== 0` safely evaluates to false
+      return [] if response_hash["nhits"] == 0
+      # rubocop:enable Style/NumericPredicate
 
       academies_hash = response_hash["records"]
       academies_list = []
