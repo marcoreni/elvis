@@ -20,7 +20,8 @@ CSV.read("levels.csv", headers: false, col_sep: ";").each do |row|
 
   if !u.nil? && !row[3].nil?
     evaluation_level_ref = EvaluationLevelRef.where(
-      "translate(trim(label), '-éàçäëïöüâêîôû''', ' eacaeiouaeiou') ILIKE translate(?, '-éàçäëïöüâêîôû''', ' eacaeiouaeiou')", "%#{row[3].strip}%"
+      "translate(trim(label), '-éàçäëïöüâêîôû''', ' eacaeiouaeiou') ILIKE " \
+      "translate(?, '-éàçäëïöüâêîôû''', ' eacaeiouaeiou')", "%#{row[3].strip}%"
     ).first
     level = u.levels.select { |l| l.activity_ref.kind.include?(row[2]) && l.season_id != next_season.id }.first
 
