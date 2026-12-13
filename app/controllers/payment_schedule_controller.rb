@@ -27,11 +27,11 @@ class PaymentScheduleController < ApplicationController
       schedule = PaymentSchedule.new
       params[:schedule][:duePayments].each do |dp|
         new_due = DuePayment.create({
-                                     number: dp[:id],
-                                     amount: dp[:amount],
-                                     previsional_date: dp[:date],
-                                     payment_method_id: dp[:payment_method_id]
-                                   })
+                                      number: dp[:id],
+                                      amount: dp[:amount],
+                                      previsional_date: dp[:date],
+                                      payment_method_id: dp[:payment_method_id]
+                                    })
         new_due.reevaluate_status
         schedule.due_payments << new_due
       end
@@ -51,11 +51,11 @@ class PaymentScheduleController < ApplicationController
       schedule = PaymentSchedule.find(params[:schedule_id])
       params[:schedule][:duePayments].each do |dp|
         new_due = DuePayment.create({
-                                     number: dp[:id],
-                                     amount: dp[:amount],
-                                     previsional_date: dp[:date],
-                                     payment_method_id: dp[:payment_method_id]
-                                   })
+                                      number: dp[:id],
+                                      amount: dp[:amount],
+                                      previsional_date: dp[:date],
+                                      payment_method_id: dp[:payment_method_id]
+                                    })
         new_due.reevaluate_status
         schedule.due_payments << new_due
       end

@@ -428,11 +428,11 @@ class DuePaymentController < ApplicationController
     total_paid_query = query.where(payments: { payment_method_id: payment_method_id }) if payment_method_id
 
     total_paid_amount = total_paid_query
-                      .distinct
-                      .pluck("payments.id", Arel.sql("adjusted_amount(payments.operation, payments.amount)"))
-                      .map { |pair| pair[1] }
-                      .compact
-                      .sum
+                        .distinct
+                        .pluck("payments.id", Arel.sql("adjusted_amount(payments.operation, payments.amount)"))
+                        .map { |pair| pair[1] }
+                        .compact
+                        .sum
 
     rows_count = query.count
 
