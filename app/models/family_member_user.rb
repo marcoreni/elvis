@@ -58,7 +58,7 @@ class FamilyMemberUser < ApplicationRecord
     FamilyMemberUsers.inverse_link(link, user.sex)
   end
 
-  def get_active_adhesion
+  def active_adhesion
     adhesion = Adhesion.where("user_id = ?", user_id).last
     return adhesion unless adhesion.nil?
 

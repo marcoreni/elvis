@@ -49,7 +49,7 @@
         <div class="ibox-content">
           <div class="info-group no-margin">
             <%# <i class="fas fa-bell"></i> %>
-            <p> <%= t("views.users.show.adhesion_valid_until") %> <b><%= @user.get_last_adhesion.validity_end_date.strftime("%d/%m/%Y") %></b></p>
+            <p> <%= t("views.users.show.adhesion_valid_until") %> <b><%= @user.last_adhesion.validity_end_date.strftime("%d/%m/%Y") %></b></p>
             <% if !@distance_to_end_date.nil? && @distance_to_end_date < 30 && @distance_to_end_date > 0 %>
               <div class="alert alert-danger m-t-md text-center">
                 <i class="fas fa-exclamation-circle"></i>

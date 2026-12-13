@@ -23,7 +23,7 @@ class Student < ApplicationRecord
     :M
   end
 
-  def get_price
+  def price
     case payment_frequency
     when 1, 12
       activity.activity_ref.annual_price
@@ -40,7 +40,7 @@ class Student < ApplicationRecord
     end
   end
 
-  def get_price_format
+  def price_format
     case payment_frequency
     when 1, 12
       "annuel"

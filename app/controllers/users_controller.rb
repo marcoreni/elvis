@@ -312,11 +312,11 @@ class UsersController < ApplicationController
       { user: u, fml: nil, attached_to: u.attached_to }
     end
 
-    @adhesion = @user.get_last_adhesion
+    @adhesion = @user.last_adhesion
     @distance_to_end_date = nil
 
     unless @adhesion.nil?
-      @distance_to_end_date = (@user.get_last_adhesion.validity_end_date.to_date - DateTime.now.to_date).to_f
+      @distance_to_end_date = (@user.last_adhesion.validity_end_date.to_date - DateTime.now.to_date).to_f
     end
 
     @any_abs = @user
@@ -1345,7 +1345,7 @@ class UsersController < ApplicationController
 
     # # We only take desired activities which are not assigned, no activity, because otherwise,
     ## they are in the activities above, and this would create duplicates
-    # desired_activities << user.get_desired_activities.select {|da| da.activity.nil?}
+    # desired_activities << user.desired_activities.select {|da| da.activity.nil?}
     # desired_activities.flatten!.uniq!
 
     # user.pre_application.desired_activities = desired_activities

@@ -18,7 +18,7 @@ class DuePaymentController < ApplicationController
                          amount: params[:due_payment][:amount],
                          payment_schedule: schedule,
                          payment_method_id: params[:due_payment][:payment_method_id],
-                         number: params[:due_payment][:isAdhesionDue] ? 0 : schedule.get_due_payment_number,
+                         number: params[:due_payment][:isAdhesionDue] ? 0 : schedule.due_payment_number,
                          due_payment_status_id: DuePaymentStatus::UNPAID_ID
                        })
 

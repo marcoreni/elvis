@@ -44,7 +44,7 @@ class DesiredActivity < ApplicationRecord
     options.destroy(Option.find_by(activity_id: activity_id))
   end
 
-  def get_price
+  def price
     case payment_frequency
     when 1, 12
       activity_ref.annual_price
@@ -61,7 +61,7 @@ class DesiredActivity < ApplicationRecord
     end
   end
 
-  def get_price_format
+  def price_format
     case payment_frequency
     when 1, 12
       "annuel"
