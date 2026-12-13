@@ -779,3 +779,19 @@ literal sets `modal: true` on one line and `modal: false` a few lines later — 
 is duplicated and overwritten") and keeps only the last one, so the component always receives
 `modal: false` regardless of the first value. Not confirmed which value was actually intended; needs
 a look at `Planning.jsx`'s own use of the `modal` prop before deciding which one to drop.
+
+## `RegistrationsController#validate_user_fields`'s short-password check is dead (operator precedence)
+
+`app/controllers/registrations_controller.rb`'s `validate_user_fields` has:
+```ruby
+record.email.blank? || ((record.password.blank? || record.password.length < 8) && (!request.fullpath === "/u"))
+```
+`!request.fullpath === "/u"` parses as `(!request.fullpath) === "/u"` — a boolean compared to a
+string, always `false` (confirmed: `(!"foo" === "/u")` => `false` in `irb`). That makes the whole
+`&&` clause permanently `false`, so the short/blank-password check this is meant to gate never fires
+on any path — not even outside `/u`. Intended logic was presumably "require a real password unless
+on the `/u` signup flow" (`request.fullpath != "/u"`). Found while reviewing PR #213 (deprecation
+warnings fix, out of scope for that PR). Not confirmed whether Devise's own model-level password
+validation already covers this redundantly (would make it low-impact) or whether this is the only
+gate (would make it a real validation gap) — check that before fixing. Fix, if pursued: change to
+`request.fullpath != "/u"`.
