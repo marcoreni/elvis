@@ -56,15 +56,27 @@ from the one email flow that would normally lead there. Unclear if intentional; 
 
 `rubocop` was added 2026-08-26; a safe-autocorrect pass plus a case-by-case triage of
 `Lint/DuplicateMethods`/`Lint/MissingSuper`/`Style/ClassVars` and a full audit of
-`Style/FrozenStringLiteralComment` have all landed. Current count (2026-09-15):
-**973 offenses across 206 files** (`bundle exec rubocop`), none of them from those four cops. An
-audit of the safe-autocorrect commits themselves (2026-09-15, prompted by a real regression one of
-them caused — see `app/controllers/activity_controller.rb`'s permission-gate fix, PR #108) found no
-other instances of that bug: RuboCop's `Lint/EmptyConditionalBody` autocorrect can silently merge a
-sibling branch's code into the wrong conditional path when the branch it's collapsing has an empty
-body, but that pattern only fired once across all 4 autocorrect commits. What's left:
+`Style/FrozenStringLiteralComment` have all landed. New offenses accumulate over time as code and
+cops change, so counts here are a snapshot, not a target to re-hit exactly. A second safe-
+autocorrect batch (2026-12-13) cleared 29 more cops (`Style/RedundantInterpolation`,
+`Style/SymbolProc`, `Style/NumericPredicate`, `Style/ZeroLengthPredicate`, `Style/SafeNavigation`,
+`Style/ClassAndModuleChildren`, `Style/StringConcatenation`, `Style/ReduceToHash`,
+`Style/InverseMethods`, `Style/CollectionQuerying`, `Lint/RedundantSafeNavigation`,
+`Style/HashEachMethods`, `Style/MapIntoArray`, `Style/AndOr`, `Style/GlobalStdStream`,
+`Lint/NonAtomicFileOperation`, `Style/SpecialGlobalVars`, `Style/PreferredHashMethods`,
+`Style/ComparableBetween`, `Style/RaiseArgs`, `Style/FloatDivision`, `Style/SingleArgumentDig`,
+`Style/SlicingWithRange`, `Style/MutableConstant`, `Style/For`, `Lint/SafeNavigationChain`,
+`Lint/AmbiguousRange`, `Lint/UselessMethodDefinition`, `Style/HashFetchChain`,
+`Style/ClassEqualityComparison`), taking the count from 967 to **689 offenses across 173 files**
+(`bundle exec rubocop`, 2026-12-13), none of them from those 29 cops or the four from the first
+pass. One real regression was caught in review before merging (not in the committed diff):
+`Lint/UselessMethodDefinition`'s autocorrect deleted `User#set_reset_password_token`, whose only
+purpose is flipping that method's visibility from `protected` (inherited from
+`Devise::Models::Recoverable`) to `public` — `UsersController` calls it externally. Restored with a
+`# rubocop:disable Lint/UselessMethodDefinition` + explanatory comment, same pattern as the existing
+`Lint/MissingSuper` exceptions in `app/mailers/liquid_drops/*.rb`. What's left:
 
-- `Layout/LineLength` (~349) — rubocop's corrector can only reflow what it can mechanically split;
+- `Layout/LineLength` (~340) — rubocop's corrector can only reflow what it can mechanically split;
   the rest need a human call on how to wrap.
 - The remaining offenses are spread across cops needing real code changes rather than reformatting
   (`Style/OptionalBooleanParameter`, `Naming/VariableName`, `Naming/AccessorMethodName`, a long tail
