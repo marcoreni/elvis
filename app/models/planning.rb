@@ -27,7 +27,7 @@ class Planning < ApplicationRecord
   end
 
   def update_intervals(intervals, season_id)
-    intervalList = []
+    interval_list = []
 
     season = nil
     season = Season.find(season_id) unless season_id.blank?
@@ -59,7 +59,7 @@ class Planning < ApplicationRecord
         holiday_dates = season.holidays.map(&:date)
 
         while interval.end < recurrence_end
-          intervalList << interval if !holiday_dates.include?(interval.start&.to_date) && interval.save
+          interval_list << interval if !holiday_dates.include?(interval.start&.to_date) && interval.save
 
           interval = interval.dup
           interval.id = nil
@@ -80,11 +80,11 @@ class Planning < ApplicationRecord
         interval.save
       end
 
-      intervalList << interval if time_intervals.where(id: interval.id).none?
+      interval_list << interval if time_intervals.where(id: interval.id).none?
     end
 
-    time_intervals << intervalList
-    intervalList
+    time_intervals << interval_list
+    interval_list
   end
 
   def create_availability(time_interval)
