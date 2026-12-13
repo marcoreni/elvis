@@ -42,12 +42,19 @@ class NotifyUsersOfApplicationStateJob < ApplicationJob
       Rails.logger.error "Error in NotifyUsersOfApplicationStateJob: #{e.message}"
 
       if current_user_id.present?
-        MessageMailer.with(message: {
-                             title: "Notification d'erreur lors de l'envoi des mails",
-                             content: "Une erreur est survenue lors de l'envoi des mails de notification des états des candidatures. Les utilisateurs suivant ont bien reçu leur mail : #{email_user_sended.join(', ')}.",
-                             isSMS: false,
-                             isEmail: true
-                           }, to: User.where(id: current_user_id, from: User.new(email: Parameter.get_value("app.application_mailer.default_from")))).send_message.deliver_later
+        content = "Une erreur est survenue lors de l'envoi des mails de notification des " \
+                  "états des candidatures. Les utilisateurs suivant ont bien reçu leur mail : " \
+                  "#{email_user_sended.join(', ')}."
+        from_user = User.new(email: Parameter.get_value("app.application_mailer.default_from"))
+        MessageMailer.with(
+          message: {
+            title: "Notification d'erreur lors de l'envoi des mails",
+            content: content,
+            isSMS: false,
+            isEmail: true
+          },
+          to: User.where(id: current_user_id, from: from_user)
+        ).send_message.deliver_later
       end
     end
   end

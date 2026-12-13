@@ -10,7 +10,10 @@ class PluginStateListener < BaseListener
       plugins = Plugin.where(id: args[:plugin_ids])
 
       plugins.each do |plugin|
-        EventHandler.send(plugin.name.start_with?("plugin_") ? plugin.name : plugin.name.prepend("plugin_")).send(plugin.activated_at.nil? ? :deactivated : :activated).trigger(
+        event_group_name = plugin.name.start_with?("plugin_") ? plugin.name : plugin.name.prepend("plugin_")
+        event_name = plugin.activated_at.nil? ? :deactivated : :activated
+
+        EventHandler.send(event_group_name).send(event_name).trigger(
           sender: self.class.name,
           args: plugin.as_json.except("id", "download_gem_link", "partial", "hidden")
         )
