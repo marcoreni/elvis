@@ -817,9 +817,9 @@ class UsersController < ApplicationController
     end
 
     organizations = Organization.all
-    @organizationOptions = []
+    @organization_options = []
     organizations.each do |o|
-      @organizationOptions.push(label: o.name, value: o.id)
+      @organization_options.push(label: o.name, value: o.id)
     end
   end
 
@@ -1231,8 +1231,8 @@ class UsersController < ApplicationController
   end
 
   def unlink_address
-    toUpdate = User.find(params[:id])
-    toUpdate&.update(address: nil)
+    to_update = User.find(params[:id])
+    to_update&.update(address: nil)
   end
 
   def upload_avatar
