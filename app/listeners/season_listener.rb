@@ -39,8 +39,8 @@ class SeasonListener < BaseListener
             opening_date_for_new_applications: season.opening_date_for_new_applications + diff_duration,
             closing_date_for_applications: season.closing_date_for_applications + diff_duration,
             date_for_teacher_planning_validation: if season.date_for_teacher_planning_validation
-                                                     season.date_for_teacher_planning_validation + diff_duration
-                                                   end,
+                                                    season.date_for_teacher_planning_validation + diff_duration
+                                                  end,
             label: "Saison #{season.start.year + diff}-#{season.end.year + diff}"
           )
 

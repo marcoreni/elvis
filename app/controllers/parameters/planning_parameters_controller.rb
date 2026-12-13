@@ -20,9 +20,9 @@ module Parameters
       previous_season = current_season.previous
 
       if previous_season.present? && @school.planning.time_intervals
-                                             .where(start: current_season.start..current_season.end).empty?
+                                            .where(start: current_season.start..current_season.end).empty?
         school_availabilities = @school.planning.time_intervals
-                                        .where(start: previous_season.start..previous_season.end).to_a
+                                       .where(start: previous_season.start..previous_season.end).to_a
 
         school_availabilities = school_availabilities.map do |availability|
           av = availability.dup

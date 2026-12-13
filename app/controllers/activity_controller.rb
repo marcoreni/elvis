@@ -287,7 +287,7 @@ class ActivityController < ApplicationController
       if season.next
         # ne peut en avoir qu'une par saison
         pre_application = user.pre_applications.includes(:pre_application_activities)
-                               .where(season: season.next).first
+                              .where(season: season.next).first
 
         if pre_application.present?
           pre_application.pre_application_activities.each do |pre_application_activity|
@@ -574,7 +574,7 @@ class ActivityController < ApplicationController
 
     if time_interval.nil?
       time_interval = activity.activity_instances.joins(:time_interval)
-                               .order("time_intervals.start").first&.time_interval
+                              .order("time_intervals.start").first&.time_interval
     end
 
     teacher = activity.teacher
@@ -639,8 +639,8 @@ class ActivityController < ApplicationController
 
     unless activityId.nil?
       time_intervals = ActivityInstance.where(activity_id: activityId)
-                                        .select(:id, :time_interval_id)
-                                        .as_json({ include: { student_attendances: {} } })
+                                       .select(:id, :time_interval_id)
+                                       .as_json({ include: { student_attendances: {} } })
       time_intervals = time_intervals.map do |ti|
         { activity_instance_id: ti["id"], time_interval: TimeInterval.find(ti["time_interval_id"]),
           student_count: ti["student_attendances"].count }
@@ -1018,16 +1018,16 @@ class ActivityController < ApplicationController
                 .joins(:time_interval)
                 .order!(Arel.sql("(extract(DOW FROM time_intervals.start) + 6)::integer % 7 #{direction}"))
       when "occupation"
-        query = query.joins(:activity_ref).order(Arel.sql(
+        occupation_order_sql =
           "(SELECT COUNT(*) FROM students WHERE students.activity_id = activities.id)::float / " \
           "activity_refs.occupation_limit::float #{direction}"
-        ))
+        query = query.joins(:activity_ref).order(Arel.sql(occupation_order_sql))
       when "season_id"
-        query = query.joins(:time_interval).joins(Arel.sql(
+        season_join_sql =
           "LEFT OUTER JOIN seasons ON tstzrange(seasons.start, seasons.end, '[]') @> " \
           "tstzrange(LEAST(time_intervals.start, time_intervals.end), " \
           "GREATEST(time_intervals.start, time_intervals.end))"
-        )).order("seasons.id #{direction}")
+        query = query.joins(:time_interval).joins(Arel.sql(season_join_sql)).order("seasons.id #{direction}")
       when "group_name"
         query = query.order("activities.group_name #{direction}")
       end

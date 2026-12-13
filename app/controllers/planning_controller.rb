@@ -53,8 +53,8 @@ class PlanningController < ApplicationController
     room_refs = Room.includes(:location).all
     @room_refs = ActiveModelSerializers::SerializableResource.new(room_refs, each_serializer: RoomSerializer)
     @teachers = User.teachers.order(:last_name, :first_name)
-                     .includes(:teachers_activity_refs, :planning)
-                     .as_json(include: %i[teachers_activity_refs planning])
+                    .includes(:teachers_activity_refs, :planning)
+                    .as_json(include: %i[teachers_activity_refs planning])
     @users_for_navigation = @teachers
 
     # ouid = origin user id
@@ -203,8 +203,8 @@ class PlanningController < ApplicationController
     room_refs = Room.includes(:location).all
     @room_refs = ActiveModelSerializers::SerializableResource.new(room_refs, each_serializer: RoomSerializer)
     @teachers = User.teachers.order(:last_name, :first_name)
-                     .includes(:teachers_activity_refs, :planning)
-                     .as_json(include: %i[teachers_activity_refs planning])
+                    .includes(:teachers_activity_refs, :planning)
+                    .as_json(include: %i[teachers_activity_refs planning])
     @levels = EvaluationLevelRef.all
     @locations = Location.all.as_json
     @show_activity_code = Parameter.get_value("planning.card.show_activity_code", default: false)
@@ -405,8 +405,8 @@ class PlanningController < ApplicationController
     @activity_refs = ActivityRef.all
     @evaluation_level_refs = EvaluationLevelRef.all
     @teachers = User.teachers.order(:last_name, :first_name)
-                     .includes(:teachers_activity_refs, :planning)
-                     .as_json(include: %i[teachers_activity_refs planning])
+                    .includes(:teachers_activity_refs, :planning)
+                    .as_json(include: %i[teachers_activity_refs planning])
 
     day = DateTime.now.to_date
 
@@ -429,8 +429,8 @@ class PlanningController < ApplicationController
     @activity_refs = ActivityRef.all
     @show_activity_code = Parameter.get_value("planning.card.show_activity_code", default: false)
     @teachers = User.teachers.order(:last_name, :first_name)
-                     .includes(:teachers_activity_refs, :planning)
-                     .as_json(include: %i[teachers_activity_refs planning])
+                    .includes(:teachers_activity_refs, :planning)
+                    .as_json(include: %i[teachers_activity_refs planning])
 
     @season = Season.current.as_json({ include: [:holidays] })
     @next_season = Season.next.as_json({ include: [:holidays] })
@@ -720,11 +720,9 @@ class PlanningController < ApplicationController
 
       user.planning.time_slots.each do |slot|
         has_incoherent_activity = !slot.time_interval.activity.nil? &&
-                                   user.students.joins(:activity)
-                                       .where("activities.time_interval_id": slot.time_interval_id).none?
-        if has_incoherent_activity
-          students.push user
-        end
+                                  user.students.joins(:activity)
+                                      .where("activities.time_interval_id": slot.time_interval_id).none?
+        students.push user if has_incoherent_activity
       end
     end
 
@@ -740,11 +738,9 @@ class PlanningController < ApplicationController
 
       user.planning.time_slots.each do |slot|
         has_incoherent_activity = !slot.time_interval.activity.nil? &&
-                                   user.students.joins(:activity)
-                                       .where("activities.time_interval_id": slot.time_interval_id).none?
-        if has_incoherent_activity
-          slot.destroy!
-        end
+                                  user.students.joins(:activity)
+                                      .where("activities.time_interval_id": slot.time_interval_id).none?
+        slot.destroy! if has_incoherent_activity
       end
     end
   end

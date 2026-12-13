@@ -12,7 +12,7 @@ class ActivityTiCorrectorJob < ApplicationJob
         puts_s << "Processing batch of #{activities.size} activities"
         activities.each do |activity|
           first_activity_instance = activity.activity_instances.joins(:time_interval)
-                                             .order("time_intervals.start").first
+                                            .order("time_intervals.start").first
           next unless first_activity_instance.present?
 
           puts_s << "Activity #{activity.id} has no time_interval, setting it from " \

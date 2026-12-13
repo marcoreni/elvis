@@ -111,7 +111,7 @@ class Activity < ApplicationRecord
           interval[:end] < from_date ||
           interval[:end] > to_date)
 
-      # we don't want to create a duplicate time_interval
+      #  we don't want to create a duplicate time_interval
       if DateTime.parse(interval[:start].to_s).to_date == time_interval.start.to_date
         time_interval_instances << time_interval
       else

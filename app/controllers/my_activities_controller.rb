@@ -271,10 +271,9 @@ class MyActivitiesController < ApplicationController
     annual_activities_this_month.each do |activity|
       activity.desired_activities.each do |desired_activity|
         next if desired_activity.activity.nil?
+
         activity_start = desired_activity.activity.time_interval.start
-        if activity_start < date.beginning_of_month || activity_start > date.end_of_month
-          next
-        end
+        next if activity_start < date.beginning_of_month || activity_start > date.end_of_month
 
         upcoming_activities_this_month.push(desired_activity.activity)
       end

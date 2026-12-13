@@ -176,10 +176,10 @@ class PaymentsController < ApplicationController
         end
 
         due_payments_source = if params[:payer_id].present?
-                                 @schedules.dig(@season.id, params[:payer_id].to_i)
-                               else
-                                 @schedules[@season.id]&.values&.first
-                               end
+                                @schedules.dig(@season.id, params[:payer_id].to_i)
+                              else
+                                @schedules[@season.id]&.values&.first
+                              end
         due_payment_ids = due_payments_source&.fetch(
           "due_payments", []
         )&.map do |d|
@@ -938,19 +938,18 @@ class PaymentsController < ApplicationController
 
       # verify if exist a due_payment for the user
       why_payers_added = {}
-      tmp_payers = tmp_fm
-                   .filter do |fm|
-                     fm.is_paying_for ||
-                       fm.member.payment_schedules.find_by(season_id: s.id)&.due_payments&.any?
-                   end
-                   .map do |fm|
+      filtered_fm = tmp_fm.filter do |fm|
+        fm.is_paying_for ||
+          fm.member.payment_schedules.find_by(season_id: s.id)&.due_payments&.any?
+      end
+      tmp_payers = filtered_fm.map do |fm|
         # add an atribute to get the payer adding decision
         # (added because is_paying or added because of a payment schedule)
         why_payers_added[fm.member_id] = fm.is_paying_for
 
         fm.member
       end
-                     .compact
+                               .compact
 
       # Also add the user to tmp_payers if they are paying or have due payments for the season
       if user.is_paying || user.payment_schedules.find_by(season_id: s.id)&.due_payments&.any?

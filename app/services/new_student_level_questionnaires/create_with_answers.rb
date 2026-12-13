@@ -18,7 +18,7 @@ module NewStudentLevelQuestionnaires
         )
 
         already_practiced_instrument = Question.new_student_level_questionnaire
-                                                 .find_by(name: "already_practiced_instrument")
+                                               .find_by(name: "already_practiced_instrument")
 
         @answers.each do |id, val|
           question = Question.new_student_level_questionnaire.find(id)
