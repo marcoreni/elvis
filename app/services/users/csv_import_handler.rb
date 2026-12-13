@@ -18,8 +18,8 @@ module Users
     end
 
     def valid_date?(date)
-      dateFormat = "%d-%m-%Y"
-      DateTime.strptime(date, dateFormat)
+      date_format = "%d-%m-%Y"
+      DateTime.strptime(date, date_format)
       true
     rescue ArgumentError
       false
@@ -33,8 +33,8 @@ module Users
       @import_report[:errors][key][:message].push(message)
     end
 
-    def addErrorRow(errorType, message)
-      @row_result.key?(errorType) ? @row_result[errorType] += " #{message}" : @row_result[errorType] = message
+    def addErrorRow(error_type, message)
+      @row_result.key?(error_type) ? @row_result[error_type] += " #{message}" : @row_result[error_type] = message
     end
 
     def analyse_field(header, field, _line)

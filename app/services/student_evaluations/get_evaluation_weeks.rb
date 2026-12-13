@@ -11,11 +11,11 @@ module StudentEvaluations
 
       year = next_season.nil? ? current_season.end.year : next_season.start.year
 
-      fromMonth = Time.new(year, 6, 1)
-      toMonth = Time.new(year, 9, 1)
+      from_month = Time.new(year, 6, 1)
+      to_month = Time.new(year, 9, 1)
 
-      from = fromMonth.to_date.beginning_of_month.beginning_of_week
-      to = toMonth.to_date.end_of_month.end_of_week
+      from = from_month.to_date.beginning_of_month.beginning_of_week
+      to = to_month.to_date.end_of_month.end_of_week
 
       (from..to).each_with_object({}) do |date, dates|
         dates[date.year] = {} if dates[date.year].nil?
