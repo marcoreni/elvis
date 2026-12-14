@@ -23,3 +23,19 @@ AllCops:
         # ERB generator templates (`<%= %>` placeholders), not real Ruby - RuboCop's parser
         # chokes on them as syntax errors.
         - "lib/generators/**/templates/**/*"
+
+# `EventHandler.<domain>.<event>.subscribe { |sender:, args:| ... }` blocks (see
+# docs/EventListeners.md) must declare exactly these two required keyword parameters -
+# `Event#subscribe` (lib/elvis/event.rb) inspects `block.parameters` and raises
+# "block must have 2 parameters: sender: Object, args: Hash" at subscribe time otherwise.
+# Because they're required *keyword* parameters, not positional, Ruby also binds them by
+# name at the `block.call(sender: ..., args: ...)` call site (lib/elvis/event.rb,
+# app/jobs/base_event_job.rb) - so the usual `_sender`/`_args` rename the cop suggests for
+# unused args is not a safe fix either; it would raise `ArgumentError: unknown keyword`.
+# Confirmed empirically via a throwaway `bin/rails runner` script subscribing a zero-arg
+# block through both the sync and async (job-based) paths - both raised immediately.
+Lint/UnusedBlockArgument:
+    Exclude:
+        - "app/listeners/**/*"
+        - "spec/requests/payments_controller_formula_activities_spec.rb"
+        - "spec/requests/payments_controller_option_activities_spec.rb"

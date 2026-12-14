@@ -114,12 +114,25 @@ model-method offenses were all genuinely safe (no route involvement), but one
 needed a non-default name: the sibling method `#list_of_options` has a local variable named
 `options`, and a same-named method call there would have silently resolved to that local instead
 of recursing, turning `options << get_options` into a self-referential no-op. Taking the count to
-**226 offenses across 103 files** (`bundle exec rubocop`, 2026-12-13). What's left:
+**226 offenses across 103 files** (`bundle exec rubocop`, 2026-12-13). A sixth pass (2026-12-14)
+investigated the full `Lint/UnusedBlockArgument` backlog (29 offenses across 9 files: 7
+`app/listeners/*.rb` files plus `spec/requests/payments_controller_{formula,option}_activities_spec.rb`).
+All 29 turned out to be `EventHandler.<domain>.<event>.subscribe { |sender:, args:| ... }` blocks
+(see `docs/EventListeners.md`) — `Event#subscribe` (`lib/elvis/event.rb`) inspects `block.parameters`
+and raises at subscribe time unless the block has exactly these two required keyword parameters, and
+because they're keyword (not positional) parameters, Ruby also binds them by name at the
+`block.call(sender: ..., args: ...)` call site, so the cop's own suggested fixes — dropping the
+parameters entirely, or renaming unused ones to `_sender`/`_args` — both break the app. Confirmed
+empirically with a throwaway `bin/rails runner` script subscribing a zero-arg block through both the
+sync and async (job-based) paths: both raised `RuntimeError: block must have 2 parameters: sender:
+Object, args: Hash` immediately. Fixed via a `Lint/UnusedBlockArgument`-scoped `Exclude:` in
+`.rubocop.yml` (not a code change) covering `app/listeners/**/*` and the two spec files, with a
+comment explaining why. Taking the count to **197 offenses across 94 files** (`bundle exec rubocop`,
+2026-12-14), zero of them `Lint/UnusedBlockArgument`. What's left:
 
 - The remaining offenses are spread across cops needing real code changes rather than reformatting
-  (`Style/OptionalBooleanParameter`, `Naming/PredicateMethod`/`Naming/PredicatePrefix`,
-  `Lint/UnusedBlockArgument`, a long tail of *unsafe*-correctable style cops) — a future, more
-  surgical pass, not a blind `-A`.
+  (`Style/OptionalBooleanParameter`, `Naming/PredicateMethod`/`Naming/PredicatePrefix`, a long tail of
+  *unsafe*-correctable style cops) — a future, more surgical pass, not a blind `-A`.
 - `Style/Documentation` is disabled in `.rubocop.yml` (conflicts with this repo's no-boilerplate-
   comments convention) — not a backlog item, a deliberate config choice.
 - 17 `Lint/Syntax` offenses in `lib/generators/elvis_plugin_model/templates/migration.rb` are not a
