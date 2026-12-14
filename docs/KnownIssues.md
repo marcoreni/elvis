@@ -92,11 +92,34 @@ the frontend's JSON/FormData contract (e.g. `school_params["bankHolidaysZone"]`,
 `Naming/MethodParameterName`/`Naming/BlockParameterName` (same identifiers, different cops) and
 fixed 2 files' `Layout/MultilineMethodCallIndentation`/`Layout/FirstHashElementIndentation`
 continuation-line drift caused by the renamed identifiers changing column widths. Taking the count
-to **265 offenses across 115 files** (`bundle exec rubocop`, 2026-12-13). What's left:
+to 265 offenses across 115 files. A fifth pass (2026-12-13) cleared the full
+`Naming/AccessorMethodName` backlog (41 offenses across 22 files) by hand — this cop has no
+`AutoCorrector` either, and unlike the previous passes it needed a per-offense judgment call rather
+than a mechanical rename: most of the 27 controller offenses are Rails actions whose method name
+is also their `config/routes.rb` `to:` target. Where that route uses the repo's usual explicit
+`get/post "path", to: "controller#action"` form, the URL path is a separate literal string from the
+Ruby method name, so 21 of them were renamed with only the `to:` mapping updated to match (URL,
+any `as:` helper, and any frontend fetch/axios call — which all hit the literal path, never the
+method name — are unaffected). Two stayed disabled with a reason comment instead:
+`RemoveController#get_references` (also named directly in a request/controller spec and in
+`app/models/application_record.rb`'s comments) and `PlanningController#get_intervals` (named in
+`app/models/time_interval.rb`, a request spec, and frontend comments; its own body also has a
+local `intervals` var that would collide with a same-named method). One rename
+(`UsersController#get_hours_sheet`) could not become the bare `hours_sheet` the cop's naming
+would suggest — that name was already taken by a different, pre-existing action in the same
+controller — so it became `#hours_sheet_data` instead; caught by grepping for duplicate `def`s
+after each rename, not by rubocop itself (a silently-overridden method isn't a lint error). The 14
+model-method offenses were all genuinely safe (no route involvement), but one
+(`User#get_options` → `#activity_options` rather than the cop-suggested bare `#options`) also
+needed a non-default name: the sibling method `#list_of_options` has a local variable named
+`options`, and a same-named method call there would have silently resolved to that local instead
+of recursing, turning `options << get_options` into a self-referential no-op. Taking the count to
+**226 offenses across ~115 files** (`bundle exec rubocop`, 2026-12-13). What's left:
 
 - The remaining offenses are spread across cops needing real code changes rather than reformatting
-  (`Style/OptionalBooleanParameter`, `Naming/AccessorMethodName`, a long tail of *unsafe*-correctable
-  style cops) — a future, more surgical pass, not a blind `-A`.
+  (`Style/OptionalBooleanParameter`, `Naming/PredicateMethod`/`Naming/PredicatePrefix`,
+  `Lint/UnusedBlockArgument`, a long tail of *unsafe*-correctable style cops) — a future, more
+  surgical pass, not a blind `-A`.
 - `Style/Documentation` is disabled in `.rubocop.yml` (conflicts with this repo's no-boilerplate-
   comments convention) — not a backlog item, a deliberate config choice.
 - 17 `Lint/Syntax` offenses in `lib/generators/elvis_plugin_model/templates/migration.rb` are not a
