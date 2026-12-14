@@ -1,7 +1,7 @@
 <%
   @season = Season.current_apps_season
-  @is_pre_application_period = Season.is_pre_application_period
-  @display_registration = Season.registration_opened
+  @is_pre_application_period = Season.pre_application_period?
+  @display_registration = Season.registration_opened?
 %>
 
 <style>

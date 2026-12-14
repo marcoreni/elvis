@@ -21,7 +21,7 @@ class ConsentDocument < ApplicationRecord
 
   has_many :consent_document_users, dependent: :destroy
 
-  def self.has_consented?(id, user_id)
+  def self.consented?(id, user_id)
     ConsentDocumentUser.where(consent_document_id: id, user_id: user_id).first&.has_consented
   end
 

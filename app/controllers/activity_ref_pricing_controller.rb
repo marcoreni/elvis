@@ -4,7 +4,7 @@ class ActivityRefPricingController < ApplicationController
   def index; end
 
   def create
-    if verify_inputs
+    if verify_inputs?
       render json: { errors: [I18n.t("views.activity_ref_pricing.create.errors.missing_fields")] },
              status: :unprocessable_entity
       return
@@ -22,7 +22,7 @@ class ActivityRefPricingController < ApplicationController
     to_season = Season.find(@activity_ref_pricings.to_season_id) unless @activity_ref_pricings.to_season_id.nil?
     activity_ref = ActivityRef.find(params[:activity_ref_id])
 
-    if !to_season.nil? && !from_season.starts_before(to_season)
+    if !to_season.nil? && !from_season.starts_before?(to_season)
       render json: { errors: [I18n.t("views.activity_ref_pricing.create.errors.invalid_period")] },
              status: :unprocessable_entity
       return
@@ -46,7 +46,7 @@ class ActivityRefPricingController < ApplicationController
   end
 
   def update
-    if verify_inputs
+    if verify_inputs?
       render json: { errors: [I18n.t("views.activity_ref_pricing.update.errors.missing_fields")] },
              status: :unprocessable_entity
       return
@@ -58,7 +58,7 @@ class ActivityRefPricingController < ApplicationController
     from_season = Season.find(params[:fromSeason][:value])
     to_season = Season.find(to_season_value) unless to_season_value.nil?
 
-    if !to_season_value.nil? && !from_season.starts_before(to_season)
+    if !to_season_value.nil? && !from_season.starts_before?(to_season)
       render json: { errors: [I18n.t("views.activity_ref_pricing.update.errors.invalid_period")] },
              status: :unprocessable_entity
       return
@@ -157,7 +157,7 @@ class ActivityRefPricingController < ApplicationController
     ActivityRefPricing.where(activity_ref_id: activity_ref_id, pricing_category_id: pricing_category.id).any?
   end
 
-  def verify_inputs
+  def verify_inputs?
     params[:name].nil? || params[:fromSeason].nil?
   end
 end

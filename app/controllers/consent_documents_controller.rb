@@ -117,7 +117,7 @@ class ConsentDocumentsController < ApplicationController
     render json: jsonize_consent_document_query(ConsentDocument.all.order(:index))
   end
 
-  def has_consented
+  def consented?
     consent_document_user = ConsentDocumentUser.find_by(consent_document_id: params[:id], user_id: params[:user_id])
 
     render json: { has_consented: consent_document_user&.has_consented || false }

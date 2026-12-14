@@ -72,7 +72,7 @@ class Season < ApplicationRecord
     end
   end
 
-  def self.is_pre_application_period
+  def self.pre_application_period?
     season = current_apps_season || current
 
     return false if season.nil?
@@ -84,7 +84,7 @@ class Season < ApplicationRecord
       the_time < season.opening_date_for_new_applications
   end
 
-  def self.registration_opened
+  def self.registration_opened?
     season = current_apps_season || current
 
     # si on n'a pas de saison en cours, on considère que les inscriptions sont ouvertes (bdd vide)
@@ -135,12 +135,17 @@ class Season < ApplicationRecord
     end
   end
 
+  # rubocop:disable Naming/PredicatePrefix, Naming/PredicateMethod -- serialized verbatim as the
+  # JSON key "is_next" via `@seasons.as_json(methods: [:is_next])` in
+  # app/views/activity/index.html.erb and read as `season.is_next` by
+  # frontend/components/courses/LessonList.tsx; renaming here would require a paired frontend change.
   def is_next
     s = Season.current
     return false if s.nil?
 
     s.next_season_id == id
   end
+  # rubocop:enable Naming/PredicatePrefix, Naming/PredicateMethod
 
   def check_start_end
     return unless start.present? && self.end.present? && start > self.end
@@ -216,7 +221,7 @@ class Season < ApplicationRecord
     previous_season.save!
   end
 
-  def starts_before(to_season)
+  def starts_before?(to_season)
     start <= to_season.start
   end
 
