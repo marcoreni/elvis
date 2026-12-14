@@ -502,7 +502,7 @@ class ActivitiesApplicationsController < ApplicationController
 
     @adhesion_prices = AdhesionPrice.all.as_json
 
-    @application_messages = get_messages
+    @application_messages = application_messages
 
     @packs = Elvis::CacheUtils.cache_block_if_enabled("activity_refs_packs:season_#{Season.current.id}") do
       ActivityRefPricing
@@ -710,7 +710,7 @@ class ActivitiesApplicationsController < ApplicationController
 
     @adhesion_prices = Adhesion.all.as_json
 
-    @application_messages = get_messages
+    @application_messages = application_messages
   end
 
   def create
@@ -1575,7 +1575,7 @@ class ActivitiesApplicationsController < ApplicationController
                                               })
   end
 
-  def get_activity_application_parameters
+  def activity_application_parameters
     auto_assign_param = Parameter.find_by(label: "activityApplication.automatic_status")
 
     auto_assign_enabled = auto_assign_param&.value == "true"
@@ -1620,7 +1620,7 @@ class ActivitiesApplicationsController < ApplicationController
     end
   end
 
-  def get_messages
+  def application_messages
     application_messages = { "pricing_info_application" => "", "availability_info_application" => "" }
 
     application_messages.each do |label, _value|

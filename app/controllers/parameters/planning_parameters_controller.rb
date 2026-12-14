@@ -70,7 +70,7 @@ module Parameters
       end
     end
 
-    def get_hours_before_cancelling_activity
+    def hours_before_cancelling_activity
       hours = Parameter.find_by(
         label: "planning.hours_before_cancelling_activity",
         value_type: "integer"

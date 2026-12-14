@@ -1327,7 +1327,7 @@ class PaymentsController < ApplicationController
                   })
     end.as_json
 
-    @options = user.get_list_of_options.as_json({
+    @options = user.list_of_options.as_json({
                                                   include: {
                                                     activity: {
                                                       include: [:activity_ref],

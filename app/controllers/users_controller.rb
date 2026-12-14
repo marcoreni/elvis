@@ -312,11 +312,11 @@ class UsersController < ApplicationController
       { user: u, fml: nil, attached_to: u.attached_to }
     end
 
-    @adhesion = @user.get_last_adhesion
+    @adhesion = @user.last_adhesion
     @distance_to_end_date = nil
 
     unless @adhesion.nil?
-      @distance_to_end_date = (@user.get_last_adhesion.validity_end_date.to_date - DateTime.now.to_date).to_f
+      @distance_to_end_date = (@user.last_adhesion.validity_end_date.to_date - DateTime.now.to_date).to_f
     end
 
     @any_abs = @user
@@ -604,7 +604,7 @@ class UsersController < ApplicationController
   # TODO/DECIDE ajuster les filtres sur les time intervals
   #      voir s'il faut un système de feuille d'heures incomplète/complète
   #      garder les feuilles en mémoire (même vides ?)
-  def get_hours_sheet
+  def hours_sheet_data
     user = User.find(params[:id])
 
     year = params[:year]
@@ -1205,7 +1205,7 @@ class UsersController < ApplicationController
     render json: level
   end
 
-  def get_family_links_with_user
+  def family_links_with_user
     user = User.find(params[:id])
     season = Season.find(params[:season_id])
 
@@ -1345,7 +1345,7 @@ class UsersController < ApplicationController
 
     # # We only take desired activities which are not assigned, no activity, because otherwise,
     ## they are in the activities above, and this would create duplicates
-    # desired_activities << user.get_desired_activities.select {|da| da.activity.nil?}
+    # desired_activities << user.desired_activities.select {|da| da.activity.nil?}
     # desired_activities.flatten!.uniq!
 
     # user.pre_application.desired_activities = desired_activities
@@ -1905,7 +1905,7 @@ class UsersController < ApplicationController
     @referent_user = @user.attached_to # si compte rattaché, on trouve le compte principal
   end
 
-  def get_attached_users
+  def attached_users
     authorize! :manage, current_user.is_admin
     user_id = params[:id]
 

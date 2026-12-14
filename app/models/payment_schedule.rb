@@ -31,7 +31,7 @@ class PaymentSchedule < ApplicationRecord
     :M
   end
 
-  def get_due_payment_number
+  def due_payment_number
     prev = due_payments.pluck(:number).compact.max
     prev.nil? ? 1 : prev + 1
   end

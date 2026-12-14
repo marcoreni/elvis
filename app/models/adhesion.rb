@@ -47,7 +47,7 @@ class Adhesion < ApplicationRecord
     end
   end
 
-  def self.set_fee(value)
+  def self.fee=(value)
     adhesion_fee = Parameter.find_or_create_by(label: "ADHESION_FEE", value_type: "float")
     adhesion_fee.value = value
     adhesion_fee.save

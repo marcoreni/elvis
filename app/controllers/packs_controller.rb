@@ -7,7 +7,7 @@ class PacksController < ApplicationController
     redirect_to root_path
   end
 
-  def get_student_packs_attendance
+  def student_packs_attendance
     render json: {
       teachers: User.where(is_teacher: true).as_json(only: %i[id first_name last_name]),
       activity_refs: ActivityRef.all.as_json(only: %i[id label]),
@@ -17,7 +17,7 @@ class PacksController < ApplicationController
     }
   end
 
-  def get_student_packs_attendance_by_filter
+  def student_packs_attendance_by_filter
     packs = Pack.all
 
     unless params[:selectedTeacher].empty?

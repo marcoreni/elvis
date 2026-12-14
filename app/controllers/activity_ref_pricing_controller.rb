@@ -123,7 +123,7 @@ class ActivityRefPricingController < ApplicationController
     end
   end
 
-  def get_seasons_and_pricing_categories
+  def seasons_and_pricing_categories
     respond_to do |format|
       format.json do
         render json: {

@@ -451,7 +451,7 @@ class User < ApplicationRecord
     "#{first_name} #{last_name}"
   end
 
-  def get_desired_activities
+  def desired_activities
     activity_applications.map(&:desired_activities).flatten
   end
 
@@ -472,7 +472,7 @@ class User < ApplicationRecord
     desired.flatten.uniq
   end
 
-  def get_desired_activities_by_season
+  def desired_activities_by_season
     Season.all.reduce({}) do |acc, s|
       acc.merge({
                   s.id => get_desired_activities_for_family(s)
@@ -511,7 +511,7 @@ class User < ApplicationRecord
     end
   end
 
-  def get_options
+  def activity_options
     activity_applications
       .map(&:desired_activities)
       .flatten
@@ -520,12 +520,12 @@ class User < ApplicationRecord
     # .map { |o| o.activity }
   end
 
-  def get_list_of_options
+  def list_of_options
     options = []
-    options << get_options
+    options << activity_options
 
     family_links.each do |fm|
-      options << fm.user.get_options if fm.is_paying_for
+      options << fm.user.activity_options if fm.is_paying_for
     end
 
     options.flatten.uniq
@@ -685,7 +685,7 @@ class User < ApplicationRecord
     users.uniq
   end
 
-  def get_last_adhesion
+  def last_adhesion
     adhesion = adhesions.sort_by(&:validity_start_date).last
     if adhesion.nil?
       nil
@@ -695,16 +695,16 @@ class User < ApplicationRecord
   end
 
   # pour le moment retourne les id des users, en attendant d'avoir les numéros de cotisants
-  def get_list_of_adhesions
+  def list_of_adhesions
     # on commence par considérer l'adhésion de la personne
     adhesions = []
-    personal = get_last_adhesion
+    personal = last_adhesion
     adhesions << personal.user.id unless personal.nil?
 
     # et on liste ensuite les adhésions des membres de sa famille
     family_links.each do |fm|
       (fm.user == self && fm.member) || fm.user
-      personal = fm.user.get_last_adhesion
+      personal = fm.user.last_adhesion
       adhesions << personal.user.id if fm.is_paying_for && !personal.nil?
     end
 

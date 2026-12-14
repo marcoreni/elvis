@@ -593,7 +593,7 @@ class ActivityController < ApplicationController
     render json: time_interval
   end
 
-  def get_availabilities
+  def availabilities
     ref_ids = params[:activity_ref_ids]
     activities = ref_ids.map do |id|
       Activity.where(activity_ref_id: id)

@@ -113,7 +113,7 @@ class PlanningController < ApplicationController
     @locations = Location.all
   end
 
-  def get_intervals_simple
+  def intervals_simple
     render json: {}, status: 403 and return unless current_user.is_teacher
 
     if params["id"].nil? || params["id"].to_i === current_user.planning.id
@@ -210,6 +210,11 @@ class PlanningController < ApplicationController
     @show_activity_code = Parameter.get_value("planning.card.show_activity_code", default: false)
   end
 
+  # rubocop:disable Naming/AccessorMethodName -- Rails controller action (config/routes.rb's
+  # "/planning/:id/intervals/:granularity/:date"); also documented by name in
+  # app/models/time_interval.rb, spec/requests/planning_availabilities_spec.rb, and
+  # frontend/components/planning/RawPlanning.tsx comments, and its local `intervals` var would
+  # collide with a same-named method; not a plain Ruby reader.
   def get_intervals
     intervals = Planning
                 .find(params[:id])
@@ -274,8 +279,9 @@ class PlanningController < ApplicationController
   rescue ActiveRecord::RecordNotFound
     render json: { errors: ["err_planning_not_found"] }, status: :not_found
   end
+  # rubocop:enable Naming/AccessorMethodName
 
-  def get_room_intervals
+  def room_intervals
     @room = Room.find(params[:id])
 
     #  TODO the include is all kind of weird => refactor

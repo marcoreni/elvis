@@ -49,11 +49,11 @@ class SeasonsController < ApplicationController
     end
   end
 
-  def get_season_weeks
+  def season_weeks
     render json: Seasons::GetSeasonWeeks.new.execute
   end
 
-  def get_evaluation_weeks
+  def evaluation_weeks
     render json: StudentEvaluations::GetEvaluationWeeks.new.execute
   end
 

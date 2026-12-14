@@ -29,7 +29,7 @@ Rails.application.routes.draw do
     post "activity_application_parameters/list_status", to: "activity_application_parameters#list_status"
 
     get "activity_application_parameters/get_application_step_parameters/:parameter_label",
-        to: "activity_application_parameters#get_application_step_parameters"
+        to: "activity_application_parameters#application_step_parameters"
     post "activity_application_parameters/change_activated_param",
          to: "activity_application_parameters#change_activated_param"
     post "activity_application_parameters/change_display_text_param",
@@ -64,7 +64,7 @@ Rails.application.routes.draw do
     get "planning/school_planning_params", to: "planning_parameters#school_planning_params"
     post "planning/school_planning_params", to: "planning_parameters#update_school_planning_params"
 
-    get "hours_before_cancelling_activity", to: "planning_parameters#get_hours_before_cancelling_activity"
+    get "hours_before_cancelling_activity", to: "planning_parameters#hours_before_cancelling_activity"
     post "hours_before_cancelling_activity", to: "planning_parameters#save_hours_before_cancelling_activity"
 
     get "activities_parameters", to: "activities_parameters#index"
@@ -118,7 +118,7 @@ Rails.application.routes.draw do
   resources :activities_applications, path: "inscriptions"
   post "/inscriptions/create_import_csv", to: "activities_applications#create_import_csv"
 
-  get "/get_activity_application_parameters", to: "activities_applications#get_activity_application_parameters"
+  get "/get_activity_application_parameters", to: "activities_applications#activity_application_parameters"
   post "/set_activity_application_parameters", to: "activities_applications#set_activity_application_parameters"
 
   # ==================
@@ -137,7 +137,7 @@ Rails.application.routes.draw do
   # HOURS SHEETS
   # =====================
   get "users/:id/hours_sheet", to: "users#hours_sheet"
-  get "users/:id/hours_sheet/:year-:month", to: "users#get_hours_sheet"
+  get "users/:id/hours_sheet/:year-:month", to: "users#hours_sheet_data"
 
   #  =====================
   # ADHESIONS
@@ -153,8 +153,8 @@ Rails.application.routes.draw do
   #  =====================
   resources "seasons"
   get "/seasons", to: "seasons#index"
-  get "season/weeks", to: "seasons#get_season_weeks"
-  get "season/evaluation/weeks", to: "seasons#get_evaluation_weeks"
+  get "season/weeks", to: "seasons#season_weeks"
+  get "season/evaluation/weeks", to: "seasons#evaluation_weeks"
   get "/seasons/:id/available_evaluation_intervals/:activity_ref_id", to: "seasons#available_evaluation_intervals"
   post "/season/:id/holidays", to: "seasons#create_holidays"
   patch "/season/:id/holidays", to: "seasons#update_holidays"
@@ -255,7 +255,7 @@ Rails.application.routes.draw do
   get "/users/:id/get_addresses", to: "users#get_addresses"
   post "/users/search", to: "users#search_for_user"
   post "/users/search_for_admin", to: "users#search_for_admin"
-  post "/users/:id/family_links_with_user", to: "users#get_family_links_with_user"
+  post "/users/:id/family_links_with_user", to: "users#family_links_with_user"
   post "/users/list", to: "users#list"
   get "/users/:user_id/family", to: "users#family"
   # Utilisé pour peupler un select
@@ -293,7 +293,7 @@ Rails.application.routes.draw do
   # attach view
 
   get "/users/:id/attach_view", to: "users#attach_view"
-  get "/users/:id/get_attached_users", to: "users#get_attached_users"
+  get "/users/:id/get_attached_users", to: "users#attached_users"
 
   #  ===================
   # ADHESIONS
@@ -365,10 +365,10 @@ Rails.application.routes.draw do
   #  ===================
   # PLANNINGS
   #  ===================
-  get "/room/:id/intervals/:granularity/:date", to: "planning#get_room_intervals"
+  get "/room/:id/intervals/:granularity/:date", to: "planning#room_intervals"
 
   get "/planning/simple(/:day)(/:id)", to: "planning#show_simple", as: :planning_simple
-  get "/planning/simple/intervals(/:day)(/:id)", to: "planning#get_intervals_simple"
+  get "/planning/simple/intervals(/:day)(/:id)", to: "planning#intervals_simple"
   get "/planning/:id/:day", to: "planning#show"
   get "/planning/:id/intervals/:granularity/:date", to: "planning#get_intervals"
   resources :planning
@@ -415,7 +415,7 @@ Rails.application.routes.draw do
   #  ===================
   get "/activities", to: "activity#index"
   post "/activities", to: "activity#list"
-  post "/activities/availabilities", to: "activity#get_availabilities"
+  post "/activities/availabilities", to: "activity#availabilities"
 
   # get "activity/generate", to: "activity#generate_instances"
 
@@ -471,7 +471,7 @@ Rails.application.routes.draw do
   # ==================
   # ADMIN
   # ==================
-  get "/admin/get_session_hour", to: "admin#get_session_hour"
+  get "/admin/get_session_hour", to: "admin#session_hour"
   post "/admin/update_logo", to: "admin#update_logo", as: "update_logo"
   post "/admin/update_session_hour", to: "admin#update_session_hour", as: "update_session_hour"
 
@@ -619,13 +619,13 @@ Rails.application.routes.draw do
   # ==================
 
   get "/users/:id/payments", to: "user_payments#show_for_user", as: :user_payments_for_user
-  get "/users/:id/payments/data", to: "user_payments#get_data_for_season", as: :user_payments_data_for_season
-  get "/users/:id/paymentTerms", to: "user_payments#get_user_payment_terms_for_season",
+  get "/users/:id/payments/data", to: "user_payments#data_for_season", as: :user_payments_data_for_season
+  get "/users/:id/paymentTerms", to: "user_payments#user_payment_terms_for_season",
                                  as: :user_payment_terms_for_season
   post "/users/:id/paymentTerms", to: "user_payments#update_user_payment_terms_for_season",
                                   as: :update_user_payment_terms_for_season
 
-  get "/school/get_zone_by_address", to: "school#get_zone_by_address"
+  get "/school/get_zone_by_address", to: "school#zone_by_address"
 
   get "/admin/error-history", to: "admin#error_history"
 
@@ -634,14 +634,14 @@ Rails.application.routes.draw do
   # ==================
 
   get "/my_activities/:id", to: "my_activities#show", as: :my_activity
-  get "/get_user_activities_data/my_activities/:user_id", to: "my_activities#get_own_and_possible_user_activities"
+  get "/get_user_activities_data/my_activities/:user_id", to: "my_activities#own_and_possible_user_activities"
 
   get "/my_activities/:id/bookActivity/:activity_ref_id", to: "my_activities#show_bookings_and_availabilities"
   get "/get_bookings_and_availabilities/my_activities/:user_id/bookActivity/:pack_id",
-      to: "my_activities#get_bookings_and_availabilities"
+      to: "my_activities#bookings_and_availabilities"
 
   get "/my_activities/:id/upcoming", to: "my_activities#show_upcoming_activities"
-  get "/get_upcoming_activities/my_activities/:user_id/upcoming", to: "my_activities#get_upcoming_activities_for_user"
+  get "/get_upcoming_activities/my_activities/:user_id/upcoming", to: "my_activities#upcoming_activities_for_user"
 
   post "/submit_user_wish_list", to: "my_activities#submit_user_wish_list"
   post "/remove_wished_attendance", to: "my_activities#remove_wished_attendance"
@@ -651,13 +651,13 @@ Rails.application.routes.draw do
   post "/pricing_categories/list", to: "pricing_categories#list"
 
   get "/monitorStudentPacks", to: "packs#index"
-  post "/get_student_packs_attendance", to: "packs#get_student_packs_attendance"
-  post "/get_student_packs_attendance_by_filter", to: "packs#get_student_packs_attendance_by_filter"
+  post "/get_student_packs_attendance", to: "packs#student_packs_attendance"
+  post "/get_student_packs_attendance_by_filter", to: "packs#student_packs_attendance_by_filter"
 
   get "/activity_ref_pricing", to: "activity_ref_pricing#index"
   post "/activity_ref_pricings/list", to: "activity_ref_pricing#list"
   get "/activity_ref_pricings/get_seasons_and_pricing_categories",
-      to: "activity_ref_pricing#get_seasons_and_pricing_categories"
+      to: "activity_ref_pricing#seasons_and_pricing_categories"
   post "/activity_ref_pricings/", to: "activity_ref_pricing#create"
   put "/activity_ref_pricings/:id", to: "activity_ref_pricing#update"
   delete "/activity_ref_pricings/:id", to: "activity_ref_pricing#destroy"

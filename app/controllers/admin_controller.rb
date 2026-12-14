@@ -12,7 +12,7 @@ class AdminController < ApplicationController
     redirect_back(fallback_location: root_path)
   end
 
-  def get_session_hour
+  def session_hour
     # getinterval_step
     evaluation_interval = Parameter.get_value("INTERVAL_STEPS")
     render json: { session_hour: evaluation_interval }
