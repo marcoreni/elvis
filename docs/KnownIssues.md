@@ -114,7 +114,7 @@ model-method offenses were all genuinely safe (no route involvement), but one
 needed a non-default name: the sibling method `#list_of_options` has a local variable named
 `options`, and a same-named method call there would have silently resolved to that local instead
 of recursing, turning `options << get_options` into a self-referential no-op. Taking the count to
-**226 offenses across ~115 files** (`bundle exec rubocop`, 2026-12-13). What's left:
+**226 offenses across 103 files** (`bundle exec rubocop`, 2026-12-13). What's left:
 
 - The remaining offenses are spread across cops needing real code changes rather than reformatting
   (`Style/OptionalBooleanParameter`, `Naming/PredicateMethod`/`Naming/PredicatePrefix`,
