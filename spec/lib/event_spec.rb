@@ -62,4 +62,30 @@ RSpec.describe Event do
 
     expect(calls).to eq(1)
   end
+
+  # Regression coverage for the chore/rubocop-unused-block-argument-batch investigation:
+  # app/listeners/*.rb subscriber blocks often don't use `sender`/`args`, which
+  # Lint/UnusedBlockArgument flags. Its suggested fixes - dropping the parameters entirely, or
+  # renaming unused ones to `_sender`/`_args` - both break this method, because `subscribe`
+  # requires exactly these two required keyword parameters (checked below) and, being keyword
+  # (not positional), they're also bound by name at the `block.call(sender:, args:)` call site.
+  # This is why the fix for that cop was a `.rubocop.yml` Exclude, not a code change.
+  it "raises when subscribing a block that omits the required sender:/args: parameters" do
+    expect do
+      event.subscribe { "ok" }
+    end.to raise_error(RuntimeError, /block must have 2 parameters/)
+  end
+
+  it "still invokes a subscriber that declares but never references sender:/args:" do
+    calls = 0
+
+    # rubocop:disable Lint/UnusedBlockArgument -- the point of this example is that subscribe
+    # requires exactly these two named keyword parameters even when unused; see .rubocop.yml.
+    event.subscribe { |sender:, args:| calls += 1 }
+    # rubocop:enable Lint/UnusedBlockArgument
+
+    event.trigger(sender: "a-sender", args: { foo: "bar" })
+
+    expect(calls).to eq(1)
+  end
 end
