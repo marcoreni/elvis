@@ -6,7 +6,7 @@ class AuthorizationEndpoint
 
   delegate :call, to: :app
 
-  def initialize(current_account, allow_approval = false, approved = false)
+  def initialize(current_account, allow_approval: false, approved: false)
     @account = current_account
     @app = Rack::OAuth2::Server::Authorize.new do |req, res|
       @client = OidcClient.find_by_identifier(req.client_id) || req.bad_request!
