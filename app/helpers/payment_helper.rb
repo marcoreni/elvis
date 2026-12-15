@@ -30,6 +30,14 @@ module PaymentHelper
     }
   end
 
+  # Logs why a formula group couldn't be priced as a formula, then prices each of its desired
+  # activities individually instead -- shared by the missing-Formule and missing-FormulePricing
+  # fallback paths in generate_payer_payment_summary_data.
+  def self.fall_back_to_individual_pricing(desireds, formula_user, season, reason)
+    Rails.logger.warn("PaymentHelper.generate_payer_payment_summary_data: #{reason}")
+    desireds.map { |desired| individually_priced_row(desired, formula_user.full_name, season) }
+  end
+
   def self.generate_payer_payment_summary_data(user, season)
     family = (user.whole_family(season.id) << user).uniq
 
@@ -83,12 +91,12 @@ module PaymentHelper
         # whole family's summary/DuePayment run over one bad record -- fall back to pricing each
         # of this group's activities individually instead.
         if formula.nil?
-          Rails.logger.warn(
-            "PaymentHelper.generate_payer_payment_summary_data: Formule##{formule_id} referenced by " \
-            "desired_activity ids #{desireds.map(&:id)} is missing (likely soft-deleted) -- falling back to " \
-            "individual ActivityRefPricing for each activity."
-          )
-          desireds.each { |desired| data << individually_priced_row(desired, formula_user.full_name, season) }
+          data.concat(fall_back_to_individual_pricing(
+                        desireds, formula_user, season,
+                        "Formule##{formule_id} referenced by desired_activity ids #{desireds.map(&:id)} is " \
+                        "missing (likely soft-deleted) -- falling back to individual ActivityRefPricing for " \
+                        "each activity."
+                      ))
           next
         end
 
@@ -111,12 +119,12 @@ module PaymentHelper
         # pricing_category_id set, so pricing_category_ids is empty and matches nothing). Same
         # reasoning as above: fall back to individual pricing rather than silently billing $0.
         if formule_pricing.nil?
-          Rails.logger.warn(
-            "PaymentHelper.generate_payer_payment_summary_data: no FormulePricing found for Formule##{formula.id} " \
-            "season##{season.id} pricing_category_ids=#{pricing_category_ids.inspect} (desired_activity ids " \
-            "#{desireds.map(&:id)}) -- falling back to individual ActivityRefPricing for each activity."
-          )
-          desireds.each { |desired| data << individually_priced_row(desired, formula_user.full_name, season) }
+          data.concat(fall_back_to_individual_pricing(
+                        desireds, formula_user, season,
+                        "no FormulePricing found for Formule##{formula.id} season##{season.id} " \
+                        "pricing_category_ids=#{pricing_category_ids.inspect} (desired_activity ids " \
+                        "#{desireds.map(&:id)}) -- falling back to individual ActivityRefPricing for each activity."
+                      ))
           next
         end
 
