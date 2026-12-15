@@ -50,7 +50,7 @@ class CsvImporterJob < ApplicationJob
     end
 
     # vérifier que les en-têtes sont corrects
-    unless @import_handler.check_valid_headers(headers)
+    unless @import_handler.check_valid_headers?(headers)
       Rails.logger.error "Could not import activity applications : headers do not match expected headers."
       return { status: :unprocessable_entity, error: I18n.t("jobs.csv_importer.unexpected_headers") }
     end

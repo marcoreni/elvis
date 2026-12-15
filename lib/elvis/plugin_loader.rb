@@ -12,7 +12,7 @@ module Elvis
     end
 
     def run_initializer
-      load initializer if has_initializer?
+      load initializer if initializer?
     end
 
     def to_s
@@ -20,7 +20,7 @@ module Elvis
     end
 
     def mirror_assets
-      return unless has_assets_dir?
+      return unless assets_dir?
 
       destination = File.join(PluginLoader.public_directory, "#{@plugin_name}_-_#{Digest::UUID.uuid_v4}")
 
@@ -54,11 +54,11 @@ module Elvis
       end
     end
 
-    def has_assets_dir?
+    def assets_dir?
       File.directory?(@assets_dir)
     end
 
-    def has_initializer?
+    def initializer?
       File.file?(@initializer)
     end
   end

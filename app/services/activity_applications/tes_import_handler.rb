@@ -4,7 +4,7 @@ module ActivityApplications
   class TesImportHandler
     def initialize; end
 
-    def check_valid_headers(headers)
+    def check_valid_headers?(headers)
       headers == AA_CSV_HEADERS
     end
 

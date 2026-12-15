@@ -78,7 +78,7 @@ class PluginGemUtils
       }
     end
 
-    def is_from_tag?
+    def from_tag?
       # present? not existing in base ruby implementation ==> it's a rails thing
       tag.nil? == false && tag.length.positive?
     end
