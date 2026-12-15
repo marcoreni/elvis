@@ -178,12 +178,28 @@ whose DB rows aren't re-synced from source, so it was left as-is with a
 (2 characters longer) also shifted its call sites' opening column out from under their own
 continuation-line arguments, introducing 3 `Layout/ArgumentAlignment` offenses that got fixed in the
 same pass. Taking the count to **139 offenses across 71 files** (`bundle exec rubocop`, 2026-12-15),
-zero of them `Naming/MethodName`/`Naming/MethodParameterName`.
+zero of them `Naming/MethodName`/`Naming/MethodParameterName`. A ninth pass (2026-12-15) cleared
+the full `Style/OptionalBooleanParameter` backlog (19 offenses across 12 files) by hand — this cop
+is a method-signature shape change, not a rename (`def foo(flag = false)` →
+`def foo(flag: false)`), so every call site passing that boolean positionally needed converting to
+keyword-call syntax or the app would raise `ArgumentError` the first time that path ran. The
+highest-risk case, `Event#subscribe`'s `async` param (`lib/elvis/event.rb`), is called positionally
+across 24 sites (`app/listeners/*.rb`, `app/models/event_subscription.rb`,
+`spec/lib/event_spec.rb`) — all converted to `.subscribe(async: true/false)`, verified via the full
+`spec/listeners/`+`spec/lib/event_spec.rb`+`spec/lib/event_handler_spec.rb` suite plus a manual
+per-call-site trace. Two methods needed reordering, not just conversion, since Ruby requires
+optional positional params before keyword params: `Activities::RegisterStudentToActivityInstances
+#initialize`'s `is_option` moved after its trailing `from_date`/`to_date`, and
+`ActivityApplications::FindActivitySuggestions#initialize`'s `do_format` moved after `mode`; both
+call sites updated to match. `AuthorizationEndpoint#initialize` (`lib/authorization_endpoint.rb`)
+has zero call sites anywhere in the repo — `config/routes.rb`'s `oidc` namespace routes to an
+`Oidc::AuthorizationsController` that doesn't exist in this codebase — so only the signature
+changed, nothing to update. Taking the count to **120 offenses across 65 files**
+(`bundle exec rubocop`, 2026-12-15), zero of them `Style/OptionalBooleanParameter`.
 What's left:
 
 - The remaining offenses are spread across cops needing real code changes rather than reformatting
-  (`Style/OptionalBooleanParameter`, a long tail of *unsafe*-correctable style cops) — a future,
-  more surgical pass, not a blind `-A`.
+  (a long tail of *unsafe*-correctable style cops) — a future, more surgical pass, not a blind `-A`.
 - `Style/Documentation` is disabled in `.rubocop.yml` (conflicts with this repo's no-boilerplate-
   comments convention) — not a backlog item, a deliberate config choice.
 - 17 `Lint/Syntax` offenses in `lib/generators/elvis_plugin_model/templates/migration.rb` are not a

@@ -497,7 +497,7 @@ class User < ApplicationRecord
     activities.flatten.uniq
   end
 
-  def update_is_paying_of_family_links(payer_ids, season = Season.current_apps_season, send_confirmation_mail = false)
+  def update_is_paying_of_family_links(payer_ids, season = Season.current_apps_season, send_confirmation_mail: false)
     # use season.current because it's same as edit page
     family_links_with_user(season).each do |fmu|
       fmu[:is_paying_for] = payer_ids&.include?(fmu[:id]) || false
@@ -551,7 +551,7 @@ class User < ApplicationRecord
       .compact
   end
 
-  def any_users_self_is_paying_for?(season = Season.current_apps_season, forever = false)
+  def any_users_self_is_paying_for?(season = Season.current_apps_season, forever: false)
     query = inverse_family_members
     query = query.for_season(season) unless forever
 

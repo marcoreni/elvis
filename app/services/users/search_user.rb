@@ -2,8 +2,8 @@
 
 module Users
   class SearchUser
-    def initialize(last_name, first_name, birthday, season_id, adherent_number, includes, exact_search = true,
-                   hide_attached_accounts = false)
+    def initialize(last_name, first_name, birthday, season_id, adherent_number, includes, exact_search: true,
+                   hide_attached_accounts: false)
       @last_name = last_name.strip.capitalize
       @first_name = first_name.strip.capitalize
       @birthday = birthday

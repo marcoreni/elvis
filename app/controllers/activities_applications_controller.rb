@@ -890,7 +890,7 @@ class ActivitiesApplicationsController < ApplicationController
         end
 
         # il faut que le user soit sauvegardé pour pouvoir lui associer des membres de la famille
-        @user.update_is_paying_of_family_links(payers, season, false)
+        @user.update_is_paying_of_family_links(payers, season, send_confirmation_mail: false)
 
         if params[:application][:infos][:payer_payment_terms].present?
           existing_payment_terms = @user.payer_payment_terms.where(season_id: season.id)
@@ -1405,8 +1405,8 @@ class ActivitiesApplicationsController < ApplicationController
     do_format = params[:format] || true
     suggestions_mode = params[:mode] || "CUSTOM"
 
-    render json: ActivityApplications::FindActivitySuggestions.new(desired_activity_id, do_format,
-                                                                   suggestions_mode).execute
+    render json: ActivityApplications::FindActivitySuggestions.new(desired_activity_id, suggestions_mode,
+                                                                   do_format: do_format).execute
   end
 
   def add_comment
@@ -1495,7 +1495,7 @@ class ActivitiesApplicationsController < ApplicationController
       activity_application.desired_activities.each do |des|
         if des&.is_validated && p[:begin_at] && (activity_application.begin_at <= old_begin_at)
           registerer = Activities::RegisterStudentToActivityInstances.new(
-            des.activity.id, des.id, false, activity_application.begin_at, old_begin_at.to_date - 1.day
+            des.activity.id, des.id, activity_application.begin_at, old_begin_at.to_date - 1.day, is_option: false
           )
           registerer.execute
         end

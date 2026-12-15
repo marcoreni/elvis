@@ -23,19 +23,19 @@ class ActivityRefPricingsListener < BaseListener
   def self.subscribe
     event_ids ||= []
 
-    event_ids << EventHandler.activity_ref_pricing.create.subscribe(true) do |sender:, args:|
+    event_ids << EventHandler.activity_ref_pricing.create.subscribe(async: true) do |sender:, args:|
       model = args[:model]
 
       remove_cache_for(model.from_season_id, model.to_season_id)
     end
 
-    event_ids << EventHandler.activity_ref_pricing.update.subscribe(true) do |sender:, args:|
+    event_ids << EventHandler.activity_ref_pricing.update.subscribe(async: true) do |sender:, args:|
       model = args[:model]
 
       remove_cache_for(model.from_season_id, model.to_season_id)
     end
 
-    event_ids << EventHandler.activity_ref_pricing.destroy.subscribe(true) do |sender:, args:|
+    event_ids << EventHandler.activity_ref_pricing.destroy.subscribe(async: true) do |sender:, args:|
       model = args[:model]
 
       remove_cache_for(model.from_season_id, model.to_season_id)

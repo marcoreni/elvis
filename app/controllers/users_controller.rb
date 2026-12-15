@@ -869,7 +869,7 @@ class UsersController < ApplicationController
 
         @user.update!(up)
 
-        @user.update_is_paying_of_family_links(payers, Season.current, false)
+        @user.update_is_paying_of_family_links(payers, Season.current, send_confirmation_mail: false)
 
         params.dig(:user, :consent_docs)&.each do |doc|
           next if doc[1][:agreement].nil?
@@ -1153,7 +1153,7 @@ class UsersController < ApplicationController
     birthday = params[:birthday]
 
     result = Users::SearchUser.new(params[:last_name] || "", params[:first_name] || "", birthday, nil, nil, includes,
-                                   !current_user.is_admin).execute
+                                   exact_search: !current_user.is_admin).execute
 
     result.each do |u|
       if can? :read, u
@@ -1184,7 +1184,8 @@ class UsersController < ApplicationController
     }
 
     result = Users::SearchUser.new(params[:last_name], params[:first_name], nil, params[:season_id], nil, includes,
-                                   false, params[:hideAttachedAccounts]).execute
+                                   exact_search: false,
+                                   hide_attached_accounts: params[:hideAttachedAccounts]).execute
 
     render json: result
   end

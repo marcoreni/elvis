@@ -97,12 +97,13 @@ RSpec.describe RemoveController do
     end
   end
 
-  # The 88-model conversion's largest change surface is the *plural* (display_class_name(false))
-  # branch -- 7 of the 8 fr typo fixes made during translator polish were `other:` values that had
-  # been wrongly copy-pasted from `one:` (e.g. "commentaire" instead of "commentaires"). The
-  # examples above only exercise the singular (count: 1, the no-arg default) path via
-  # get_references; this covers plural directly against the model methods.
-  it "resolves the plural (display_class_name(false)) form correctly in both locales" do
+  # The 88-model conversion's largest change surface is the *plural*
+  # (display_class_name(singular: false)) branch -- 7 of the 8 fr typo fixes made during
+  # translator polish were `other:` values that had been wrongly copy-pasted from `one:`
+  # (e.g. "commentaire" instead of "commentaires"). The examples above only exercise the
+  # singular (count: 1, the no-arg default) path via get_references; this covers plural
+  # directly against the model methods.
+  it "resolves the plural (display_class_name(singular: false)) form correctly in both locales" do
     [
       [Comment, "activerecord.models.comment"],
       [PaymentStatus, "activerecord.models.payment_status"],
@@ -110,7 +111,7 @@ RSpec.describe RemoveController do
     ].each do |model, i18n_key|
       %w[fr en].each do |locale|
         I18n.with_locale(locale) do
-          expect(model.display_class_name(false)).to eq(I18n.t(i18n_key, locale: locale, count: 2))
+          expect(model.display_class_name(singular: false)).to eq(I18n.t(i18n_key, locale: locale, count: 2))
         end
       end
     end
@@ -124,11 +125,11 @@ RSpec.describe RemoveController do
   it "resolves Setting's display name even though it doesn't inherit from ApplicationRecord" do
     I18n.with_locale(:fr) do
       expect(Setting.display_class_name).to eq("configuration")
-      expect(Setting.display_class_name(false)).to eq("configurations")
+      expect(Setting.display_class_name(singular: false)).to eq("configurations")
     end
     I18n.with_locale(:en) do
       expect(Setting.display_class_name).to eq("setting")
-      expect(Setting.display_class_name(false)).to eq("settings")
+      expect(Setting.display_class_name(singular: false)).to eq("settings")
     end
   end
 end

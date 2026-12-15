@@ -4,7 +4,7 @@ module Activities
   # inscrit l'étudiant spécifié dans la DesiredActivity comme participant des instances du cours Activity
   # à partir de la date spécifiée dans la DesiredActivity
   class RegisterStudentToActivityInstances
-    def initialize(activity_id, desired_activity_id, is_option = false, from_date = nil, to_date = nil)
+    def initialize(activity_id, desired_activity_id, from_date = nil, to_date = nil, is_option: false)
       @activity = Activity.find(activity_id)
       @desired_activity = DesiredActivity
                           .includes(activity_application: :user)

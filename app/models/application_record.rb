@@ -16,7 +16,7 @@ class ApplicationRecord < ActiveRecord::Base
   # `activerecord.models.<model_i18n_key>` (a plain string, or a `{one:, other:}` sub-hash
   # pluralized via `count:`) and falls back to a humanized class name when no locale entry exists.
   # See config/locales/{fr,en}.yml's `activerecord.models.*` for the per-model overrides.
-  def self.display_class_name(singular = true)
+  def self.display_class_name(singular: true)
     model_name.human(count: singular ? 1 : 2)
   end
 
@@ -48,8 +48,8 @@ class ApplicationRecord < ActiveRecord::Base
       .flatten
   end
 
-  def self.build_subject(singular = true)
-    d_name = display_class_name(singular)
+  def self.build_subject(singular: true)
+    d_name = display_class_name(singular: singular)
 
     if singular
       if d_name[/^[aeiouyàâäéèêëîïôöùûüAEIOUYÀÂÄÉÈÊËÎÏÔÖÙÛÜ]/]

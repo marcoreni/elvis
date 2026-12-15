@@ -16,7 +16,7 @@ class Event
   end
 
   # @return [String] id de l'évènement pour désouscrire => a sauvegardé
-  def subscribe(async = false, &block)
+  def subscribe(async: false, &block)
     id = Digest::UUID.uuid_v4
 
     parameters = block.parameters

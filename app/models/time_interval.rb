@@ -151,7 +151,7 @@ class TimeInterval < ApplicationRecord
     planning&.user
   end
 
-  def generate_over_season(exclude_bank_holidays = false, only_from_now_on = true)
+  def generate_over_season(exclude_bank_holidays: false, only_from_now_on: true)
     intervals = []
     season = Season.all.select { |s| (s.start..s.end).cover?(start) }.first
 
@@ -200,7 +200,7 @@ class TimeInterval < ApplicationRecord
   end
 
   def generate_for_rest_of_season
-    generate_over_season(true, false).select { |ti| ti[:start] >= start }
+    generate_over_season(exclude_bank_holidays: true, only_from_now_on: false).select { |ti| ti[:start] >= start }
   end
 
   def contains?(date)
@@ -247,7 +247,7 @@ class TimeInterval < ApplicationRecord
     overlap = nil
 
     # on génère tous les intervalles en excluant les jours fériés et les vacances scolaires
-    tis = generate_over_season(true, false)
+    tis = generate_over_season(exclude_bank_holidays: true, only_from_now_on: false)
 
     # on vérifie la disponibilité du prof sur chacun des intervalles
     tis.each do |_ti|
@@ -279,7 +279,7 @@ class TimeInterval < ApplicationRecord
     overlap = nil
 
     # on génère tous les intervalles en excluant les jours fériés et les vacances scolaires
-    tis = generate_over_season(true, false)
+    tis = generate_over_season(exclude_bank_holidays: true, only_from_now_on: false)
 
     # on vérifie la disponibilité du prof sur chacun des intervalles
     tis.each do |_ti|
@@ -422,7 +422,7 @@ class TimeInterval < ApplicationRecord
     TimeInterval.new(start: iso_start, end: iso_end)
   end
 
-  def convert_to_first_week_of_season(season, ensure_day_in_season = true)
+  def convert_to_first_week_of_season(season, ensure_day_in_season: true)
     return if activity || activity_instance
 
     new_start = season.start.beginning_of_week + (start.wday - 1).days + start.hour.hours + start.min.minutes

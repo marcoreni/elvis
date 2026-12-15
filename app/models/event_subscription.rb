@@ -91,7 +91,7 @@ class EventSubscription < ApplicationRecord
                                execute_parameters.map(&:first).all? { |p| p == :key }
 
       if has_expected_signature
-        self.subscribe_id = EventHandler.send(event_group).send(event).subscribe(async) do |sender:, args:|
+        self.subscribe_id = EventHandler.send(event_group).send(event).subscribe(async: async) do |sender:, args:|
           ei = event_class.new
 
           ei.execute(sender: sender, args: args, sauv_params: params)

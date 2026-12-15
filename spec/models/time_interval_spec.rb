@@ -290,7 +290,7 @@ RSpec.describe TimeInterval, type: :model do
       end
 
       before do
-        time_interval.convert_to_first_week_of_season(season, false)
+        time_interval.convert_to_first_week_of_season(season, ensure_day_in_season: false)
       end
 
       it "modifies the start date correctly" do
@@ -317,7 +317,7 @@ RSpec.describe TimeInterval, type: :model do
       end
 
       before do
-        time_interval.convert_to_first_week_of_season(season, true)
+        time_interval.convert_to_first_week_of_season(season, ensure_day_in_season: true)
       end
 
       it "modifies the start date correctly" do
@@ -352,7 +352,7 @@ RSpec.describe TimeInterval, type: :model do
         end: "2024-09-02T10:00:00".to_datetime.in_time_zone
       )
 
-      intervals = time_interval.generate_over_season(false, false)
+      intervals = time_interval.generate_over_season(exclude_bank_holidays: false, only_from_now_on: false)
 
       expect(intervals).not_to be_empty
       expect(intervals).to all(satisfy { |i| i[:start].monday? })

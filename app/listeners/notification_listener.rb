@@ -7,7 +7,7 @@ class NotificationListener < BaseListener
   def self.subscribe
     event_ids ||= []
 
-    event_ids << EventHandler.notification.user_created.subscribe(true) do |sender:, args:|
+    event_ids << EventHandler.notification.user_created.subscribe(async: true) do |sender:, args:|
       user = args[:model]
       DeviseMailer.confirmation_instructions(user, user.confirmation_token).deliver_later
 
@@ -19,7 +19,7 @@ class NotificationListener < BaseListener
       # end
     end
 
-    event_ids << EventHandler.notification.activity_assigned.subscribe(true) do |sender:, args:|
+    event_ids << EventHandler.notification.activity_assigned.subscribe(async: true) do |sender:, args:|
       user = args[:user]
       application = args[:application]
       activity = args[:activity]
@@ -34,7 +34,7 @@ class NotificationListener < BaseListener
       # end
     end
 
-    event_ids << EventHandler.notification.activity_accepted.subscribe(true) do |sender:, args:|
+    event_ids << EventHandler.notification.activity_accepted.subscribe(async: true) do |sender:, args:|
       user = args[:user]
       activity = args[:activity]
       ActivityAcceptedMailer.activity_accepted(user, user.confirmation_token, activity).deliver_later
@@ -47,7 +47,7 @@ class NotificationListener < BaseListener
       # end
     end
 
-    event_ids << EventHandler.notification.application_created.subscribe(true) do |sender:, args:|
+    event_ids << EventHandler.notification.application_created.subscribe(async: true) do |sender:, args:|
       activity_application_id = args[:activity_application_id]
       ApplicationMailer.notify_new_application(activity_application_id).deliver_later
 
@@ -59,7 +59,7 @@ class NotificationListener < BaseListener
       # end
     end
 
-    event_ids << EventHandler.notification.activity_cancelled.subscribe(true) do |sender:, args:|
+    event_ids << EventHandler.notification.activity_cancelled.subscribe(async: true) do |sender:, args:|
       activity_instance = args[:activity_instance]
       user = args[:user]
 
@@ -75,7 +75,7 @@ class NotificationListener < BaseListener
       # end
     end
 
-    event_ids << EventHandler.notification.upcoming_payment.subscribe(true) do |sender:, args:|
+    event_ids << EventHandler.notification.upcoming_payment.subscribe(async: true) do |sender:, args:|
       user = args[:user]
       season = args[:season]
       generated_data_for_payment_summary = args[:generatedDataForPaymentSummary]

@@ -6,7 +6,7 @@ class PluginStateListener < BaseListener
   def self.subscribe
     event_ids ||= []
 
-    event_ids << EventHandler.plugins_state.changed.subscribe(true) do |sender:, args:|
+    event_ids << EventHandler.plugins_state.changed.subscribe(async: true) do |sender:, args:|
       plugins = Plugin.where(id: args[:plugin_ids])
 
       plugins.each do |plugin|
