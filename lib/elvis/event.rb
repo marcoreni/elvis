@@ -58,6 +58,8 @@ class Event
   attr_reader :name
 
   # @return [Boolean] true si l'évènement a été désouscrit
+  # rubocop:disable Naming/PredicateMethod -- side-effecting action (removes the subscription),
+  # not a pure query; the boolean is a success flag, same convention as `ActiveRecord#destroy`.
   def unsubscribe(id)
     proc = @unsubscribe_procs[id]
 
@@ -69,6 +71,7 @@ class Event
 
     true
   end
+  # rubocop:enable Naming/PredicateMethod
 
   def trigger_classic(sender = nil, args = {})
     # @type [RailsEventStore::Event]

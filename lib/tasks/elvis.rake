@@ -138,7 +138,7 @@ namespace :elvis do
         database_plugin.name = plugin.name
         database_plugin.download_gem_link = plugin.full_url
         database_plugin.hidden = plugin.hidden
-        database_plugin.tag = plugin.is_from_tag? ? plugin.tag : plugin.branch
+        database_plugin.tag = plugin.from_tag? ? plugin.tag : plugin.branch
         database_plugin.activated_at = plugin.auto_activate ? DateTime.now : nil
 
         config_file = File.read(File.join(database_plugin.absolute_path, "config", "config.json"))

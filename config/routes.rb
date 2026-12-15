@@ -397,8 +397,8 @@ Rails.application.routes.draw do
 
   # patch 'time_intervals', to: "time_interval#update"
   get "/time_interval/:id", to: "time_interval#details"
-  post "/time_interval/overlap_room/:room_id", to: "time_interval#has_overlap_room"
-  post "/time_interval/overlap_teacher/:teacher_id", to: "time_interval#has_overlap_teacher"
+  post "/time_interval/overlap_room/:room_id", to: "time_interval#overlap_room?"
+  post "/time_interval/overlap_teacher/:teacher_id", to: "time_interval#overlap_teacher?"
   patch "/time_interval/:id/validate", to: "time_interval#create_activity_instances"
   get "/time_interval/:time_interval_id/check_conflicts/:instance_id", to: "time_interval#check_conflicts_mass_update"
   get "/time_interval/evaluation/available", to: "time_interval#available_evaluations"
@@ -566,7 +566,7 @@ Rails.application.routes.draw do
   resources :consent_documents
   post "/consent_documents/move_up", to: "consent_documents#move_up"
   post "/consent_documents/move_down", to: "consent_documents#move_down"
-  post "/consent_documents/:id/has_consented", to: "consent_documents#has_consented"
+  post "/consent_documents/:id/has_consented", to: "consent_documents#consented?"
 
   get "/parameters", to: "parameters#index"
   get "/parameters/school", to: "parameters#school_parameters_edit"

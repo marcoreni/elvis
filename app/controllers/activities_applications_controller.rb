@@ -148,7 +148,7 @@ class ActivitiesApplicationsController < ApplicationController
 
     unless current_user.is_admin
       tmp_activities_applications = tmp_activities_applications.filter do |a|
-        Abilities::ActivityApplicationAbilities.is_activity_application_concern_any_activity_ref?(
+        Abilities::ActivityApplicationAbilities.activity_application_concern_any_activity_ref?(
           a, current_user.activity_refs.pluck(:id)
         )
       end

@@ -36,9 +36,18 @@ module Elvis
     end
 
     module InstanceMethods
+      # rubocop:disable Naming/PredicateMethod -- serialized verbatim as the JSON key "built_in"
+      # via `as_json(methods: [:built_in])` on ActivityApplicationStatus (in
+      # activity_application_parameters_controller.rb) and read as `props.original.built_in` by
+      # frontend/components/parameters/ActivityApplications/ApplicationStatusTable.jsx. Also
+      # shadowed on including models that have a real `built_in` DB column (PaymentMethod,
+      # PaymentStatus, DuePaymentStatus), where Rails' own column-backed `built_in`/`built_in?`
+      # accessors already take precedence -- renaming the mixin alone would be inconsistent with
+      # those, and renaming everywhere would require a paired frontend change.
       def built_in
         self.class::BUILTIN_IDS.include?(id)
       end
+      # rubocop:enable Naming/PredicateMethod
     end
   end
 end

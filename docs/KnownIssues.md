@@ -128,11 +128,31 @@ sync and async (job-based) paths: both raised `RuntimeError: block must have 2 p
 Object, args: Hash` immediately. Fixed via a `Lint/UnusedBlockArgument`-scoped `Exclude:` in
 `.rubocop.yml` (not a code change) covering `app/listeners/**/*` and the two spec files, with a
 comment explaining why. Taking the count to **197 offenses across 94 files** (`bundle exec rubocop`,
-2026-12-14), zero of them `Lint/UnusedBlockArgument`. What's left:
+2026-12-14), zero of them `Lint/UnusedBlockArgument`. A seventh pass (2026-12-15) cleared the
+combined `Naming/PredicatePrefix`/`Naming/PredicateMethod` backlog (36 offenses across 21 files) by
+hand — neither cop has an `AutoCorrector` in rubocop 1.90. Most offenses were straight renames (drop
+the `has_`/`is_` prefix, and/or append `?`) with every call site updated, including two routed
+controller actions (`TimeIntervalController#overlap_room?`/`#overlap_teacher?`,
+`ConsentDocumentsController#consented?`) whose `config/routes.rb` entries already use the decoupled
+`get/post "path", to: "controller#action"` form, so only the `to:` mapping needed updating, same
+precedent as the `Naming/AccessorMethodName` pass. 12 offenses across 9 files were left disabled
+with a reason instead (3 of the 9 methods below trip both cops at once): 4 methods
+(`ActivityRef#is_default_in_kind?`, `Coupon#has_any_discount`,
+`FormuleItem#is_for_kind`, `Season#is_next`) are serialized verbatim as JSON keys via
+`as_json(methods: [...])` and read by that literal name in a frontend component, so renaming would
+need a paired frontend change out of scope for this mechanical batch; 2 (`CheckUniqGroup#execute`,
+`StartupReporter#execute`) are this app's standard service-object entry-point name (~34 services
+use it), not a predicate; 2 (`ActivityRefController#update_associated_objects`,
+`Elvis::Event#unsubscribe`) are side-effecting actions whose boolean return is a success flag, not a
+pure query (same convention as `ActiveRecord#destroy`); and 1
+(`Elvis::ConstantLike::InstanceMethods#built_in`) is both JSON-key-exposed and shadowed on models
+that have a real `built_in` DB column. Taking the count to **161 offenses across 81 files**
+(`bundle exec rubocop`, 2026-12-15), zero of them `Naming/PredicatePrefix`/`Naming/PredicateMethod`.
+What's left:
 
 - The remaining offenses are spread across cops needing real code changes rather than reformatting
-  (`Style/OptionalBooleanParameter`, `Naming/PredicateMethod`/`Naming/PredicatePrefix`, a long tail of
-  *unsafe*-correctable style cops) — a future, more surgical pass, not a blind `-A`.
+  (`Style/OptionalBooleanParameter`, a long tail of *unsafe*-correctable style cops) — a future,
+  more surgical pass, not a blind `-A`.
 - `Style/Documentation` is disabled in `.rubocop.yml` (conflicts with this repo's no-boilerplate-
   comments convention) — not a backlog item, a deliberate config choice.
 - 17 `Lint/Syntax` offenses in `lib/generators/elvis_plugin_model/templates/migration.rb` are not a

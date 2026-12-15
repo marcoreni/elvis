@@ -22,6 +22,9 @@ module Onboarding
       pp "will call #{@uri} with body #{@body}"
     end
 
+    # rubocop:disable Naming/PredicateMethod -- `execute` is this app's standard service-object
+    # entry point (shared by ~34 services under app/services), not a plain predicate; it performs
+    # an HTTP POST side effect and the boolean return is a success flag.
     def execute
       begin
         http = Net::HTTP.new(@uri.host, @uri.port)
@@ -37,5 +40,6 @@ module Onboarding
 
       false
     end
+    # rubocop:enable Naming/PredicateMethod
   end
 end

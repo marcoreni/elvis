@@ -78,7 +78,7 @@
             </p>
           </div>
         <% end %>
-        <% if @user.is_paying_for?(nil, @season) %>
+        <% if @user.paying_for?(nil, @season) %>
           <div class="flex flex-center-aligned m-b-sm">
                     <span class="round-icon is-paying m-r-sm">
                         <i class="fas fa-euro-sign"></i>
@@ -90,7 +90,7 @@
                     </span>
           </div>
         <% end %>
-        <% if @user.is_legal_referent?(nil, @season) %>
+        <% if @user.legal_referent?(nil, @season) %>
           <div class="flex flex-center-aligned m-b-sm">
                     <span class="round-icon is-legal-referent m-r-sm">
                         <i class="fas fa-balance-scale"></i>
@@ -102,7 +102,7 @@
                     </span>
           </div>
         <% end %>
-        <% if @user.is_to_call? %>
+        <% if @user.to_call? %>
           <div class="flex flex-center-aligned m-b-sm">
                     <span class="round-icon is-to-call m-r-sm">
                         <i class="fas fa-phone"></i>
@@ -156,7 +156,7 @@
         <% end %>
 
         <div class="">
-          <% if (@current_user == @user || !@current_user.teacher?) && Season.registration_opened %>
+          <% if (@current_user == @user || !@current_user.teacher?) && Season.registration_opened? %>
             <%= link_to("/inscriptions/new?user_id=#{@current_user.id}", class: "btn btn-primary btn-block m-t-sm") do %>
               <i class="fas fa-plus"></i> <%= t("views.users.show.register_action") %>
             <% end %>
@@ -246,10 +246,10 @@
           </div>
       <% end %>
 
-      <% if current_user.is_admin || @current_user.is_paying_for?(@user) || @user.attached_to_id == @current_user.id %>
+      <% if current_user.is_admin || @current_user.paying_for?(@user) || @user.attached_to_id == @current_user.id %>
         <div class="ibox-content">
           <% unless @user.attached? %>
-            <% if @user.has_no_password? %>
+            <% if @user.no_password? %>
               <%= react_component("userForm/BtnResendEmail", {
                 user_id: @user.id
               }) %>

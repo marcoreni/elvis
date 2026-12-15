@@ -27,7 +27,13 @@ class Coupon < ApplicationRecord
     price - (price * (coupon.percent_off / 100))
   end
 
+  # rubocop:disable Naming/PredicatePrefix, Naming/PredicateMethod -- serialized verbatim as the
+  # JSON key "has_any_discount" via `as_json(methods: :has_any_discount)` in coupons_controller.rb
+  # and read as `item.has_any_discount` by
+  # frontend/components/parameters/Payments/CouponsActionButtons.jsx; renaming would require a
+  # paired frontend change out of scope for this mechanical batch.
   def has_any_discount
     discounts.any?
   end
+  # rubocop:enable Naming/PredicatePrefix, Naming/PredicateMethod
 end

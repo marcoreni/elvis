@@ -9,11 +9,11 @@ require "rails_helper"
 # ActivitiesApplicationsController#create_import_csv, now passes `locale: I18n.locale.to_s`).
 #
 # Uses a tiny stub import handler (mirrors ActivityApplications::TesImportHandler's
-# check_valid_headers/handle_row contract) instead of the real TES handler, so this test doesn't
+# check_valid_headers?/handle_row contract) instead of the real TES handler, so this test doesn't
 # depend on the TES CSV schema/User-merging logic -- it only needs to reach the "completed" status
 # line, which is where the translated text is asserted.
 class CsvImporterJobLocaleSpecHandler
-  def check_valid_headers(headers)
+  def check_valid_headers?(headers)
     headers == %w[a b]
   end
 

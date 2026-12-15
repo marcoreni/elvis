@@ -4,13 +4,13 @@ class TimeIntervalController < ApplicationController
   skip_before_action :verify_authenticity_token, only: [:delete]
   rescue_from ActiveRecord::RecordInvalid, with: :rescue_from_invalid
 
-  def has_overlap_room
+  def overlap_room?
     interval = TimeInterval.new(start: params[:start], end: params[:end])
     # if there is an overlap, we return the time_interval and room that conflict
     render json: interval.overlap_room(params[:room_id]), adapter: nil
   end
 
-  def has_overlap_teacher
+  def overlap_teacher?
     interval = TimeInterval.new(start: params[:start], end: params[:end])
     # if there is an overlap, we return the time_interval and room that conflict
     render json: interval.overlap_teacher(params[:teacher_id]), include: { plannings: { include: [:user] } },
