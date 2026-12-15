@@ -193,4 +193,133 @@ RSpec.describe PaymentHelper do
       expect(total_billed).not_to eq(activity_ref_pricing.price)
     end
   end
+
+  # Regression coverage for two robustness gaps found in a code-review pass on PR #223:
+  #
+  # Bug 1: Formule has acts_as_paranoid. An ActivityApplication can still point at a formule_id
+  # whose Formule has since been soft-deleted (e.g. via DestroyJob), so `formulas_by_id[formule_id]`
+  # is nil and `formula.formule_pricings` used to raise NoMethodError, crashing the whole family's
+  # payment-summary/DuePayment run over one bad record.
+  #
+  # Bug 2: pricing_category_id is nullable on desired_activities. If none of a formula group's
+  # desired activities has one set, `pricing_category_ids` is `[]`, `.for_pricing_category_id([])`
+  # matches nothing, `formule_pricing` is nil, and the old code silently billed that formula row at
+  # 0 -- under-billing the family with no warning.
+  #
+  # Both are now handled the same way: fall back to pricing each of the group's desired activities
+  # individually via ActivityRefPricing (the same path non-formula activities already use), and log
+  # a warning so the underlying data problem (a stale/unpriceable formule_id) is discoverable.
+  describe "falling back to individual pricing when a formula group can't be priced as a formula" do
+    context "when the Formule referenced by the ActivityApplication has been soft-deleted" do
+      before { formule.destroy }
+
+      it "confirms acts_as_paranoid soft-deletes (row still present, excluded from the default scope)" do
+        expect(formule.reload.deleted_at).to be_present
+        expect(Formule.unscoped.find_by(id: formule.id)).to be_present
+        expect(Formule.find_by(id: formule.id)).to be_nil
+      end
+
+      it "does not raise, logs a warning, and bills the activity via its own ActivityRefPricing" do
+        expect(Rails.logger).to receive(:warn).with(/Formule##{formule.id}/).at_least(:once).and_call_original
+
+        data = nil
+        expect do
+          I18n.with_locale(:fr) { data = described_class.generate_payer_payment_summary_data(payer, season) }
+        end.not_to raise_error
+
+        des_rows = data.select { |d| d[:type] == :des }
+        expect(des_rows.size).to eq(1)
+
+        row = des_rows.first
+        expect(row[:isFormula]).to be_falsey
+        expect(row[:id]).to eq(desired_activity.id)
+        expect(row[:amount]).to eq(activity_ref_pricing.price)
+      end
+
+      describe "SyncDuePaymentWithPayerTermsJob" do
+        let(:payment_schedule_status) { PaymentScheduleStatus.create!(label: "En attente de règlement") }
+
+        let!(:payment_schedule) do
+          PaymentSchedule.create!(
+            user: payer, payable_type: "User", season: season, payment_schedule_status: payment_schedule_status
+          )
+        end
+
+        let(:payment_schedule_options) do
+          PaymentScheduleOptions.create!(
+            label: "Mensuel", payments_months: [0, 1, 2], available_payments_days: [5, 10, 15],
+            pricing_category: pricing_category
+          )
+        end
+
+        let!(:payer_payment_terms) do
+          PayerPaymentTerms.create!(
+            payer: payer, season: season, payment_schedule_options: payment_schedule_options, day_for_collection: 0
+          )
+        end
+
+        it "bills the family via individual ActivityRefPricing instead of crashing" do
+          expect do
+            SyncDuePaymentWithPayerTermsJob.perform_now(creation: true, id: payer_payment_terms.id)
+          end.to change { payment_schedule.due_payments.count }.from(0).to(3)
+
+          total_billed = payment_schedule.due_payments.sum(:amount)
+          expect(total_billed).to eq(activity_ref_pricing.price)
+          expect(total_billed).not_to eq(0)
+        end
+      end
+    end
+
+    context "when none of a formula group's desired activities has a pricing_category set" do
+      let!(:desired_activity) do
+        DesiredActivity.create!(
+          activity_ref: activity_ref,
+          activity_application: activity_application,
+          pricing_category: nil,
+          activity: activity,
+          is_validated: true
+        )
+      end
+
+      it "does not fabricate a confident-looking $0 formula row, and logs a warning" do
+        expect(Rails.logger).to receive(:warn).with(/no FormulePricing found/).at_least(:once).and_call_original
+
+        data = nil
+        expect do
+          I18n.with_locale(:fr) { data = described_class.generate_payer_payment_summary_data(payer, season) }
+        end.not_to raise_error
+
+        des_rows = data.select { |d| d[:type] == :des }
+        expect(des_rows.size).to eq(1)
+
+        row = des_rows.first
+        expect(row[:isFormula]).to be_falsey
+        expect(row[:id]).to eq(desired_activity.id)
+        # No pricing_category on the desired activity itself means no ActivityRefPricing can match
+        # it either (pricing_category_id is NOT NULL on activity_ref_pricings) -- 0 here reflects a
+        # genuine absence of priceable data, not a fabricated formula price. The scenario below
+        # proves the fallback bills a real, non-zero amount when one is actually determinable.
+        expect(row[:amount]).to eq(0)
+      end
+    end
+
+    context "when the formula has no FormulePricing at all for the season" do
+      before { formule_pricing.destroy }
+
+      it "bills the activity's own ActivityRefPricing instead of silently billing 0" do
+        data = nil
+        expect do
+          I18n.with_locale(:fr) { data = described_class.generate_payer_payment_summary_data(payer, season) }
+        end.not_to raise_error
+
+        des_rows = data.select { |d| d[:type] == :des }
+        expect(des_rows.size).to eq(1)
+
+        row = des_rows.first
+        expect(row[:isFormula]).to be_falsey
+        expect(row[:amount]).to eq(activity_ref_pricing.price)
+        expect(row[:amount]).not_to eq(0)
+      end
+    end
+  end
 end

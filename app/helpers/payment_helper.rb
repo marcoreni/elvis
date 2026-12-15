@@ -1,6 +1,35 @@
 # frozen_string_literal: true
 
 module PaymentHelper
+  # Prices a single desired activity individually via ActivityRefPricing. Used both for
+  # non-formula activities and as the fallback for a formula group that can't be priced as a
+  # formula (missing/soft-deleted Formule, or no matching FormulePricing).
+  def self.individually_priced_row(desired, user_full_name, season)
+    activity = desired.activity
+    activity_nb_lesson = activity.intended_nb_lessons
+    activity_ref_pricing = ActivityRefPricing
+                           .for_season(season)
+                           .for_activity_ref(activity.activity_ref)
+                           .for_pricing_category(desired.pricing_category)
+                           .first
+
+    amount = 0
+
+    if activity_ref_pricing&.price
+      amount = ((activity_ref_pricing.price / activity_nb_lesson) * (desired.prorata || activity_nb_lesson)).round(2)
+    end
+
+    {
+      id: desired.id,
+      activity: "#{activity.activity_ref.label} (#{activity.activity_ref.kind})",
+      prorata: desired.prorata,
+      user_full_name: user_full_name,
+      amount: amount || 0,
+      intended_nb_lessons: activity_nb_lesson,
+      type: :des
+    }
+  end
+
   def self.generate_payer_payment_summary_data(user, season)
     family = (user.whole_family(season.id) << user).uniq
 
@@ -19,28 +48,7 @@ module PaymentHelper
       # Formula-enrolled activities are priced once per (formula, user) below, not individually.
       next if desired.activity_application.formule_id.present?
 
-      activity_nb_lesson = activity.intended_nb_lessons
-      activity_ref_pricing = ActivityRefPricing
-                             .for_season(season)
-                             .for_activity_ref(activity.activity_ref)
-                             .for_pricing_category(desired.pricing_category)
-                             .first
-
-      amount = 0
-
-      if activity_ref_pricing&.price
-        amount = ((activity_ref_pricing.price / activity_nb_lesson) * (desired.prorata || activity_nb_lesson)).round(2)
-      end
-
-      data << {
-        id: desired.id,
-        activity: "#{activity.activity_ref.label} (#{activity.activity_ref.kind})",
-        prorata: desired.prorata,
-        user_full_name: user.full_name,
-        amount: amount || 0,
-        intended_nb_lessons: activity_nb_lesson,
-        type: :des
-      }
+      data << individually_priced_row(desired, user.full_name, season)
     end
 
     # Formula-enrolled activities must be priced once per (formula, user), using the formula's
@@ -69,6 +77,21 @@ module PaymentHelper
         formula = formulas_by_id[formule_id]
         formula_user = desireds.first.user
 
+        # The Formule an ActivityApplication points at can be missing (soft-deleted via
+        # acts_as_paranoid after the application was created). Billing the family for $0 would
+        # silently under-bill them, and letting `formula.formule_pricings` raise would crash the
+        # whole family's summary/DuePayment run over one bad record -- fall back to pricing each
+        # of this group's activities individually instead.
+        if formula.nil?
+          Rails.logger.warn(
+            "PaymentHelper.generate_payer_payment_summary_data: Formule##{formule_id} referenced by " \
+            "desired_activity ids #{desireds.map(&:id)} is missing (likely soft-deleted) -- falling back to " \
+            "individual ActivityRefPricing for each activity."
+          )
+          desireds.each { |desired| data << individually_priced_row(desired, formula_user.full_name, season) }
+          next
+        end
+
         pricing_category_ids = desireds.map(&:pricing_category_id).compact.uniq
 
         # A formula's desired activities can legitimately span more than one pricing_category_id
@@ -84,11 +107,24 @@ module PaymentHelper
                                  .order(price: :desc)
                                  .first
 
+        # No priceable FormulePricing (e.g. none of the group's desired activities has a
+        # pricing_category_id set, so pricing_category_ids is empty and matches nothing). Same
+        # reasoning as above: fall back to individual pricing rather than silently billing $0.
+        if formule_pricing.nil?
+          Rails.logger.warn(
+            "PaymentHelper.generate_payer_payment_summary_data: no FormulePricing found for Formule##{formula.id} " \
+            "season##{season.id} pricing_category_ids=#{pricing_category_ids.inspect} (desired_activity ids " \
+            "#{desireds.map(&:id)}) -- falling back to individual ActivityRefPricing for each activity."
+          )
+          desireds.each { |desired| data << individually_priced_row(desired, formula_user.full_name, season) }
+          next
+        end
+
         data << {
           id: "formula-#{formula.id}-#{formula_user.id}",
           activity: I18n.t("models.formule.label", formula: formula.name, name: formula_user.full_name),
           user_full_name: formula_user.full_name,
-          amount: formule_pricing&.price || 0,
+          amount: formule_pricing.price,
           isFormula: true,
           formulaId: formula.id,
           formula_activities: desireds.map(&:id),
