@@ -443,7 +443,7 @@ class User < ApplicationRecord
     !admin? && !teacher?
   end
 
-  def has_planning?
+  def planning?
     planning != nil
   end
 
@@ -531,7 +531,7 @@ class User < ApplicationRecord
     options.flatten.uniq
   end
 
-  def is_paying_for?(u = nil, season = Season.current_apps_season)
+  def paying_for?(u = nil, season = Season.current_apps_season)
     cond_h = {
       is_paying_for: true
     }
@@ -580,7 +580,7 @@ class User < ApplicationRecord
     res.uniq(&:id)
   end
 
-  def is_legal_referent?(u = nil, season = Season.current_apps_season)
+  def legal_referent?(u = nil, season = Season.current_apps_season)
     cond_h = {
       is_legal_referent: true
     }
@@ -604,7 +604,7 @@ class User < ApplicationRecord
       .compact
   end
 
-  def is_to_call?(u = nil, season = Season.current_apps_season)
+  def to_call?(u = nil, season = Season.current_apps_season)
     cond_h = {
       is_to_call: true
     }
@@ -783,7 +783,7 @@ class User < ApplicationRecord
     update(p)
   end
 
-  def has_no_password?
+  def no_password?
     encrypted_password.blank?
   end
 
@@ -938,7 +938,7 @@ class User < ApplicationRecord
     qry
   end
 
-  def has_prolonged_absence(threshold = 3, before = DateTime.now)
+  def prolonged_absence?(threshold = 3, before = DateTime.now)
     n_last_attendances =
       student_attendances
       .joins(:activity_instance)
@@ -972,7 +972,7 @@ class User < ApplicationRecord
     first_name && (first_name[/^[aeiouAEIOU]/] ? "d'#{first_name}" : "de #{first_name}")
   end
 
-  def has_atelier?
+  def atelier?
     result = false
     activities.map do |a|
       result = a.activity_ref.kind == "ATELIERS"

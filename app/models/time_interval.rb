@@ -396,7 +396,7 @@ class TimeInterval < ApplicationRecord
     end
   end
 
-  def iso_equal(other)
+  def iso_equal?(other)
     start.wday == other.start.wday &&
       start.hour == other.start.hour &&
       start.min == other.start.min &&

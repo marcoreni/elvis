@@ -5,7 +5,7 @@ class ConfirmationsController < Devise::ConfirmationsController
 
   def show
     with_unconfirmed_confirmable do
-      if @confirmable.has_no_password?
+      if @confirmable.no_password?
         do_show
       else
         do_confirm
@@ -20,7 +20,7 @@ class ConfirmationsController < Devise::ConfirmationsController
 
   def confirm
     with_unconfirmed_confirmable do
-      if @confirmable.has_no_password?
+      if @confirmable.no_password?
         @confirmable.attempt_set_password(params[:user]) if params[:user].present?
         if @confirmable.valid? && @confirmable.password_match?
           do_confirm

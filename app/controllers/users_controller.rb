@@ -1808,7 +1808,7 @@ class UsersController < ApplicationController
     ids.each do |id|
       user = User.find(id)
 
-      next unless user.has_no_password?
+      next unless user.no_password?
 
       DeviseMailer.confirmation_instructions(user, user.confirmation_token).deliver_later
       user_sended << user.full_name

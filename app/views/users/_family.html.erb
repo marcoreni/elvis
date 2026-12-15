@@ -71,18 +71,18 @@
                         </div>
                     </div>
                     <div class="member-status-icons" style="width: 100%">
-                        <% if data[:user].is_to_call?(@user, @season) %>
+                        <% if data[:user].to_call?(@user, @season) %>
                             <span class="round-icon is-to-call">
                                 <i title="<%= t('views.users._family.to_call_title') %>" class="fas fa-phone"></i>
                             </span>
                         <% end %>
                         <div class="flex flex-end-justified" style="flex:1">
-                            <% if data[:user].is_paying_for?(@user, @season) %>
+                            <% if data[:user].paying_for?(@user, @season) %>
                                 <span class="round-icon is-paying">
                                     <i title="<%= t('views.users._family.paying_title') %>" class="fas fa-euro-sign"></i>
                                 </span>
                             <% end %>
-                            <% if data[:user].is_legal_referent?(@user, @season) %>
+                            <% if data[:user].legal_referent?(@user, @season) %>
                                 <span class="round-icon is-legal-referent">
                                     <i title="<%= t('views.users._family.legal_referent_title') %>" class="fas fa-balance-scale"></i>
                                 </span>

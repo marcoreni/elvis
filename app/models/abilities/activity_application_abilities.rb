@@ -17,11 +17,11 @@ module Abilities
         ability.can [:read, :edit], ActivityApplication, true do |activity_application|
           false if activity_application.season_id != Season.current_apps_season.id
 
-          is_activity_application_concern_any_activity_ref?(activity_application, user_activity_ref_ids)
+          activity_application_concern_any_activity_ref?(activity_application, user_activity_ref_ids)
         end
       end
 
-      def is_activity_application_concern_any_activity_ref?(activity_application, user_activity_ref_ids)
+      def activity_application_concern_any_activity_ref?(activity_application, user_activity_ref_ids)
         cache_key = "desired_activity_activity_ref_ids_#{activity_application.id}"
         desired_activity_activity_ref_ids = Elvis::CacheUtils.cache_block_if_enabled(cache_key) do
           activity_application.desired_activities.pluck(:activity_ref_id)
