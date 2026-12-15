@@ -4,7 +4,7 @@ class SeasonListener < BaseListener
   def self.subscribe
     event_ids ||= []
 
-    event_ids << EventHandler.season.create.subscribe(false) do |sender:, args:|
+    event_ids << EventHandler.season.create.subscribe(async: false) do |sender:, args:|
       season = args[:model]
 
       previous_season = season&.previous
@@ -15,7 +15,7 @@ class SeasonListener < BaseListener
       end
     end
 
-    event_ids << EventHandler.season.update.subscribe(false) do |sender:, args:|
+    event_ids << EventHandler.season.update.subscribe(async: false) do |sender:, args:|
       # @type [Season]
       season = args[:model]
       changes = args[:changes]

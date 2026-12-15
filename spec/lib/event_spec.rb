@@ -37,7 +37,7 @@ RSpec.describe Event do
 
     received = nil
 
-    event.subscribe(true) do |sender:, args:|
+    event.subscribe(async: true) do |sender:, args:|
       received = { sender: sender, args: args }
     end
 
