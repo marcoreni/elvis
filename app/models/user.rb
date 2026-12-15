@@ -502,7 +502,7 @@ class User < ApplicationRecord
     family_links_with_user(season).each do |fmu|
       fmu[:is_paying_for] = payer_ids&.include?(fmu[:id]) || false
 
-      FamilyMemberUsers.addFamilyMemberWithConfirmation(
+      FamilyMemberUsers.add_family_member_with_confirmation(
         [ActiveSupport::HashWithIndifferentAccess.new(fmu)],
         self,
         season,

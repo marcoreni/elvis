@@ -22,7 +22,7 @@ class UpcomingPaymentMailer < ApplicationMailer
 
   def liquid_assigns
     {
-      "school_logo" => getSchoolLogo,
+      "school_logo" => school_logo_html,
       "first_name" => @user.first_name.capitalize,
       "last_name" => @user.last_name.capitalize,
       "school_link" => get_button_school_link,

@@ -4,7 +4,7 @@ class LayoutMailer < ActionMailer::Base
   # panoramic path : layouts/layout_mailer
   prepend_view_path NotificationTemplate.resolver
 
-  def getSchoolLogo
+  def school_logo_html
     # return "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Cat03.jpg/1200px-Cat03.jpg"
     @school_informations = School.first
     return unless @school_informations&.logo&.attached?

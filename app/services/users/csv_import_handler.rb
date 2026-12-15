@@ -25,7 +25,7 @@ module Users
       false
     end
 
-    def addMessageReport(key, message, line)
+    def add_message_report(key, message, line)
       @import_report[:errors][key][:lines].push(line)
 
       return unless @import_report[:errors][key][:message].empty?
@@ -33,14 +33,14 @@ module Users
       @import_report[:errors][key][:message].push(message)
     end
 
-    def addErrorRow(error_type, message)
+    def add_error_row(error_type, message)
       @row_result.key?(error_type) ? @row_result[error_type] += " #{message}" : @row_result[error_type] = message
     end
 
     def analyse_field(header, field, _line)
       if field.nil?
         if MANDATORY_VALUES.any? header
-          addErrorRow(
+          add_error_row(
             "Une ou plusieurs valeurs obligatoires sont manquantes",
             "Les valeurs obligatoires sont celles du nom, du prénom, de la date de naissance " \
             "et de l'adresse mail de votre utilisateur."
@@ -52,7 +52,7 @@ module Users
       else
         field = field.gsub(/\A[[:space:]]+|[[:space:]]+\z/, "")
         if field.empty? && MANDATORY_VALUES.any?(header)
-          addErrorRow(
+          add_error_row(
             "Une ou plusieurs valeurs obligatoires sont manquantes",
             "Les valeurs obligatoires sont celles du nom, du prénom, de la date de naissance " \
             "et de l'adresse mail de votre utilisateur."
@@ -61,29 +61,29 @@ module Users
       end
 
       if header == "Email" && !field.match(URI::MailTo::EMAIL_REGEXP)
-        addErrorRow("Une ou plusieurs adresses email sont invalides", "Veuillez vérifier l'adresse email renseignée.")
+        add_error_row("Une ou plusieurs adresses email sont invalides", "Veuillez vérifier l'adresse email renseignée.")
       end
 
       if header == "Telephone" && field.present? && Phonelib.invalid?(field)
-        addErrorRow("Un ou plusieurs numéros de téléphone sont invalides",
-                    "Veuillez vérifier les numéros de téléphone concernés.")
+        add_error_row("Un ou plusieurs numéros de téléphone sont invalides",
+                      "Veuillez vérifier les numéros de téléphone concernés.")
       end
 
       if header == "Date de naissance" && field.present?
         field = field.gsub("/", "-")
         if !valid_date?(field)
-          addErrorRow("Une ou plusieurs dates de naissance sont invalides",
-                      "Une date de naissance valide suit le format suivant: jour-mois-année.")
+          add_error_row("Une ou plusieurs dates de naissance sont invalides",
+                        "Une date de naissance valide suit le format suivant: jour-mois-année.")
         elsif Date.parse(field) > Date.today
-          addErrorRow("Une ou plusieurs dates de naissance sont invalides",
-                      "Une date de naissance valide doit forcément précéder la date actuelle.")
+          add_error_row("Une ou plusieurs dates de naissance sont invalides",
+                        "Une date de naissance valide doit forcément précéder la date actuelle.")
         end
       end
 
       return unless header == "Role"
       return unless field != "administrateur" && field != "professeur" && field.present?
 
-      addErrorRow(
+      add_error_row(
         "Un ou plusieurs rôles sont invalides",
         "Le rôle renseigné est invalide. Les options sont soit 'administrateur', " \
         "soit 'professeur', dans tout autre cas laissez le champ vide."
@@ -98,7 +98,7 @@ module Users
       headers.map! { |h| (h.strip! || h).capitalize }
 
       if headers.sort != MANDATORY_HEADERS.sort.map(&:capitalize)
-        addMessageReport(
+        add_message_report(
           "Un ou plusieurs en-têtes sont manquant(s) ou invalide(s)",
           "Les en-têtes doivent être: Prenom, Nom, Date de naissance, Email, Adresse, " \
           "Code postal, Ville, Telephone, Role.", 0
@@ -148,17 +148,17 @@ module Users
             if res
               @import_report[:lines_imported] += 1
             else
-              addMessageReport("Enregistrement annulé", user.errors.full_messages, l + 2)
+              add_message_report("Enregistrement annulé", user.errors.full_messages, l + 2)
             end
           else
             @row_result.each do |key, value|
               value += "\n"
-              addMessageReport(key, value, l + 2)
+              add_message_report(key, value, l + 2)
             end
           end
         end
       else
-        addMessageReport("Le fichier est vide", "Aucune valeur n'a été trouvée.", 0)
+        add_message_report("Le fichier est vide", "Aucune valeur n'a été trouvée.", 0)
       end
 
       @import_report

@@ -34,7 +34,7 @@ class MessageMailer < LayoutMailer
 
   def liquid_assigns
     {
-      "school_logo" => getSchoolLogo,
+      "school_logo" => school_logo_html,
       "message_title" => @message.title,
       "message_content" => @message.content,
       "school_link" => get_button_school_link

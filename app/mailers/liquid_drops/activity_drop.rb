@@ -48,7 +48,7 @@ module LiquidDrops
       @activity["activity_ref"]["display_name"]
     end
 
-    def refKind
+    def ref_kind
       @activity["activity_ref"]["kind"]
     end
 
@@ -100,9 +100,17 @@ module LiquidDrops
       DateTime.parse(@activity["time_interval"]["end"]).strftime("%H:%M")
     end
 
+    # rubocop:disable Naming/MethodName -- Liquid::Drop method, dispatched by exact name via
+    # Liquid's method_missing/respond_to? lookup when a .liquid template reads
+    # {{ activity.startDate }}. Already-persisted NotificationTemplate rows (DB-stored Liquid
+    # bodies, see Panoramic::Resolver) for activity_assigned_mailer/activity_assigned and
+    # activity_proposed_mailer/activity_proposed (see db/seeds.rb) reference this exact name;
+    # renaming to start_date would silently blank that interpolation on any install whose DB
+    # template body was seeded from this file and never re-synced from source.
     def startDate
       I18n.l(DateTime.parse(@activity["time_interval"]["end"]), format: "%A %d ")
     end
+    # rubocop:enable Naming/MethodName
 
     def day_in_week
       I18n.l(DateTime.parse(@activity["time_interval"]["end"]), format: "%A")

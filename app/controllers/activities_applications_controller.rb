@@ -877,7 +877,7 @@ class ActivitiesApplicationsController < ApplicationController
 
           payers << family_link[:id] if family_link[:is_paying_for]
 
-          is_created = FamilyMemberUsers.addFamilyMemberWithConfirmation(
+          is_created = FamilyMemberUsers.add_family_member_with_confirmation(
             [family_link],
             @user,
             season,
