@@ -225,11 +225,11 @@ class Plugin < ApplicationRecord
       end
 
       # Runs the migrations from a plugin, up (or down) to the version given
-      def rollback_plugin(plugin, v = nil)
+      def rollback_plugin(plugin, target_version = nil)
         self.current_plugin = plugin
         all_versions = get_all_versions
         # pp "all versions : ", @all_versions
-        index = all_versions.index(v.nil? ? current_version(plugin) : v)
+        index = all_versions.index(target_version.nil? ? current_version(plugin) : target_version)
         # pp "index: ", index
 
         return if index.nil?

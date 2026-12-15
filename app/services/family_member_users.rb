@@ -32,7 +32,7 @@ module FamilyMemberUsers
     end
   end
 
-  def self.addFamilyMemberWithConfirmation(family, user, season, send_confirmation: true)
+  def self.add_family_member_with_confirmation(family, user, season, send_confirmation: true)
     # is_created = false
     family&.each do |member|
       fmu = if member[:id]

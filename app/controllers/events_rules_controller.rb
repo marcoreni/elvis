@@ -92,7 +92,7 @@ class EventsRulesController < ApplicationController
     }
   end
 
-  def searchUser
+  def search_user
     list = User.where("last_name like ?", "%#{params[:last_name]}%")
 
     respond_to do |format|

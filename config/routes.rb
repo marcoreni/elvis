@@ -288,7 +288,7 @@ Rails.application.routes.draw do
   post "/users/:id/levels", to: "users#set_level"
   delete "/users/:id/levels/:season_id/:activity_ref_id", to: "users#delete_level"
 
-  post "/users/createStudent", to: "users#createStudent"
+  post "/users/createStudent", to: "users#create_student"
 
   # attach view
 

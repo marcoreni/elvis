@@ -888,7 +888,7 @@ class UsersController < ApplicationController
     end
   end
 
-  def createStudent
+  def create_student
     student = User.new(user_params)
 
     student.first_name = student.first_name.strip
@@ -910,7 +910,7 @@ class UsersController < ApplicationController
   def update_family
     @user = User.includes(:levels).find(params[:id])
     @season = Season.current
-    is_created = FamilyMemberUsers.addFamilyMemberWithConfirmation(
+    is_created = FamilyMemberUsers.add_family_member_with_confirmation(
       params[:user][:family],
       @user,
       @season,

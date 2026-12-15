@@ -148,6 +148,37 @@ pure query (same convention as `ActiveRecord#destroy`); and 1
 (`Elvis::ConstantLike::InstanceMethods#built_in`) is both JSON-key-exposed and shadowed on models
 that have a real `built_in` DB column. Taking the count to **161 offenses across 81 files**
 (`bundle exec rubocop`, 2026-12-15), zero of them `Naming/PredicatePrefix`/`Naming/PredicateMethod`.
+An eighth pass (2026-12-15) cleared the combined `Naming/MethodName`/`Naming/MethodParameterName`
+backlog (22 offenses across 14 files) by hand — neither cop has an `AutoCorrector` in rubocop 1.90.
+The `Naming/MethodParameterName` half (9 offenses: short positional params like `d`, `pm`, `u`, `v`,
+`s` in `application_helper.rb`, `user_helper.rb`, `plugin.rb`, `setting.rb`, `user.rb`,
+`plugin_loader.rb`) was a safe rename in every case — positional parameters are never referenced by
+name at the call site. One rename (`Elvis::PluginLoader.db_load`'s `p` → `plugin`) had to become
+`plugin_params` instead, since the method already has a `.each do |plugin|` block variable later in
+its body that the obvious name would have shadowed. The `Naming/MethodName` half (13 offenses) needed
+more judgment: `EventsRulesController#searchUser` is unrouted entirely (safe rename);
+`UsersController#createStudent` already used the decoupled `get/post "path", to:
+"controller#action"` route form, so only the `to:` mapping changed; `FamilyMemberUsers
+.addFamilyMemberWithConfirmation` and `Users::CsvImportHandler#addMessageReport`/`#addErrorRow` are
+plain methods with every call site updated. `LayoutMailer#getSchoolLogo` → `#school_logo_html`
+doesn't call `mail` (it returns an HTML string into a Liquid merge-vars hash built by 11 mailer
+subclasses), so it's a plain rename across all 12 files despite living in a mailer class.
+`DroppletTestMailer#droppletTest` does call `mail` with an implicit template lookup, which normally
+blocks a rename, but it has no file-based view anywhere in the repo and no seeded
+`NotificationTemplate` row in `db/seeds.rb`, so there's nothing checked in to go stale; renamed in
+lockstep with the linked `test/mailers/previews/dropplet_test_preview.rb#droppletTest` that calls it.
+`LiquidDrops::ActivityDrop` (a `Liquid::Drop`, dispatched by exact method name from `.liquid`
+template variable lookups, never from a literal Ruby call site) needed checking actual template
+content rather than grepping for Ruby call sites: `#refKind` has zero references anywhere (no
+`.liquid` file, no seeded template body, no Ruby caller) and was renamed to `#ref_kind`; `#startDate`
+is referenced verbatim as `{{activity.startDate}}` in two `db/seeds.rb`-seeded `NotificationTemplate`
+bodies (`activity_assigned_mailer/activity_assigned`, `activity_proposed_mailer/activity_proposed`)
+whose DB rows aren't re-synced from source, so it was left as-is with a
+`# rubocop:disable Naming/MethodName` + reason instead. The `addErrorRow` → `add_error_row` rename
+(2 characters longer) also shifted its call sites' opening column out from under their own
+continuation-line arguments, introducing 3 `Layout/ArgumentAlignment` offenses that got fixed in the
+same pass. Taking the count to **139 offenses across 71 files** (`bundle exec rubocop`, 2026-12-15),
+zero of them `Naming/MethodName`/`Naming/MethodParameterName`.
 What's left:
 
 - The remaining offenses are spread across cops needing real code changes rather than reformatting

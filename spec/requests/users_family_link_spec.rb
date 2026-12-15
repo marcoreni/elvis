@@ -4,7 +4,8 @@ require "rails_helper"
 
 # Regression coverage for docs/KnownIssues.md's "A newly-added family link can show 'No family
 # link' instead of the edit form" (Manual QA pass 2026-12-07). The suspected root cause (a
-# user_id/member_id direction mismatch between FamilyMemberUsers.addFamilyMemberWithConfirmation
+# user_id/member_id direction mismatch between
+# FamilyMemberUsers.add_family_member_with_confirmation
 # and User#family_link_with) did not reproduce after investigation -- see the updated KnownIssues
 # entry -- but these flows are exactly the ones that were suspect, so they're kept as regression
 # coverage. Exercises PUT /users/:id/update_family with a payload shaped exactly like
