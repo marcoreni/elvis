@@ -10,14 +10,14 @@ module ApplicationHelper
 
   # Méthode permettant de corrigé une erreure lors de l'ajout de romm_feature.
   # Le formulaire cherche automatiquement une methode de ce nom au lieu de "practice_room_features_path"
-  def practice_room_features_index_path(d)
-    practice_room_features_path d
+  def practice_room_features_index_path(query_params)
+    practice_room_features_path query_params
   end
 
-  def payment_methods_path(pm = {})
-    return payment_method_index_path(pm) if pm[:id].nil?
+  def payment_methods_path(payment_method = {})
+    return payment_method_index_path(payment_method) if payment_method[:id].nil?
 
-    payment_method_path(pm)
+    payment_method_path(payment_method)
   end
 
   # @param [ActiveRecord::Querying] query

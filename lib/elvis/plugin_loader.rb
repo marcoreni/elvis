@@ -82,10 +82,11 @@ module Elvis
       end
     end
 
-    def self.db_load(p = nil)
+    def self.db_load(plugin_params = nil)
       @plugin_directories = [] if @plugin_directories.nil?
 
-      activated_plugins = p.nil? ? Plugin.where.not(activated_at: nil).to_a : [Plugin.new(p.as_json)]
+      activated_plugins =
+        plugin_params.nil? ? Plugin.where.not(activated_at: nil).to_a : [Plugin.new(plugin_params.as_json)]
       not_activated_plugins = Plugin.where(activated_at: nil).to_a
 
       activated_plugins.sort_by(&:id).each do |plugin|

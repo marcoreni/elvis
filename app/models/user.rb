@@ -455,18 +455,18 @@ class User < ApplicationRecord
     activity_applications.map(&:desired_activities).flatten
   end
 
-  def get_desired_activities_for_family(s = Season.current_apps_season)
+  def get_desired_activities_for_family(season = Season.current_apps_season)
     desired = []
 
-    desired << activity_applications.where(season: s).map(&:desired_activities).flatten
+    desired << activity_applications.where(season: season).map(&:desired_activities).flatten
 
     # à supprimer car sans doute redondant
-    get_users_paying_for_self(s).each do |u|
-      desired << u.activity_applications.where(season: s).map(&:desired_activities).flatten
+    get_users_paying_for_self(season).each do |u|
+      desired << u.activity_applications.where(season: season).map(&:desired_activities).flatten
     end
 
-    whole_family(s.id).each do |u|
-      desired << u.activity_applications.where(season: s).map(&:desired_activities).flatten
+    whole_family(season.id).each do |u|
+      desired << u.activity_applications.where(season: season).map(&:desired_activities).flatten
     end
 
     desired.flatten.uniq
@@ -482,17 +482,17 @@ class User < ApplicationRecord
 
   # renvoie une liste de Students
   # qui représente les participants aux cours (Activity)
-  def get_list_of_activities(s = Season.current)
+  def get_list_of_activities(season = Season.current)
     # on commence par lister les activité de la personne
     activities = []
     activities << students if try(:students)
 
     # et on liste ensuite les activités des membres de sa famille
     activities <<
-      whole_family(s.id)
+      whole_family(season.id)
       .map(&:students)
       .flatten
-      .select { |student| student.activity&.time_interval&.start&.year == s.start.year }
+      .select { |student| student.activity&.time_interval&.start&.year == season.start.year }
 
     activities.flatten.uniq
   end
@@ -531,12 +531,12 @@ class User < ApplicationRecord
     options.flatten.uniq
   end
 
-  def paying_for?(u = nil, season = Season.current_apps_season)
+  def paying_for?(user = nil, season = Season.current_apps_season)
     cond_h = {
       is_paying_for: true
     }
 
-    cond_h[:user_id] = u.id unless u.nil?
+    cond_h[:user_id] = user.id unless user.nil?
 
     inverse_family_members.for_season(season).exists?(cond_h)
   end
@@ -580,12 +580,12 @@ class User < ApplicationRecord
     res.uniq(&:id)
   end
 
-  def legal_referent?(u = nil, season = Season.current_apps_season)
+  def legal_referent?(user = nil, season = Season.current_apps_season)
     cond_h = {
       is_legal_referent: true
     }
 
-    cond_h[:user_id] = u.id unless u.nil?
+    cond_h[:user_id] = user.id unless user.nil?
 
     inverse_family_members.for_season(season).exists?(cond_h)
   end
@@ -604,12 +604,12 @@ class User < ApplicationRecord
       .compact
   end
 
-  def to_call?(u = nil, season = Season.current_apps_season)
+  def to_call?(user = nil, season = Season.current_apps_season)
     cond_h = {
       is_to_call: true
     }
 
-    cond_h[:user_id] = u.id unless u.nil?
+    cond_h[:user_id] = user.id unless user.nil?
 
     inverse_family_members.for_season(season).exists?(cond_h)
   end

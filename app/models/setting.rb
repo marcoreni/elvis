@@ -142,12 +142,12 @@ class Setting < ActiveRecord::Base
     v
   end
 
-  def value=(v)
-    v = v.to_yaml if v
+  def value=(new_value)
+    new_value = new_value.to_yaml if new_value
 
     # try to load yml
     begin
-      YAML.safe_load(v, permitted_classes: YAML_PERMITTED_CLASSES)
+      YAML.safe_load(new_value, permitted_classes: YAML_PERMITTED_CLASSES)
     rescue StandardError => e
       logger&.error "Error serializing setting #{name}: #{e.message}"
 
@@ -160,7 +160,7 @@ class Setting < ActiveRecord::Base
       raise StandardError, "Error while saving settings. please check the logs for more information."
     end
 
-    write_attribute(:value, v.to_s)
+    write_attribute(:value, new_value.to_s)
   end
 
   # Returns the value of the setting named name
@@ -168,9 +168,9 @@ class Setting < ActiveRecord::Base
     @cached_settings[name] ||= find_or_default(name).value
   end
 
-  def self.[]=(name, v)
+  def self.[]=(name, new_value)
     setting = find_or_default(name)
-    setting.value = v || ""
+    setting.value = new_value || ""
     @cached_settings[name] = nil
     setting.save
 
