@@ -135,8 +135,9 @@ the `has_`/`is_` prefix, and/or append `?`) with every call site updated, includ
 controller actions (`TimeIntervalController#overlap_room?`/`#overlap_teacher?`,
 `ConsentDocumentsController#consented?`) whose `config/routes.rb` entries already use the decoupled
 `get/post "path", to: "controller#action"` form, so only the `to:` mapping needed updating, same
-precedent as the `Naming/AccessorMethodName` pass. 10 offenses across 9 files were left disabled
-with a reason instead: 4 methods (`ActivityRef#is_default_in_kind?`, `Coupon#has_any_discount`,
+precedent as the `Naming/AccessorMethodName` pass. 12 offenses across 9 files were left disabled
+with a reason instead (3 of the 9 methods below trip both cops at once): 4 methods
+(`ActivityRef#is_default_in_kind?`, `Coupon#has_any_discount`,
 `FormuleItem#is_for_kind`, `Season#is_next`) are serialized verbatim as JSON keys via
 `as_json(methods: [...])` and read by that literal name in a frontend component, so renaming would
 need a paired frontend change out of scope for this mechanical batch; 2 (`CheckUniqGroup#execute`,
