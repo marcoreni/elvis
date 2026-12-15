@@ -615,7 +615,7 @@ class PlanningController < ApplicationController
       interval = interval.dup
       interval.id = nil
 
-      interval.convert_to_first_week_of_season(season, false)
+      interval.convert_to_first_week_of_season(season, ensure_day_in_season: false)
 
       interval
     end

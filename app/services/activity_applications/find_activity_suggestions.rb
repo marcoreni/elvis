@@ -2,7 +2,7 @@
 
 module ActivityApplications
   class FindActivitySuggestions
-    def initialize(desired_activity_id, do_format = true, mode = "CUSTOM")
+    def initialize(desired_activity_id, mode = "CUSTOM", do_format: true)
       @desired_activity_id = desired_activity_id
       @do_format = do_format
       @mode = mode

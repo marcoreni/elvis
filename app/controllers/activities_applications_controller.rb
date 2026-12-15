@@ -1405,8 +1405,8 @@ class ActivitiesApplicationsController < ApplicationController
     do_format = params[:format] || true
     suggestions_mode = params[:mode] || "CUSTOM"
 
-    render json: ActivityApplications::FindActivitySuggestions.new(desired_activity_id, do_format,
-                                                                   suggestions_mode).execute
+    render json: ActivityApplications::FindActivitySuggestions.new(desired_activity_id, suggestions_mode,
+                                                                   do_format: do_format).execute
   end
 
   def add_comment
