@@ -897,3 +897,19 @@ warnings fix, out of scope for that PR). Not confirmed whether Devise's own mode
 validation already covers this redundantly (would make it low-impact) or whether this is the only
 gate (would make it a real validation gap) — check that before fixing. Fix, if pursued: change to
 `request.fullpath != "/u"`.
+
+## Formula pricing logic duplicated (and both copies re-query instead of using `includes`)
+
+`app/helpers/payment_helper.rb` (added by the PaymentHelper formula-billing fix, PR #223) and
+`app/controllers/payments_controller.rb#calculate_formula_price` (PR #196) both implement the same
+"group by `[formule_id, user_id]`, pick the max `FormulePricing` price across the group's pricing
+categories" logic almost verbatim, including the same explanatory comment. Both also call
+`Formule.includes(:formule_pricings)` and then immediately re-scope with
+`formula.formule_pricings.for_season_id(...).for_pricing_category_id(...)` — Rails association
+scoping methods always issue a fresh query rather than using the preloaded/cached records, so the
+`includes` in both places is wasted and a real N+1 reappears (one query per formula group, not the
+single batched query `includes` was meant to provide). Not fixed in PR #223 since fixing only the
+new copy would widen the duplication rather than close it. Fix, if pursued: extract the shared
+grouping/pricing logic into one method (e.g. on `Formule` or a small service object) used by both
+callers, and have it filter the preloaded `formule_pricings` in Ruby (`.select`/`.max_by` on the
+already-loaded array) instead of re-scoping the association.
