@@ -31,7 +31,7 @@ class ActivitiesInstrumentsController < ApplicationController
 
     Activity.transaction do
       Activities::AddStudent
-        .new(@activities_instrument.activity_id, @desired_activity.id, true)
+        .new(@activities_instrument.activity_id, @desired_activity.id, is_option: true)
         .execute
 
       attempt_date = @activities_instrument
@@ -62,7 +62,7 @@ class ActivitiesInstrumentsController < ApplicationController
 
     ActivitiesInstrument.transaction do
       @activities_instrument.update!(user: nil, is_validated: false, attempt_date: nil)
-      @activities_instrument.activity.remove_student(params[:desired_activity_id], true)
+      @activities_instrument.activity.remove_student(params[:desired_activity_id], is_option: true)
     end
 
     render json: Utils.format_for_suggestion(
@@ -83,7 +83,7 @@ class ActivitiesInstrumentsController < ApplicationController
     end
 
     # first remove option
-    @activities_instrument.activity.remove_student(params[:desired_activity_id], true)
+    @activities_instrument.activity.remove_student(params[:desired_activity_id], is_option: true)
 
     # then add student
     Activities::AddStudent

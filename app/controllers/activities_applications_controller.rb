@@ -1495,7 +1495,7 @@ class ActivitiesApplicationsController < ApplicationController
       activity_application.desired_activities.each do |des|
         if des&.is_validated && p[:begin_at] && (activity_application.begin_at <= old_begin_at)
           registerer = Activities::RegisterStudentToActivityInstances.new(
-            des.activity.id, des.id, false, activity_application.begin_at, old_begin_at.to_date - 1.day
+            des.activity.id, des.id, activity_application.begin_at, old_begin_at.to_date - 1.day, is_option: false
           )
           registerer.execute
         end

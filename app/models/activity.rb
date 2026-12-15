@@ -285,7 +285,7 @@ class Activity < ApplicationRecord
     end
   end
 
-  def remove_student(desired_activity_id, is_option = false)
+  def remove_student(desired_activity_id, is_option: false)
     desired_activity = DesiredActivity.includes({
                                                   activity_application: {
                                                     user: {}
@@ -379,7 +379,7 @@ class Activity < ApplicationRecord
   # @param [Integer] user_id the id of the student to count activity instances for
   # @param [Boolean] is_option count the enrollments where is_option=<tt>is_option</tt>
   # @return [Integer] the number of activity instances that the student was enrolled in
-  def count_registered_instances_for_student(user_id, is_option = false)
+  def count_registered_instances_for_student(user_id, is_option: false)
     StudentAttendance
       .joins(:activity_instance)
       .where(activity_instance: { activity_id: id }, user_id: user_id, is_option: is_option)

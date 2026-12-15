@@ -6,7 +6,7 @@ module Activities
   # add student to activity list
   # and validate the student desired_activity
   class AddStudent
-    def initialize(activity_id, desired_activity_id, is_option = false)
+    def initialize(activity_id, desired_activity_id, is_option: false)
       @activity = Activity.find(activity_id)
       @desired_activity = DesiredActivity
                           .includes({
@@ -29,7 +29,7 @@ module Activities
         end
 
         Activities::RegisterStudentToActivityInstances
-          .new(@activity.id, @desired_activity.id, @is_option)
+          .new(@activity.id, @desired_activity.id, is_option: @is_option)
           .execute
 
         # validate their desired activity

@@ -232,7 +232,7 @@ class ActivityController < ApplicationController
       end
 
       DesiredActivity.find(desired_activity_id).options.map(&:activity).compact.each do |a|
-        a.remove_student(desired_activity_id, true)
+        a.remove_student(desired_activity_id, is_option: true)
       end
 
       Activities::AddStudent
@@ -379,7 +379,7 @@ class ActivityController < ApplicationController
     Activity.includes(activity_instances: :time_interval).find(activity_id)
 
     Activities::AddStudent
-      .new(activity_id, desired_activity_id, true)
+      .new(activity_id, desired_activity_id, is_option: true)
       .execute
 
     # Créating adhesion if non-existing
@@ -426,7 +426,7 @@ class ActivityController < ApplicationController
     authorize! :edit, desired_activity&.activity_application
 
     activity = Activity.includes(activity_instances: :time_interval).find(activity_id)
-    activity.remove_student(desired_activity_id, true)
+    activity.remove_student(desired_activity_id, is_option: true)
 
     render json: desired_activity, include: {
       options: {
