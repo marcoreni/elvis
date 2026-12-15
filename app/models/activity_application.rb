@@ -75,9 +75,14 @@ class ActivityApplication < ApplicationRecord
     :F
   end
 
+  # rubocop:disable Naming/PredicateMethod -- overrides the `mail_sent` attribute's getter
+  # (paired with `mail_sent=` below); serialized/read as the plain `mail_sent` key by
+  # ActivitiesApplicationsList.jsx and Summary.jsx, so it must keep the attribute's own name,
+  # not a `?`-suffixed predicate name.
   def mail_sent
     !mail_sent_at.nil?
   end
+  # rubocop:enable Naming/PredicateMethod
 
   def mail_sent=(value)
     self.mail_sent_at = value ? Time.zone.now : nil

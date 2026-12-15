@@ -177,9 +177,15 @@ class ActivityRef < ApplicationRecord
     end
   end
 
+  # rubocop:disable Naming/PredicatePrefix -- serialized verbatim as the JSON key
+  # "is_default_in_kind?" via `as_json(methods: %i[is_default_in_kind?])` in users_controller.rb
+  # and read as `nextCycle.to["is_default_in_kind?"]` by
+  # frontend/components/activityItems/CurrentActivityItem.jsx; renaming would require a paired
+  # frontend change out of scope for this mechanical batch.
   def is_default_in_kind?
     activity_ref_kind&.default_activity_ref_id == id
   end
+  # rubocop:enable Naming/PredicatePrefix
 
   def self.destroy_params
     base_params = ApplicationRecord.destroy_params

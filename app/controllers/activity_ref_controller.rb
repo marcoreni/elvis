@@ -138,6 +138,8 @@ class ActivityRefController < ApplicationController
     render json: {}, status: 200 if update_associated_objects(ref_param)
   end
 
+  # rubocop:disable Naming/PredicateMethod -- side-effecting action (destroys/creates/saves
+  # associated records); the boolean return is a success flag, not a pure query.
   def update_associated_objects(_ref_param)
     #########
     # puis on enregistre les changements sur les prochains cycles
@@ -205,6 +207,7 @@ class ActivityRefController < ApplicationController
 
     true
   end
+  # rubocop:enable Naming/PredicateMethod
 
   def destroy
     # @type [ActivityRef]
