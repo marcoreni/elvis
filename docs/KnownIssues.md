@@ -766,23 +766,6 @@ affects every bare `<select className="form-control">` in the app (several more 
 migration rather than a one-off. (These line numbers drift easily — this file has had several rounds
 of edits; verify with `grep -n "<select" SchoolParameters.jsx` before trusting them again.)
 
-### PaymentHelper's payment-summary path has no formula handling at all
-
-`PaymentHelper.generate_payer_payment_summary_data` (`app/helpers/payment_helper.rb`) — described
-elsewhere as the "optimized equivalent" of
-`PaymentsController#generate_data_for_payment_summary_table` (see the comment at
-`user_payments_controller.rb:30`) — never groups activities by `Formule`/`formule_id` at all; every
-activity is priced individually via `ActivityRefPricing`, formula or not. Found while fixing the
-sibling "Dead formula branch" bug in `PaymentsController` (see that fix's PR). Two real callers are
-affected: `UserPaymentsController#get_data_for_season` (what a formula-enrolled user sees on their
-own payment summary page — it will disagree with the admin-facing PDF/mail now that those are
-fixed) and, more seriously, `SyncDuePaymentWithPayerTermsJob` (`app/jobs/
-sync_due_payment_with_payer_terms_job.rb:18`), which uses this same helper to actually create
-`DuePayment` records — so the real amount billed to a formula-enrolled user still ignores their
-formula's price. Porting the fix is a separate, larger body of work (another code path, plus a job
-that touches real billing records) and needs its own scoping/tests rather than a drive-by change —
-flagging for a deliberate follow-up rather than guessing at it here.
-
 ### A few smaller items
 
 - Civility/title options (`frontend/components/userForm/GeneralInfos.jsx:12`, `genders = [{value:
@@ -914,3 +897,38 @@ warnings fix, out of scope for that PR). Not confirmed whether Devise's own mode
 validation already covers this redundantly (would make it low-impact) or whether this is the only
 gate (would make it a real validation gap) — check that before fixing. Fix, if pursued: change to
 `request.fullpath != "/u"`.
+
+## Formula pricing logic duplicated (and both copies re-query instead of using `includes`)
+
+`app/helpers/payment_helper.rb` (added by the PaymentHelper formula-billing fix, PR #223) and
+`app/controllers/payments_controller.rb#calculate_formula_price` (PR #196) both implement the same
+"group by `[formule_id, user_id]`, pick the max `FormulePricing` price across the group's pricing
+categories" logic almost verbatim, including the same explanatory comment. Both also call
+`Formule.includes(:formule_pricings)` and then immediately re-scope with
+`formula.formule_pricings.for_season_id(...).for_pricing_category_id(...)` — Rails association
+scoping methods always issue a fresh query rather than using the preloaded/cached records, so the
+`includes` in both places is wasted and a real N+1 reappears (one query per formula group, not the
+single batched query `includes` was meant to provide). Not fixed in PR #223 since fixing only the
+new copy would widen the duplication rather than close it. Fix, if pursued: extract the shared
+grouping/pricing logic into one method (e.g. on `Formule` or a small service object) used by both
+callers, and have it filter the preloaded `formule_pricings` in Ruby (`.select`/`.max_by` on the
+already-loaded array) instead of re-scoping the association.
+
+## `PaymentHelper.generate_payer_payment_summary_data`'s per-activity loop only bills the payer, not the whole family, for non-formula activities
+
+`desired = desired_activities.find { |da| da.activity_id == activity.id && da.activity_application.user_id == user.id }`
+(`app/helpers/payment_helper.rb`, the per-activity/non-formula loop) filters on the method's fixed
+`user` parameter (the payer), even though `desired_activities` comes from
+`family.first&.get_desired_activities_for_family(season)`, which genuinely spans the whole family
+(it explicitly iterates `whole_family(season.id)`, not just `user`). So a family member other than
+the payer has their own non-formula desired activities silently excluded from the payer's bill.
+Pre-existing — this line wasn't touched by the PR #223 formula-billing fix — but now sits right next
+to new code that correctly bills every family member's *formula* activities (grouped by each
+desired activity's own `activity_application.user_id`, not the fixed `user`), so the two paths are
+now visibly inconsistent: a sibling's formula cost is billed, their non-formula cost is not. Found
+while reviewing PR #223. Fix, if pursued: change the per-activity match to compare against
+`student.user_id` (or `da.activity_application.user_id` directly, consistent with the formula
+grouping below it) instead of the fixed `user.id` — verify first whether this is actually reachable
+in practice (whether `whole_family` for a typical payer setup ever differs from `[user]` with real
+non-formula activities attached) before assuming it's live-impactful, same discipline as every other
+entry in this file.
