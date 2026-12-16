@@ -3,9 +3,9 @@
 module PaymentHelper
   # Prices a single desired activity individually via ActivityRefPricing. Used both for
   # non-formula activities and as the fallback for a formula group that can't be priced as a
-  # formula (missing/soft-deleted Formule, or no matching FormulePricing).
-  def self.individually_priced_row(desired, user_full_name, season)
-    activity = desired.activity
+  # formula (missing/soft-deleted Formule, or no matching FormulePricing). `activity` can be
+  # passed in when the caller already has it loaded (avoids a redundant desired.activity query).
+  def self.individually_priced_row(desired, user_full_name, season, activity: desired.activity)
     activity_nb_lesson = activity.intended_nb_lessons
     activity_ref_pricing = ActivityRefPricing
                            .for_season(season)
@@ -56,7 +56,7 @@ module PaymentHelper
       # Formula-enrolled activities are priced once per (formula, user) below, not individually.
       next if desired.activity_application.formule_id.present?
 
-      data << individually_priced_row(desired, user.full_name, season)
+      data << individually_priced_row(desired, user.full_name, season, activity: activity)
     end
 
     # Formula-enrolled activities must be priced once per (formula, user), using the formula's

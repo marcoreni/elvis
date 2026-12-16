@@ -220,12 +220,14 @@ RSpec.describe PaymentHelper do
       end
 
       it "does not raise, logs a warning, and bills the activity via its own ActivityRefPricing" do
-        expect(Rails.logger).to receive(:warn).with(/Formule##{formule.id}/).at_least(:once).and_call_original
+        allow(Rails.logger).to receive(:warn).and_call_original
 
         data = nil
         expect do
           I18n.with_locale(:fr) { data = described_class.generate_payer_payment_summary_data(payer, season) }
         end.not_to raise_error
+
+        expect(Rails.logger).to have_received(:warn).with(/Formule##{formule.id}/).at_least(:once)
 
         des_rows = data.select { |d| d[:type] == :des }
         expect(des_rows.size).to eq(1)
@@ -282,12 +284,14 @@ RSpec.describe PaymentHelper do
       end
 
       it "does not fabricate a confident-looking $0 formula row, and logs a warning" do
-        expect(Rails.logger).to receive(:warn).with(/no FormulePricing found/).at_least(:once).and_call_original
+        allow(Rails.logger).to receive(:warn).and_call_original
 
         data = nil
         expect do
           I18n.with_locale(:fr) { data = described_class.generate_payer_payment_summary_data(payer, season) }
         end.not_to raise_error
+
+        expect(Rails.logger).to have_received(:warn).with(/no FormulePricing found/).at_least(:once)
 
         des_rows = data.select { |d| d[:type] == :des }
         expect(des_rows.size).to eq(1)
