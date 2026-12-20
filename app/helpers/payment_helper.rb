@@ -49,14 +49,15 @@ module PaymentHelper
     students.each do |student|
       activity = student.activity
       desired  = desired_activities.find do |da|
-        da.activity_id == activity.id && da.activity_application.user_id == user.id
+        da.activity_id == activity.id && da.activity_application.user_id == student.user_id
       end
 
       next unless desired
       # Formula-enrolled activities are priced once per (formula, user) below, not individually.
       next if desired.activity_application.formule_id.present?
 
-      data << individually_priced_row(desired, user.full_name, season, activity: activity)
+      data << individually_priced_row(desired, desired.activity_application.user.full_name, season,
+                                      activity: activity)
     end
 
     # Formula-enrolled activities must be priced once per (formula, user), using the formula's

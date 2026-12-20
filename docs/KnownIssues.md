@@ -913,22 +913,3 @@ new copy would widen the duplication rather than close it. Fix, if pursued: extr
 grouping/pricing logic into one method (e.g. on `Formule` or a small service object) used by both
 callers, and have it filter the preloaded `formule_pricings` in Ruby (`.select`/`.max_by` on the
 already-loaded array) instead of re-scoping the association.
-
-## `PaymentHelper.generate_payer_payment_summary_data`'s per-activity loop only bills the payer, not the whole family, for non-formula activities
-
-`desired = desired_activities.find { |da| da.activity_id == activity.id && da.activity_application.user_id == user.id }`
-(`app/helpers/payment_helper.rb`, the per-activity/non-formula loop) filters on the method's fixed
-`user` parameter (the payer), even though `desired_activities` comes from
-`family.first&.get_desired_activities_for_family(season)`, which genuinely spans the whole family
-(it explicitly iterates `whole_family(season.id)`, not just `user`). So a family member other than
-the payer has their own non-formula desired activities silently excluded from the payer's bill.
-Pre-existing — this line wasn't touched by the PR #223 formula-billing fix — but now sits right next
-to new code that correctly bills every family member's *formula* activities (grouped by each
-desired activity's own `activity_application.user_id`, not the fixed `user`), so the two paths are
-now visibly inconsistent: a sibling's formula cost is billed, their non-formula cost is not. Found
-while reviewing PR #223. Fix, if pursued: change the per-activity match to compare against
-`student.user_id` (or `da.activity_application.user_id` directly, consistent with the formula
-grouping below it) instead of the fixed `user.id` — verify first whether this is actually reachable
-in practice (whether `whole_family` for a typical payer setup ever differs from `[user]` with real
-non-formula activities attached) before assuming it's live-impactful, same discipline as every other
-entry in this file.
