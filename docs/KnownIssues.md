@@ -913,3 +913,32 @@ new copy would widen the duplication rather than close it. Fix, if pursued: extr
 grouping/pricing logic into one method (e.g. on `Formule` or a small service object) used by both
 callers, and have it filter the preloaded `formule_pricings` in Ruby (`.select`/`.max_by` on the
 already-loaded array) instead of re-scoping the association.
+
+## Multi-payer family billing: two independent payers in the same family can double-bill a shared activity
+
+`PayerPaymentTerms#uniqueness` only prevents the *same* `payer_id` from having two schedules for one
+season (`PayerPaymentTerms.where(payer_id:, season_id:)`) — nothing stops two different,
+`whole_family`-linked users (e.g. two co-parents, each `is_paying_for` their own schedule) from each
+having their own `PayerPaymentTerms` for the same season. `PaymentHelper.generate_payer_payment_summary_data(user, season)`
+bills every `whole_family` member's activities within whichever payer's run calls it — so if both
+co-parents have their own `PayerPaymentTerms`, `SyncDuePaymentWithPayerTermsJob` can bill the same
+shared family member's same activity twice: once via each parent's independent run. This risk
+**already existed identically for formula-enrolled activities since PR #223** (merged, reviewed 5
+rounds, never flagged there) — PR #224 (the family-billing-scope fix) extends the same whole-family
+design to non-formula activities too, for consistency with the formula path, not introducing a new
+class of bug. Needs a product-level decision (does this app actually support multiple independent
+payers per family, or should `PayerPaymentTerms` creation itself prevent a second one once any
+`whole_family`-linked user already has one for the season?) before a code fix makes sense — fixing
+only the non-formula half (today's PR) without also addressing the formula half (PR #223) would be
+inconsistent. Found during PR #224's review.
+
+A second, lower-severity issue found in the same review, also pre-existing and now exercised per
+family member instead of once: `PaymentHelper.generate_payer_payment_summary_data`'s
+`desired_activities.find { |da| ... }` picks only the *first* matching `DesiredActivity` for a given
+`(activity_id, user_id)` pair. `ActivityApplication` has no uniqueness constraint on
+`(user_id, season_id, activity_ref_id)`, and a stopped application (`stopped_at` set) isn't
+soft-deleted, so a user who stops and re-registers for the same activity in the same season can end
+up with two live `ActivityApplication`s whose `desired_activities` both target the same `activity_id`
+— `.find` silently picks whichever comes first, possibly the stale one. Fix, if pursued: either add
+the missing uniqueness constraint at the source, or make the `.find` explicitly prefer the
+non-stopped application.

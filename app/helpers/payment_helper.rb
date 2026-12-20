@@ -56,7 +56,7 @@ module PaymentHelper
       # Formula-enrolled activities are priced once per (formula, user) below, not individually.
       next if desired.activity_application.formule_id.present?
 
-      data << individually_priced_row(desired, desired.activity_application.user.full_name, season,
+      data << individually_priced_row(desired, desired.user.full_name, season,
                                       activity: activity)
     end
 
