@@ -14,7 +14,13 @@ class RegistrationsController < Devise::RegistrationsController
               1
             end
 
-    has_mdp = params&.[](:has_mdp)
+    # Coerce explicitly: `params[:has_mdp]` can arrive as the literal string "false"
+    # (form-encoded body, or a JSON body where the caller sends a JSON string instead of a
+    # JSON boolean) on this public, unauthenticated endpoint. Only nil/false are falsy in
+    # Ruby, so a raw truthiness check would treat "false" as truthy and skip the password
+    # check below. `ActiveModel::Type::Boolean` treats "false"/"0"/"f"/"off"/false/0 as false,
+    # "" and nil as nil (falsy), and everything else (including real JSON booleans) as true.
+    has_mdp = ActiveModel::Type::Boolean.new.cast(params&.[](:has_mdp))
 
     self.resource = User.new(sign_up_params)
 

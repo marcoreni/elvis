@@ -24,6 +24,21 @@ have most of their bodies already commented out, so the payoff is small until so
 tests back in. No CI runs either test suite today (`.github/workflows/` is release-only), which is why
 this drifted unnoticed.
 
+## Admin/parent-created-user signup crashes sending the confirmation email (blank SMTP "From")
+
+`RegistrationsController#create`'s admin/parent-created-user branch (`has_mdp` truthy, found while
+testing the `has_mdp` boolean-coercion fix) calls `Devise::Mailer.confirmation_instructions(...)
+.deliver_now` directly — the gem's base mailer class, not the app's `DeviseMailer` subclass
+(`app/mailers/devise_mailer.rb`), which is the one that sets `mail.from ||=
+Parameter.get_value("app.application_mailer.default_from")`. `Devise::Mailer` inherits straight
+from `ActionMailer::Base` (`config.parent_mailer` is commented out in
+`config/initializers/devise.rb`, and so is `config.mailer_sender`), so it never gets a `from`
+address from anywhere and `deliver_now` raises `ArgumentError: SMTP From address may not be
+blank` every time this branch runs, in every environment — after `resource.save` already
+persisted the user. Fix: call `DeviseMailer.confirmation_instructions` instead (same pattern the
+rest of the app's confirmation/reset-password mail already uses). Not fixed here — out of scope
+for the `has_mdp` coercion fix that surfaced it; see `app/controllers/registrations_controller.rb`.
+
 ## Frontend dependencies: major-version bumps still pending
 
 Surveyed 2026-08-27, updated after `feat/bump-shakapacker` (2026-09-05) cleared most of the list:
