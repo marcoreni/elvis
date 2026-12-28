@@ -14,13 +14,20 @@ class RegistrationsController < Devise::RegistrationsController
               1
             end
 
-    # Coerce explicitly: `params[:has_mdp]` can arrive as the literal string "false"
-    # (form-encoded body, or a JSON body where the caller sends a JSON string instead of a
-    # JSON boolean) on this public, unauthenticated endpoint. Only nil/false are falsy in
-    # Ruby, so a raw truthiness check would treat "false" as truthy and skip the password
-    # check below. `ActiveModel::Type::Boolean` treats "false"/"0"/"f"/"off"/false/0 as false,
-    # "" and nil as nil (falsy), and everything else (including real JSON booleans) as true.
-    has_mdp = ActiveModel::Type::Boolean.new.cast(params&.[](:has_mdp))
+    # Coerce explicitly and safely: `params[:has_mdp]` can arrive as the literal string
+    # "false" (form-encoded body, or a JSON body where the caller sends a JSON string
+    # instead of a JSON boolean) on this public, unauthenticated endpoint. Only nil/false
+    # are falsy in Ruby, so a raw truthiness check would treat "false" as truthy and skip
+    # the password check below. `ActiveModel::Type::Boolean.new.cast` handles that case
+    # correctly for scalars ("false"/"0"/"f"/"off"/false/0 -> false), but casts ANY other
+    # object -- including an empty or non-empty nested-params Hash sent as
+    # `has_mdp[x]=y` -- to `true`. So only cast when the raw value is actually a scalar
+    # (String/Boolean/nil); anything else (a Hash/Array/ActionController::Parameters) is
+    # untrusted shape and defaults to the SAFE direction (password required), not the
+    # bypass direction.
+    has_mdp_param = params&.[](:has_mdp)
+    has_mdp = (has_mdp_param.is_a?(String) || has_mdp_param == true || has_mdp_param == false || has_mdp_param.nil?) &&
+              ActiveModel::Type::Boolean.new.cast(has_mdp_param)
 
     self.resource = User.new(sign_up_params)
 

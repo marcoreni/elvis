@@ -49,6 +49,34 @@ RSpec.describe RegistrationsController, type: :controller do
     end
   end
 
+  describe "POST /u -- attack: has_mdp sent as a nested params Hash instead of a scalar" do
+    it "is treated as falsy (safe default): the password check still fires and no account is created" do
+      email = user_params[:email]
+
+      post :create, params: {
+        has_mdp: { x: "y" },
+        user: user_params(email: email, password: "", password_confirmation: "")
+      }
+
+      expect(User.exists?(email: email)).to be false
+      expect(controller.send(:resource).errors[:base])
+        .to include(I18n.t("views.registrations.create.errors.missing_fields"))
+    end
+
+    it "is treated as falsy even when the nested params Hash is empty" do
+      email = user_params[:email]
+
+      post :create, params: {
+        has_mdp: {},
+        user: user_params(email: email, password: "", password_confirmation: "")
+      }
+
+      expect(User.exists?(email: email)).to be false
+      expect(controller.send(:resource).errors[:base])
+        .to include(I18n.t("views.registrations.create.errors.missing_fields"))
+    end
+  end
+
   describe "POST /u -- legitimate callers keep working after the coercion fix" do
     it "still allows the admin/parent-created flow (has_mdp: true as a real boolean, no password)" do
       email = user_params[:email]
