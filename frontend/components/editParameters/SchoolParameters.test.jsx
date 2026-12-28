@@ -353,6 +353,24 @@ describe("SchoolParameters — academyLine (zone not set by user)", () => {
     });
 });
 
+describe("SchoolParameters — never-geocoded school (null zone/academy)", () => {
+    test("renders the editable zone select, not the read-only academy line", async () => {
+        await i18n.changeLanguage("fr");
+        const { container } = render(
+            <SchoolParameters
+                {...baseProps}
+                zone_set_by_user={false}
+                school={{ ...baseProps.school, zone: null, academy: null }}
+            />
+        );
+
+        expect(
+            container.querySelector('select[name="zone"]')
+        ).toBeInTheDocument();
+        expect(screen.queryByText(/Académie/)).toBeNull();
+    });
+});
+
 // ============================================================================================
 // 5. submit -> swal paths (loadingTitle, then saveSuccess / genericError)
 // ============================================================================================

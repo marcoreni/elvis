@@ -32,8 +32,8 @@ const FRENCH_ZONE_COUNTRY_CODES = new Set([
 
 export default function SchoolParameters(props) {
     const { t } = useTranslation("parameters");
-    const [academy, setAcademy] = useState((props.school || {}).academy);
-    const [zone, setZone] = useState((props.school || {}).zone);
+    const [academy, setAcademy] = useState((props.school || {}).academy || "");
+    const [zone, setZone] = useState((props.school || {}).zone || "");
     const [imageUrl, setPicture] = useState(props.picture_url);
     const [countryCode, setCountryCode] = useState(
         props.schoolAddress.country || "FR"
