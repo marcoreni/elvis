@@ -34,18 +34,20 @@ RSpec.describe RegistrationsController, type: :controller do
     }.merge(overrides)
   end
 
-  describe "POST /u -- attack: has_mdp sent as the string \"false\" instead of a real boolean" do
-    it "is treated as falsy: the password check still fires and no account is created" do
-      email = user_params[:email]
+  describe "POST /u -- attack: has_mdp sent as a string instead of a real boolean" do
+    ["false", "False", "no", "0", "", "true-ish", "anything"].each do |value|
+      it "treats #{value.inspect} as falsy: the password check still fires and no account is created" do
+        email = user_params[:email]
 
-      post :create, params: {
-        has_mdp: "false",
-        user: user_params(email: email, password: "", password_confirmation: "")
-      }
+        post :create, params: {
+          has_mdp: value,
+          user: user_params(email: email, password: "", password_confirmation: "")
+        }
 
-      expect(User.exists?(email: email)).to be false
-      expect(controller.send(:resource).errors[:base])
-        .to include(I18n.t("views.registrations.create.errors.missing_fields"))
+        expect(User.exists?(email: email)).to be false
+        expect(controller.send(:resource).errors[:base])
+          .to include(I18n.t("views.registrations.create.errors.missing_fields"))
+      end
     end
   end
 
@@ -87,10 +89,14 @@ RSpec.describe RegistrationsController, type: :controller do
       # blank in this test env. Stub it out -- it's orthogonal to what this test checks.
       allow(Devise::Mailer).to receive(:confirmation_instructions).and_return(double(deliver_now: true))
 
+      # as: :json, matching how the real app sends this request (frontend/tools/api.ts
+      # always POSTs Content-Type: application/json) -- a plain params: hash here would
+      # go through Rails' test-param encoding, which stringifies `true` to "true" even in
+      # a controller spec, misrepresenting what the real endpoint actually receives.
       post :create, params: {
         has_mdp: true,
         user: user_params(email: email, password: "", password_confirmation: "")
-      }
+      }, as: :json
 
       expect(response).to have_http_status(:created)
       user = User.find_by(email: email)
