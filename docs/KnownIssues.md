@@ -817,45 +817,6 @@ the holidays-zone country list. Fix, if pursued: extend `SIRET_RNA_PATTERNS` to 
 same country-code set the holidays-zone fix uses (`Holidays::SchoolHolidays::FRENCH_ZONE_COUNTRY_CODES`
 backend-side, the mirrored JS `Set` frontend-side).
 
-## School zone/academy can render as a blank read-only display instead of an editable select
-
-`SchoolParameters.jsx` seeds `zone`/`academy` React state directly from `props.school.zone`/`.academy`
-(no `|| ""` normalization), which can be `null` for a French-zone school never yet geocoded (e.g. a
-brand-new school). The editable-select-vs-read-only-display check only treats `zone === ""` as unset,
-not `null` — so a never-geocoded school shows a blank "Académie : " read-only line with no way to pick
-a zone, until the admin edits the address fields enough to trigger a live geocode lookup. Pre-existing,
-unrelated to the holidays-zone country-gating fix — surfaced while reviewing that same code area. Fix,
-if pursued: normalize the initial `useState` seed the same way the submit-response path already does
-(`json.zone || ""`), or widen the check to `zone === "" || zone === null`.
-
-## Live address-typed zone lookup silently geocodes without the postal code
-
-`app/controllers/school_controller.rb#get_zone_by_address` reads `params[:postal_code]` (snake_case),
-but `SchoolParameters.jsx`'s `onAddressChange` sends the query param as `postalCode` (camelCase,
-confirmed: `.get("/school/get_zone_by_address", { address, postalCode, city, countryCode })`) — the
-same action reads `countryCode` in camelCase a line below, so there's no param-key normalization
-middleware making these equivalent; `postal_code` is simply always `nil`. The geocoding API is queried
-with the postal code silently omitted from the address string (e.g. "rue de la Paix  Fort-de-France"
-instead of "rue de la Paix 97200 Fort-de-France"), degrading accuracy for the live zone/academy preview
-as an admin types an address — for every French-zone school, not just the overseas territories this
-was found while reviewing. Pre-existing (predates the holidays-zone PR entirely — only the surrounding
-country-gate condition was touched by that PR), likely unnoticed because the geocoding API can often
-still resolve the right académie from street+city alone. Fix, if pursued: read `params[:postalCode]`
-instead of `params[:postal_code]`.
-
-## Manually picking a new school-holidays zone doesn't save it
-
-`SchoolParameters.jsx`'s zone `<select>` (`onChange={onZoneSetByUser}`) only calls
-`setValue("zone_set_by_user", true)` — it never calls `setZone(...)`, so the `zone` React state stays
-at whatever it was before the admin picked a new option. `onSubmit`'s
-`formData.append("zone", zone || data.zone)` then prefers that stale `zone` state over the fresh pick
-whenever `zone` is already a non-empty string (the common case, since this editable select only shows
-once a zone already exists): the admin's manual zone change is silently never sent to the backend.
-Pre-existing (this exact line predates the holidays-zone-hide-outside-FR PR; that PR only wrapped it
-inside a new `isFrenchZoneCountry` branch, it didn't write it). Fix, if pursued: have
-`onZoneSetByUser` also call `setZone(e.target.value)`, or drop the `zone ||` fallback so `data.zone`
-(the live submitted value) always wins.
-
 ## `drb` default-gem removal warning (Ruby 3.4+)
 
 CI prints: `drb.rb was loaded from the standard library, but will no longer be part of the default

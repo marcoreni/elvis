@@ -32,8 +32,8 @@ const FRENCH_ZONE_COUNTRY_CODES = new Set([
 
 export default function SchoolParameters(props) {
     const { t } = useTranslation("parameters");
-    const [academy, setAcademy] = useState((props.school || {}).academy);
-    const [zone, setZone] = useState((props.school || {}).zone);
+    const [academy, setAcademy] = useState((props.school || {}).academy || "");
+    const [zone, setZone] = useState((props.school || {}).zone || "");
     const [imageUrl, setPicture] = useState(props.picture_url);
     const [countryCode, setCountryCode] = useState(
         props.schoolAddress.country || "FR"
@@ -53,6 +53,9 @@ export default function SchoolParameters(props) {
     const countryCodeRegistration = register("countryCode", {
         required: true,
     });
+
+    // Same reason as countryCodeRegistration: the zone select needs a custom onChange too.
+    const zoneRegistration = register("zone");
 
     let file = undefined;
 
@@ -174,7 +177,9 @@ export default function SchoolParameters(props) {
         }
     }
 
-    function onZoneSetByUser() {
+    function onZoneSetByUser(e) {
+        zoneRegistration.onChange(e);
+        setZone(e.target.value);
         setValue("zone_set_by_user", true);
     }
 
@@ -429,8 +434,7 @@ export default function SchoolParameters(props) {
                                 <Fragment>
                                     <select
                                         className="form-control"
-                                        name="zone"
-                                        {...register("zone")}
+                                        {...zoneRegistration}
                                         defaultValue={zone}
                                         onChange={onZoneSetByUser}
                                     >

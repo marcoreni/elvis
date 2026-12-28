@@ -3,7 +3,7 @@
 class SchoolController < ApplicationController
   def zone_by_address
     address = params[:address]
-    postal_code = params[:postal_code]
+    postal_code = params[:postalCode]
     city = params[:city]
     country_code = params[:countryCode]
 
