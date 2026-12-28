@@ -104,10 +104,9 @@ class RegistrationsController < Devise::RegistrationsController
   # `has_mdp` ("has mot de passe") marks the admin/parent-initiated signup flow
   # (activityApplications/Wizard.jsx's handleUserFormSubmit, POSTing to "/u" with
   # has_mdp: true and no password field) as exempt from the password-length check below.
-  # Every signup, regardless of flow, POSTs to the same route (devise_for :users, path: "u"
-  # mounts registrations#create at "/u" only), so `request.fullpath` can never distinguish
-  # between flows -- it was always "/u", which is why the previous `request`-based check
-  # (even with its `===` typo fixed to `!=`) would stay permanently dead.
+  # Every signup POSTs to the same route (devise_for :users, path: "u" mounts
+  # registrations#create at "/u" only), so has_mdp -- not the request path -- is the only
+  # per-flow signal available here.
   def validate_user_fields(record, has_mdp)
     validated = true
 
