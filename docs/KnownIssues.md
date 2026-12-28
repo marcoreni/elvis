@@ -45,6 +45,44 @@ version of this entry claimed (corrected per `/code-review high 227`'s finding).
 reset-password mail, but it's not a live crash unless that Parameter is unset. Not fixed here — out
 of scope for the `has_mdp` coercion fix that surfaced it; see `app/controllers/registrations_controller.rb`.
 
+## `RegistrationsController#create`'s admin/parent-created-user branch has no authorization boundary
+
+`RegistrationsController` extends `Devise::RegistrationsController` directly and never runs
+`authenticate_user!` or any other authorization check — unlike most of the rest of the app. The
+`has_mdp: true` branch (no password required, `resource.save` + immediate `sign_in(resource)`) is
+reachable by any anonymous client sending a genuinely correct JSON boolean, no coercion trick
+needed — this was true before, during, and after all of this session's `has_mdp` coercion work
+(PRs #226/#227), which only closed ways of tricking a *public self-registration* request into
+reaching this branch by mistake; it never added (and was never meant to add) an authorization
+boundary around the branch itself. `verify_recaptcha(action: "sign_up")` runs unconditionally at
+the top of `#create`, which is some anti-automation friction, but not account-level authorization.
+Found during `/code-review high 227`'s round-4 pass. Needs a product/security decision before any
+code change: is "anyone can pre-create a passwordless, auto-signed-in account via `has_mdp: true`"
+actually intentional (e.g. a deliberate "someone sets up this account, the real user sets their own
+password on first login" flow — `first_connection`/`has_verified_infos` are named exactly like
+that), or does this branch need a real caller-identity/authorization check it's currently missing
+entirely? Not fixed here — well out of scope for a coercion-bug fix, and the right answer depends
+on product intent, not just code.
+
+## `User#flip_flags` unconditionally undoes the admin/parent-created-user flow's own flag assignment
+
+`RegistrationsController#create` sets `resource.first_connection = has_mdp` and
+`resource.has_verified_infos = !has_mdp` immediately before `resource.save` (intent: an
+admin/parent-created account should have `first_connection: true` — the real user must set a
+password on their first login — and `has_verified_infos: false` until they do). But `User` has an
+**unconditional** `before_save :flip_flags` (`app/models/user.rb:84`, wired with no `if:`/`unless:`
+guard) whose body (`app/models/user.rb:269-272`) always sets `first_connection = false` and
+`has_verified_infos = true` on every save — overriding the controller's assignment moments earlier
+to the exact opposite values, every time, for every user, not just admin/parent-created ones.
+Reproduced directly via `rails runner` during `/code-review high 227`'s round-4 pass: saving a User
+with `first_connection: true, has_verified_infos: false` persists as `false, true` regardless. This
+means the "require a password on first login" mechanism this flag pair is named for may never have
+actually worked for any admin/parent-created user, in this app's entire history — a real,
+pre-existing bug, unrelated to and not introduced by any of this session's `has_mdp` work. Not fixed
+here — needs its own investigation into why `flip_flags` exists unconditionally (was it meant to be
+conditional, e.g. only on a user's own first real sign-in, and that guard was lost at some point?)
+before guessing at a fix.
+
 ## Frontend dependencies: major-version bumps still pending
 
 Surveyed 2026-08-27, updated after `feat/bump-shakapacker` (2026-09-05) cleared most of the list:

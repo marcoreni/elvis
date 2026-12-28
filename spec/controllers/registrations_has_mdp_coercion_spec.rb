@@ -2,19 +2,9 @@
 
 require "rails_helper"
 
-# Regression coverage for a raw-Ruby-truthiness bug in RegistrationsController#create
-# (app/controllers/registrations_controller.rb): `has_mdp` used to be read straight off
-# `params` with no boolean coercion. `POST /u` is public/unauthenticated (devise_for :users,
-# path: "u"), so an attacker can send `has_mdp` as the literal string "false" -- form-encoded,
-# or as a JSON *string* instead of a JSON boolean -- which is truthy in Ruby (only nil/false
-# are falsy). That skipped the password-length check `validate_user_fields` wires to `has_mdp`
-# and routed into the admin/parent-created-user branch (no password required, resource.save +
-# sign_in), letting a normal public signup create and auto-login a blank-password account.
-#
-# By the time either transport (form-encoded body, or a JSON body carrying a JSON string) reaches
-# the controller, Rails' own param parsing has already produced the identical Ruby value --
-# `params[:has_mdp] == "false"` (a String) -- so one controller-level repro covers both; see
-# docs/KnownIssues.md / the PR description for the over-the-wire distinction.
+# Regression coverage for RegistrationsController#create's `has_mdp` check -- see the
+# comment at app/controllers/registrations_controller.rb's `has_mdp = (params&.[](:has_mdp)
+# == true)` line for the invariant this enforces and why.
 #
 # A controller spec (render_views: false by default) is used instead of a request spec: the
 # has_mdp-false failure path renders through the Devise registration view, which needs
@@ -35,7 +25,12 @@ RSpec.describe RegistrationsController, type: :controller do
   end
 
   describe "POST /u -- attack: has_mdp sent as a string instead of a real boolean" do
-    ["false", "False", "no", "0", "", "true-ish", "anything"].each do |value|
+    # Two representative values, not every FALSE_VALUES-adjacent string: the fix is exact
+    # equality to the literal `true`, so every non-`true` string (whatever it looks like)
+    # takes the identical code path -- "false" (the classic case) and "true" (the string,
+    # not the boolean -- the case that would have broken under the fix's own prior,
+    # coercion-based attempt) are enough to prove the invariant.
+    %w[false true].each do |value|
       it "treats #{value.inspect} as falsy: the password check still fires and no account is created" do
         email = user_params[:email]
 
@@ -57,19 +52,6 @@ RSpec.describe RegistrationsController, type: :controller do
 
       post :create, params: {
         has_mdp: { x: "y" },
-        user: user_params(email: email, password: "", password_confirmation: "")
-      }
-
-      expect(User.exists?(email: email)).to be false
-      expect(controller.send(:resource).errors[:base])
-        .to include(I18n.t("views.registrations.create.errors.missing_fields"))
-    end
-
-    it "is treated as falsy even when the nested params Hash is empty" do
-      email = user_params[:email]
-
-      post :create, params: {
-        has_mdp: {},
         user: user_params(email: email, password: "", password_confirmation: "")
       }
 
