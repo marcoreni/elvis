@@ -1126,3 +1126,39 @@ describe("SchoolParameters — country <select> onChange keeps RHF's value live"
         expect(body.get("countryCode")).toBe("BE");
     });
 });
+
+describe("SchoolParameters — manually picked holidays zone is saved", () => {
+    test("picking a different zone and submitting sends the NEW zone, not the stale one", async () => {
+        await i18n.changeLanguage("fr");
+        global.fetch = vi
+            .fn()
+            .mockResolvedValue({ ok: true, json: () => Promise.resolve({}) });
+        const { container } = render(
+            <SchoolParameters
+                {...baseProps}
+                zone_set_by_user={true}
+                school={{ ...baseProps.school, zone: "A", academy: "Paris" }}
+            />
+        );
+
+        const set = (name, value) =>
+            fireEvent.change(container.querySelector(`[name="${name}"]`), {
+                target: { value },
+            });
+        set("name", "My School");
+        set("email", "school@example.com");
+        set("contactPhone", "0601020304");
+        set("street", "1 rue de la Paix");
+        set("city", "Paris");
+        set("postalCode", "75001");
+        set("siretRna", "12345678901234");
+        set("zone", "C");
+
+        fireEvent.submit(container.querySelector("form"));
+
+        await waitFor(() => expect(global.fetch).toHaveBeenCalled());
+        const body = global.fetch.mock.calls[0][1].body;
+        expect(body.get("zone")).toBe("C");
+        expect(body.get("zone_set_by_user")).toBe("true");
+    });
+});

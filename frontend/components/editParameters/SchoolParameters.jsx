@@ -54,6 +54,9 @@ export default function SchoolParameters(props) {
         required: true,
     });
 
+    // Same reason as countryCodeRegistration: the zone select needs a custom onChange too.
+    const zoneRegistration = register("zone");
+
     let file = undefined;
 
     function onSubmit(data) {
@@ -174,7 +177,9 @@ export default function SchoolParameters(props) {
         }
     }
 
-    function onZoneSetByUser() {
+    function onZoneSetByUser(e) {
+        zoneRegistration.onChange(e);
+        setZone(e.target.value);
         setValue("zone_set_by_user", true);
     }
 
@@ -429,8 +434,7 @@ export default function SchoolParameters(props) {
                                 <Fragment>
                                     <select
                                         className="form-control"
-                                        name="zone"
-                                        {...register("zone")}
+                                        {...zoneRegistration}
                                         defaultValue={zone}
                                         onChange={onZoneSetByUser}
                                     >
