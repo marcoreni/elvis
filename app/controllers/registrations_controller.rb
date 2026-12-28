@@ -38,7 +38,7 @@ class RegistrationsController < Devise::RegistrationsController
 
     resource.first_connection = has_mdp
     resource.has_verified_infos = !has_mdp
-    if !validate_user_fields(resource, request)
+    if !validate_user_fields(resource, has_mdp)
       if has_mdp
         render status: 406, json: { errors: resource.errors }
       else
@@ -101,11 +101,18 @@ class RegistrationsController < Devise::RegistrationsController
 
   private
 
-  def validate_user_fields(record, request)
+  # `has_mdp` ("has mot de passe") marks the admin/parent-initiated signup flow
+  # (activityApplications/Wizard.jsx's handleUserFormSubmit, POSTing to "/u" with
+  # has_mdp: true and no password field) as exempt from the password-length check below.
+  # Every signup, regardless of flow, POSTs to the same route (devise_for :users, path: "u"
+  # mounts registrations#create at "/u" only), so `request.fullpath` can never distinguish
+  # between flows -- it was always "/u", which is why the previous `request`-based check
+  # (even with its `===` typo fixed to `!=`) would stay permanently dead.
+  def validate_user_fields(record, has_mdp)
     validated = true
 
     if record.last_name.blank? || record.first_name.blank? ||
-       record.email.blank? || ((record.password.blank? || record.password.length < 8) && (!request.fullpath === "/u"))
+       record.email.blank? || ((record.password.blank? || record.password.length < 8) && !has_mdp)
       record.errors.add(:base, I18n.t("views.registrations.create.errors.missing_fields"))
       validated = false
     end
