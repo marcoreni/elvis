@@ -29,15 +29,21 @@ this drifted unnoticed.
 `RegistrationsController#create`'s admin/parent-created-user branch (`has_mdp` truthy, found while
 testing the `has_mdp` boolean-coercion fix) calls `Devise::Mailer.confirmation_instructions(...)
 .deliver_now` directly — the gem's base mailer class, not the app's `DeviseMailer` subclass
-(`app/mailers/devise_mailer.rb`), which is the one that sets `mail.from ||=
+(`app/mailers/devise_mailer.rb`), which sets `mail.from ||=
 Parameter.get_value("app.application_mailer.default_from")`. `Devise::Mailer` inherits straight
-from `ActionMailer::Base` (`config.parent_mailer` is commented out in
-`config/initializers/devise.rb`, and so is `config.mailer_sender`), so it never gets a `from`
-address from anywhere and `deliver_now` raises `ArgumentError: SMTP From address may not be
-blank` every time this branch runs, in every environment — after `resource.save` already
-persisted the user. Fix: call `DeviseMailer.confirmation_instructions` instead (same pattern the
-rest of the app's confirmation/reset-password mail already uses). Not fixed here — out of scope
-for the `has_mdp` coercion fix that surfaced it; see `app/controllers/registrations_controller.rb`.
+from `ActionMailer::Base` with no `from` set in its own code — **but** `config/initializers/
+40-dynamic-smtp-config.rb` registers a global `Mail` interceptor
+(`ActionMailer::Base.register_interceptor(EmailConfigInterceptor)`, which is process-wide via
+`Mail.register_interceptor`, not scoped to one mailer class) whose `delivering_email` hook runs
+before actual delivery for *every* mailer and sets `message.from = Parameter.get_value(
+"app.application_mailer.default_from") if message.from.nil?` — the same fallback `DeviseMailer`
+uses, applied regardless of mailer class. So this branch raises `ArgumentError: SMTP From address
+may not be blank` only if that `Parameter` is itself blank in the current environment (a config
+state, not a guaranteed code bug) — **not** "every time, in every environment" as an earlier
+version of this entry claimed (corrected per `/code-review high 227`'s finding). Still worth using
+`DeviseMailer.confirmation_instructions` for consistency with the rest of the app's confirmation/
+reset-password mail, but it's not a live crash unless that Parameter is unset. Not fixed here — out
+of scope for the `has_mdp` coercion fix that surfaced it; see `app/controllers/registrations_controller.rb`.
 
 ## Frontend dependencies: major-version bumps still pending
 

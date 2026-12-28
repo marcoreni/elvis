@@ -53,11 +53,10 @@ RSpec.describe RegistrationsController, type: :controller do
     it "still allows the admin/parent-created flow (has_mdp: true as a real boolean, no password)" do
       email = user_params[:email]
 
-      # Pre-existing, unrelated bug (see docs/KnownIssues.md): this branch calls
-      # `Devise::Mailer.confirmation_instructions` directly (the gem's base class, bypassing the
-      # app's `DeviseMailer` subclass and its `mail.from ||= Parameter.get_value(...)` fallback),
-      # so it has no `from` address in any environment and raises before has_mdp coercion is even
-      # reached. Stub it out -- it's orthogonal to what this test checks.
+      # Pre-existing, unrelated issue (see docs/KnownIssues.md): this branch calls
+      # `Devise::Mailer.confirmation_instructions` directly instead of the app's `DeviseMailer`
+      # subclass, which can raise if the "app.application_mailer.default_from" Parameter is
+      # blank in this test env. Stub it out -- it's orthogonal to what this test checks.
       allow(Devise::Mailer).to receive(:confirmation_instructions).and_return(double(deliver_now: true))
 
       post :create, params: {
