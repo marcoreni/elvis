@@ -7,8 +7,15 @@ require "rails_helper"
 # `errors.add(:base, message)` must behave the same as the old `errors[:base] << message`: the
 # message ends up under :base and signup is rejected with the existing JSON error shape.
 RSpec.describe "User registration", type: :request do
+  include Devise::Test::IntegrationHelpers
+
   describe "POST /u" do
     it "rejects a signup missing a required field, with the message reported under :base" do
+      # has_mdp: true now requires an authenticated caller (see
+      # registrations_has_mdp_coercion_spec.rb) -- sign in so this test still exercises the
+      # validate_user_fields/:base-error path it's named for, not the newer 401 boundary.
+      sign_in FactoryBot.create(:user, email: "registrations-spec-caller@example.com", is_admin: true)
+
       # as: :json, matching how the real app sends this request (frontend/tools/api.ts
       # always POSTs Content-Type: application/json) -- a plain params: hash would
       # form-encode and stringify `true` to "true", misrepresenting what this endpoint

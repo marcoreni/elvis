@@ -45,25 +45,6 @@ version of this entry claimed (corrected per `/code-review high 227`'s finding).
 reset-password mail, but it's not a live crash unless that Parameter is unset. Not fixed here — out
 of scope for the `has_mdp` coercion fix that surfaced it; see `app/controllers/registrations_controller.rb`.
 
-## `RegistrationsController#create`'s admin/parent-created-user branch has no authorization boundary
-
-`RegistrationsController` extends `Devise::RegistrationsController` directly and never runs
-`authenticate_user!` or any other authorization check — unlike most of the rest of the app. The
-`has_mdp: true` branch (no password required, `resource.save` + immediate `sign_in(resource)`) is
-reachable by any anonymous client sending a genuinely correct JSON boolean, no coercion trick
-needed — this was true before, during, and after all of this session's `has_mdp` coercion work
-(PRs #226/#227), which only closed ways of tricking a *public self-registration* request into
-reaching this branch by mistake; it never added (and was never meant to add) an authorization
-boundary around the branch itself. `verify_recaptcha(action: "sign_up")` runs unconditionally at
-the top of `#create`, which is some anti-automation friction, but not account-level authorization.
-Found during `/code-review high 227`'s round-4 pass. Needs a product/security decision before any
-code change: is "anyone can pre-create a passwordless, auto-signed-in account via `has_mdp: true`"
-actually intentional (e.g. a deliberate "someone sets up this account, the real user sets their own
-password on first login" flow — `first_connection`/`has_verified_infos` are named exactly like
-that), or does this branch need a real caller-identity/authorization check it's currently missing
-entirely? Not fixed here — well out of scope for a coercion-bug fix, and the right answer depends
-on product intent, not just code.
-
 ## `User#flip_flags` unconditionally undoes the admin/parent-created-user flow's own flag assignment
 
 `RegistrationsController#create` sets `resource.first_connection = has_mdp` and
