@@ -292,5 +292,58 @@ RSpec.describe "Users family links", type: :request do
 
       expect(response).to have_http_status(:forbidden)
     end
+
+    # Bug: `validate_member_ids!`'s `current_user&.admin?` bypass returned before the malformed-id
+    # format check ran at all, so an ADMIN caller sending the exact same non-scalar id skipped
+    # validation entirely and fell through to `User.find(member[:id])` in
+    # add_family_member_with_confirmation's own loop, raising instead of getting the same clean
+    # rejection a non-admin gets above.
+    it "rejects a malformed, non-scalar nested family[].id from an admin caller too, instead of raising" do
+      sign_in admin
+
+      expect do
+        put "/users/#{parent.id}/update_family",
+            params: add_family_member_payload(
+              user: parent, attach_to_user: false,
+              member_overrides: { id: { "malicious" => "payload" } }
+            ),
+            as: :json
+      end.not_to change(FamilyMemberUser.unscoped, :count)
+
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    # Bug: validate_member_ids! only accepted Integer/String ids, rejecting a Float (which is what
+    # a JSON number with a decimal point, e.g. 5.0, parses to in Ruby) even when it represents a
+    # real, already-linked family member.
+    describe "a Float-typed nested family[].id for an already-linked member" do
+      let(:linked_member) do
+        FactoryBot.create(
+          :user, email: "family-link-float@example.com", first_name: "Linked", last_name: "Float"
+        )
+      end
+
+      before do
+        FamilyMemberUser.create!(user: attacker, member: linked_member, season: season, link: "enfant")
+        sign_in attacker
+      end
+
+      it "accepts it instead of rejecting it as malformed" do
+        put "/users/#{attacker.id}/update_family",
+            params: add_family_member_payload(
+              user: attacker, attach_to_user: false,
+              member_overrides: {
+                id: linked_member.id.to_f,
+                first_name: linked_member.first_name,
+                last_name: linked_member.last_name,
+                email: linked_member.email,
+                link: "enfant"
+              }
+            ),
+            as: :json
+
+        expect(response).to have_http_status(:created)
+      end
+    end
   end
 end

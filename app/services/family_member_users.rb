@@ -45,14 +45,15 @@ module FamilyMemberUsers
   # Validated up front, for the whole array, so a rejection never leaves earlier members in the
   # same request partially saved.
   def self.validate_member_ids!(family, user, current_user)
-    return if family.blank? || current_user&.admin?
+    return if family.blank?
 
-    linked_ids = (user.members.pluck(:id) + user.inverse_members.pluck(:id)).uniq
+    is_admin = current_user&.admin?
+    linked_ids = nil # computed lazily below, at most once, only if actually needed
 
     family.each do |member|
       next if member[:id].blank?
 
-      member_id = member[:id].is_a?(Integer) || member[:id].is_a?(String) ? member[:id].to_i : nil
+      member_id = normalize_member_id(member[:id])
 
       if member_id.nil?
         raise CanCan::AccessDenied.new(
@@ -62,7 +63,12 @@ module FamilyMemberUsers
         )
       end
 
-      next if member_id == user.id || linked_ids.include?(member_id)
+      # Format is checked unconditionally above; only the ownership check below is admin-skippable.
+      next if is_admin
+      next if member_id == user.id
+
+      linked_ids ||= (user.members.pluck(:id) + user.inverse_members.pluck(:id)).uniq
+      next if linked_ids.include?(member_id)
       next if User.where(id: member_id, attached_to_id: user.id).exists?
 
       raise CanCan::AccessDenied.new(
@@ -72,6 +78,16 @@ module FamilyMemberUsers
       )
     end
   end
+
+  # Only Integer/Float/String are safe to coerce with #to_i (a Hash/Array would raise
+  # NoMethodError, or silently misbehave); anything else is rejected as malformed.
+  def self.normalize_member_id(id)
+    case id
+    when Integer, Float, String
+      id.to_i
+    end
+  end
+  private_class_method :normalize_member_id
 
   def self.add_family_member_with_confirmation(family, user, season, send_confirmation: true, current_user: nil)
     validate_member_ids!(family, user, current_user)
