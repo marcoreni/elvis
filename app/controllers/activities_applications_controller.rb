@@ -881,7 +881,8 @@ class ActivitiesApplicationsController < ApplicationController
             [family_link],
             @user,
             season,
-            send_confirmation: false
+            send_confirmation: false,
+            current_user: current_user
           )
 
           unless is_created

@@ -32,7 +32,36 @@ module FamilyMemberUsers
     end
   end
 
-  def self.add_family_member_with_confirmation(family, user, season, send_confirmation: true)
+  # A submitted member[:id] is only legitimate when it already links to `user` (editing an
+  # existing family member) or `current_user` is an admin (the "search and attach an existing,
+  # unrelated User" flow -- see frontend/components/userForm/ContactForm.jsx's
+  # `current_user.is_admin`-gated /users/search lookup, exercised by
+  # spec/requests/users_family_link_spec.rb's "linking a pre-existing user" example). Anyone else
+  # submitting an id with no existing link to `user` is attempting to overwrite an arbitrary
+  # other account (see docs/KnownIssues.md). Validated up front, for the whole array, so a
+  # rejection never leaves earlier members in the same request partially saved.
+  def self.validate_member_ids!(family, user, current_user)
+    return if family.blank? || current_user&.admin?
+
+    linked_ids = (user.members.pluck(:id) + user.inverse_members.pluck(:id)).uniq
+
+    family.each do |member|
+      next if member[:id].blank?
+
+      member_id = member[:id].to_i
+      next if member_id == user.id || linked_ids.include?(member_id)
+
+      raise CanCan::AccessDenied.new(
+        "Cannot link user ##{member_id} to ##{user.id}'s family: no existing link and no admin override",
+        :update,
+        User
+      )
+    end
+  end
+
+  def self.add_family_member_with_confirmation(family, user, season, send_confirmation: true, current_user: nil)
+    validate_member_ids!(family, user, current_user)
+
     # is_created = false
     family&.each do |member|
       fmu = if member[:id]

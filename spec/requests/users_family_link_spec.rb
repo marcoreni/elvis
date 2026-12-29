@@ -201,4 +201,80 @@ RSpec.describe "Users family links", type: :request do
       expect(response).to have_http_status(:created)
     end
   end
+
+  # Account-takeover regression: the path-level authorize! above only checks that the caller may
+  # manage the PATH user (their own profile). It does nothing to the NESTED member[:id] values
+  # inside params[:user][:family], which FamilyMemberUsers.add_family_member_with_confirmation
+  # (app/services/family_member_users.rb) passed straight to `User.find(member[:id])` with no
+  # ownership check at all, then overwrote with attacker-controlled email/first_name/last_name/
+  # birthday/identification_number and saved -- silently, since the confirmation email is only
+  # sent when member[:id] is nil (an actually-new member). An authenticated attacker calling
+  # update_family on THEIR OWN id, with family: [{ id: <victim's real id>, email:
+  # "attacker@evil.example" }], could take over any account this way (reset the password against
+  # the email they just set). See docs/KnownIssues.md.
+  describe "authorization: nested family[].id must already be linked to the caller (or admin)" do
+    let(:attacker) do
+      FactoryBot.create(
+        :user, email: "family-link-attacker@example.com", first_name: "Attacker", last_name: "Evil"
+      )
+    end
+    let(:victim) do
+      FactoryBot.create(
+        :user, email: "family-link-victim@example.com", first_name: "Victim", last_name: "Real",
+               birthday: "1990-01-01"
+      )
+    end
+
+    before { sign_in attacker }
+
+    it "rejects a nested family[].id pointing at a real, unrelated user and leaves them untouched" do
+      victim_original_attributes = victim.reload.attributes
+
+      expect do
+        put "/users/#{attacker.id}/update_family",
+            params: add_family_member_payload(
+              user: attacker, attach_to_user: false,
+              member_overrides: {
+                id: victim.id,
+                email: "attacker-controlled@evil.example",
+                first_name: "Pwned",
+                last_name: "Account",
+                birthday: "2000-01-01"
+              }
+            ),
+            as: :json
+      end.not_to change(FamilyMemberUser.unscoped, :count)
+
+      expect(response).to have_http_status(:forbidden)
+
+      victim.reload
+      expect(victim.email).to eq(victim_original_attributes["email"])
+      expect(victim.first_name).to eq(victim_original_attributes["first_name"])
+      expect(victim.last_name).to eq(victim_original_attributes["last_name"])
+      expect(victim.birthday.to_s).to eq(victim_original_attributes["birthday"].to_s)
+    end
+
+    it "still allows linking a real, pre-existing user as a family member when the caller is an admin" do
+      sign_in admin
+
+      put "/users/#{parent.id}/update_family",
+          params: add_family_member_payload(
+            user: parent, attach_to_user: false,
+            member_overrides: {
+              id: victim.id,
+              first_name: victim.first_name,
+              last_name: victim.last_name,
+              email: victim.email,
+              link: "père"
+            }
+          ),
+          as: :json
+
+      expect(response).to have_http_status(:created)
+      linked = FamilyMemberUser.unscoped.where(season_id: season.id).any? do |fmu|
+        [fmu.user_id, fmu.member_id].sort == [parent.id, victim.id].sort
+      end
+      expect(linked).to be true
+    end
+  end
 end

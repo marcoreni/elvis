@@ -915,7 +915,8 @@ class UsersController < ApplicationController
       params[:user][:family],
       @user,
       @season,
-      send_confirmation: true
+      send_confirmation: true,
+      current_user: current_user
     )
 
     render status: :created, json: is_created
