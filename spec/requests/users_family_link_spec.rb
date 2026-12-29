@@ -168,4 +168,37 @@ RSpec.describe "Users family links", type: :request do
       expect(child_block.text).not_to include("Pas de lien familial")
     end
   end
+
+  # Regression coverage: update_family required login (ApplicationController's authenticate_user!
+  # isn't skipped for this action) but had no authorize!/can? check at all -- any authenticated
+  # user could add a family member to ANY user id, not just their own profile or a family member
+  # they already manage. Ability#initialize defines `can :manage, User, id: family_ids` (family_ids
+  # = the user's own id + their existing family's ids + attached accounts), the same ability
+  # UsersController#update_activities already authorizes against (`authorize! :update, user`), so
+  # UsersController#update_family now does the same.
+  describe "authorization: update_family is scoped to the caller's own profile/family" do
+    let(:unrelated_user) do
+      FactoryBot.create(
+        :user, email: "family-link-unrelated@example.com", first_name: "Unrelated", last_name: "Stranger"
+      )
+    end
+
+    before { sign_in unrelated_user }
+
+    it "rejects a logged-in user calling update_family on an arbitrary, unrelated user's id" do
+      expect do
+        put "/users/#{parent.id}/update_family",
+            params: add_family_member_payload(user: parent, attach_to_user: false), as: :json
+      end.not_to change(FamilyMemberUser.unscoped, :count)
+
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    it "still allows the user to call update_family on their own profile" do
+      put "/users/#{unrelated_user.id}/update_family",
+          params: add_family_member_payload(user: unrelated_user, attach_to_user: false), as: :json
+
+      expect(response).to have_http_status(:created)
+    end
+  end
 end
