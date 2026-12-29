@@ -83,27 +83,27 @@ here — needs its own investigation into why `flip_flags` exists unconditionall
 conditional, e.g. only on a user's own first real sign-in, and that guard was lost at some point?)
 before guessing at a fix.
 
-## The normal public-signup branch discards its own `first_connection`/`has_verified_infos` assignment entirely
+## The normal public-signup branch also discards the resource object the controller built — but it's moot for these two fields
 
-A third, independent reason the two lines above (`resource.first_connection = has_mdp`,
-`resource.has_verified_infos = !has_mdp`) don't take effect — this one specific to the normal
-public self-registration path (`elsif !has_mdp` → `super`), not the admin/parent one. Devise's own
+A secondary mechanism found alongside the `flip_flags` entry above, specific to the normal public
+self-registration path (`elsif !has_mdp` → `super`), not the admin/parent one: Devise's own
 `RegistrationsController#create` (the `super` this branch calls) starts with `build_resource(
 sign_up_params)`, and `build_resource` (`devise-4.9.4`'s `app/controllers/devise/
 registrations_controller.rb:99`) is `self.resource = resource_class.new_with_session(hash,
 session)` — it reassigns `self.resource` to a **brand-new** `User` instance, discarding the one
-`RegistrationsController#create` already built and set those two fields on earlier in the method.
-Confirmed by reading the installed `devise-4.9.4` gem source directly. So for a normal public
-signup specifically, the assignment isn't just overridden by `flip_flags` (the entry above) — the
-whole object it was set on is thrown away before `resource.save` even runs, and the saved record
-gets the plain column defaults instead (`first_connection` defaults `true`, `has_verified_infos`
-defaults `false`, per `db/schema.rb` — note this happens to be the *opposite* pairing from what
-`has_mdp: false` was trying to set, by coincidence of the defaults, not by design). The other two
-branches (`if has_mdp` — validation-failure 406 path, and the `else` — admin/parent full-resource
-build) never call `super`, so only `flip_flags` affects them. Found by a late-arriving review
-sub-agent during the `has_mdp` coercion work. Pre-existing, unrelated to and not introduced by any
-of this session's work. Not fixed here — same reasoning as the `flip_flags` entry: needs its own
-look at what these two lines in `#create` were actually meant to accomplish before fixing either.
+`RegistrationsController#create` already built and set `first_connection`/`has_verified_infos` on
+earlier in the method. Confirmed by reading the installed `devise-4.9.4` gem source directly.
+**Corrected after an initial version of this entry got the consequence wrong**: this does NOT
+produce the plain column defaults on the saved record — `flip_flags` (the entry above) fires
+unconditionally on *every* `User#save`, including the one `super` runs on this fresh object, and
+forces `first_connection: false, has_verified_infos: true` regardless of what the object held in
+memory. So for these two specific fields, the end result is identical whether or not the object
+gets swapped out — `flip_flags` is the only thing that actually determines the persisted values,
+for all three branches equally. `build_resource`'s object-discard is logged here only because it's
+a real, confirmed mechanism that could matter for some *other* attribute set on the original
+`resource` before `super` (not checked) — on its own, for `first_connection`/`has_verified_infos`,
+it changes nothing beyond what the `flip_flags` entry already covers. Pre-existing, unrelated to
+and not introduced by any of this session's work.
 
 ## Frontend dependencies: major-version bumps still pending
 
