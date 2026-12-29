@@ -14,7 +14,11 @@ class RegistrationsController < Devise::RegistrationsController
               1
             end
 
-    has_mdp = params&.[](:has_mdp)
+    # Exact equality, not a truthiness/coercion check: this is a public, unauthenticated
+    # endpoint, and every real caller sends a genuine JSON boolean `true` (never a string,
+    # number, or nested hash). Only the literal `true` object satisfies `== true`, so this
+    # is immune to the whole "false"/"False"/{}/etc. truthy-string-or-object class of bypass.
+    has_mdp = (params&.[](:has_mdp) == true)
 
     self.resource = User.new(sign_up_params)
 

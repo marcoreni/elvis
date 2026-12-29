@@ -9,6 +9,10 @@ require "rails_helper"
 RSpec.describe "User registration", type: :request do
   describe "POST /u" do
     it "rejects a signup missing a required field, with the message reported under :base" do
+      # as: :json, matching how the real app sends this request (frontend/tools/api.ts
+      # always POSTs Content-Type: application/json) -- a plain params: hash would
+      # form-encode and stringify `true` to "true", misrepresenting what this endpoint
+      # actually receives from its real caller.
       post "/u", params: {
         has_mdp: true,
         user: {
@@ -20,7 +24,7 @@ RSpec.describe "User registration", type: :request do
           birthday: "2000-01-01",
           sex: "F"
         }
-      }
+      }, as: :json
 
       expect(response).to have_http_status(406)
       json = JSON.parse(response.body)
