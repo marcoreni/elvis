@@ -70,12 +70,14 @@ on product intent, not just code.
 `resource.has_verified_infos = !has_mdp` before saving (intent: an admin/parent-created account
 needs the real user to set a password on first login). `User` has an **unconditional**
 `before_save :flip_flags` (`app/models/user.rb:84`, no `if:`/`unless:` guard) that always sets
-`first_connection = false, has_verified_infos = true` on every save that actually happens — so on
-both save paths (the admin/parent branch, and the normal-signup branch via Devise's `super`, which
-also reassigns `self.resource` to a fresh object via `build_resource` first — doesn't matter, the
-fresh object still goes through the same unconditional callback), the controller's assignment is
-overridden to the opposite values. (The `if !validate_user_fields` branch never saves at all, so
-`flip_flags` doesn't apply there — there's nothing to undo on that path.) Reproduced via `rails
+`first_connection = false, has_verified_infos = true` on every save that actually happens,
+regardless of intent — real for the admin/parent branch (`has_mdp: true` meant `true, false`,
+forced to the opposite `false, true`); for the normal-signup branch (`has_mdp: false` already
+meant `false, true`, the same pair `flip_flags` forces anyway, so that path's persisted result
+matches its own intent by coincidence, not because the assignment survived — Devise's `super` also
+discards the resource object via `build_resource` first, but the fresh object hits the same
+unconditional callback regardless). The `if !validate_user_fields` branch never saves at all, so
+`flip_flags` doesn't apply there either. Reproduced via `rails
 runner`: saving a User with `first_connection: true, has_verified_infos: false` persists as
 `false, true` regardless. The "password required on first login" mechanism this flag pair is named
 for may never have worked for any admin/parent-created user. Pre-existing, unrelated to this
