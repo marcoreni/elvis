@@ -33,13 +33,17 @@ module FamilyMemberUsers
   end
 
   # A submitted member[:id] is only legitimate when it already links to `user` (editing an
-  # existing family member) or `current_user` is an admin (the "search and attach an existing,
-  # unrelated User" flow -- see frontend/components/userForm/ContactForm.jsx's
-  # `current_user.is_admin`-gated /users/search lookup, exercised by
-  # spec/requests/users_family_link_spec.rb's "linking a pre-existing user" example). Anyone else
-  # submitting an id with no existing link to `user` is attempting to overwrite an arbitrary
-  # other account (see docs/KnownIssues.md). Validated up front, for the whole array, so a
-  # rejection never leaves earlier members in the same request partially saved.
+  # existing family member), it is a dependent account attached to `user` (attached_to_id ==
+  # user.id -- e.g. a brand-new family member just created in the same request by
+  # ActivitiesApplicationsController#create, whose id is backfilled into member[:id] before this
+  # is called: it's a dependent of `user`, not an independent pre-existing account), or
+  # `current_user` is an admin (the "search and attach an existing, unrelated User" flow -- see
+  # frontend/components/userForm/ContactForm.jsx's `current_user.is_admin`-gated /users/search
+  # lookup, exercised by spec/requests/users_family_link_spec.rb's "linking a pre-existing user"
+  # example). Anyone else submitting an id with no existing link to `user` and no attachment to
+  # `user` is attempting to overwrite an arbitrary other account (see docs/KnownIssues.md).
+  # Validated up front, for the whole array, so a rejection never leaves earlier members in the
+  # same request partially saved.
   def self.validate_member_ids!(family, user, current_user)
     return if family.blank? || current_user&.admin?
 
@@ -48,8 +52,18 @@ module FamilyMemberUsers
     family.each do |member|
       next if member[:id].blank?
 
-      member_id = member[:id].to_i
+      member_id = member[:id].is_a?(Integer) || member[:id].is_a?(String) ? member[:id].to_i : nil
+
+      if member_id.nil?
+        raise CanCan::AccessDenied.new(
+          "Cannot link user to ##{user.id}'s family: invalid id",
+          :update,
+          User
+        )
+      end
+
       next if member_id == user.id || linked_ids.include?(member_id)
+      next if User.where(id: member_id, attached_to_id: user.id).exists?
 
       raise CanCan::AccessDenied.new(
         "Cannot link user ##{member_id} to ##{user.id}'s family: no existing link and no admin override",

@@ -276,5 +276,21 @@ RSpec.describe "Users family links", type: :request do
       end
       expect(linked).to be true
     end
+
+    # FamilyMemberUsers.validate_member_ids! called `member[:id].to_i` unguarded; a non-scalar
+    # id (a Hash/Array from crafted JSON) isn't blank, so it skipped the blank-guard and raised
+    # NoMethodError (uncaught 500) instead of being rejected as invalid.
+    it "rejects a malformed, non-scalar nested family[].id with a 403 instead of crashing" do
+      expect do
+        put "/users/#{attacker.id}/update_family",
+            params: add_family_member_payload(
+              user: attacker, attach_to_user: false,
+              member_overrides: { id: { "malicious" => "payload" } }
+            ),
+            as: :json
+      end.not_to change(FamilyMemberUser.unscoped, :count)
+
+      expect(response).to have_http_status(:forbidden)
+    end
   end
 end

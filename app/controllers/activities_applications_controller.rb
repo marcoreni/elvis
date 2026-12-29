@@ -1119,6 +1119,11 @@ class ActivitiesApplicationsController < ApplicationController
       }
     rescue IntervalTakenError => e
       render status: 400, json: { errors: [e.message] }
+    rescue CanCan::AccessDenied
+      # Let ApplicationController's rescue_from CanCan::AccessDenied render the normal 403 --
+      # don't let the StandardError handler below treat an authorization rejection (e.g. from
+      # FamilyMemberUsers.validate_member_ids!) as an application crash and notify admins.
+      raise
     rescue StandardError => e
       Rails.logger.error "#{e.message}\n#{e.backtrace&.join("\n")} "
 
