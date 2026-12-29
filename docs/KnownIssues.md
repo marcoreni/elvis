@@ -67,20 +67,21 @@ on product intent, not just code.
 ## `User#flip_flags` unconditionally undoes the admin/parent-created-user flow's own flag assignment
 
 `RegistrationsController#create` sets `resource.first_connection = has_mdp` and
-`resource.has_verified_infos = !has_mdp` immediately before `resource.save` (intent: an
-admin/parent-created account should have `first_connection: true` — the real user must set a
-password on their first login — and `has_verified_infos: false` until they do). But `User` has an
-**unconditional** `before_save :flip_flags` (`app/models/user.rb:84`, wired with no `if:`/`unless:`
-guard) whose body (`app/models/user.rb:269-272`) always sets `first_connection = false` and
-`has_verified_infos = true` on every save — overriding the controller's assignment moments earlier
-to the exact opposite values, every time, for every user, not just admin/parent-created ones.
-Reproduced directly via `rails runner` during `/code-review high 227`'s round-4 pass: saving a User
-with `first_connection: true, has_verified_infos: false` persists as `false, true` regardless. This
-means the "require a password on first login" mechanism this flag pair is named for may never have
-actually worked for any admin/parent-created user, in this app's entire history — a real,
-pre-existing bug, unrelated to and not introduced by any of this session's `has_mdp` work. Not fixed
-here — needs its own investigation into why `flip_flags` exists unconditionally (was it meant to be
-conditional, e.g. only on a user's own first real sign-in, and that guard was lost at some point?)
+`resource.has_verified_infos = !has_mdp` before saving (intent: an admin/parent-created account
+needs the real user to set a password on first login). `User` has an **unconditional**
+`before_save :flip_flags` (`app/models/user.rb:84`, no `if:`/`unless:` guard) that always sets
+`first_connection = false, has_verified_infos = true` on every save that actually happens,
+regardless of intent — real for the admin/parent branch (`has_mdp: true` meant `true, false`,
+forced to the opposite `false, true`); for the normal-signup branch (`has_mdp: false` already
+meant `false, true`, the same pair `flip_flags` forces anyway, so that path's persisted result
+matches its own intent by coincidence, not because the assignment survived — Devise's `super` also
+discards the resource object via `build_resource` first, but the fresh object hits the same
+unconditional callback regardless). The `if !validate_user_fields` branch never saves at all, so
+`flip_flags` doesn't apply there either. Reproduced via `rails
+runner`: saving a User with `first_connection: true, has_verified_infos: false` persists as
+`false, true` regardless. The "password required on first login" mechanism this flag pair is named
+for may never have worked for any admin/parent-created user. Pre-existing, unrelated to this
+session's `has_mdp` work. Not fixed here — needs its own look at why `flip_flags` is unconditional
 before guessing at a fix.
 
 ## Frontend dependencies: major-version bumps still pending
