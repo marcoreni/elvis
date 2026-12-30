@@ -20,15 +20,15 @@ class RegistrationsController < Devise::RegistrationsController
     # is immune to the whole "false"/"False"/{}/etc. truthy-string-or-object class of bypass.
     has_mdp = (params&.[](:has_mdp) == true)
 
-    # Defense in depth: every legitimate caller of has_mdp: true (the admin/parent-created-user
-    # flow, activityApplications/Wizard.jsx's handleUserFormSubmit) is already authenticated --
-    # it's only ever reached from pages that require authenticate_user! themselves. But
-    # authenticate_user! is a no-op on Devise controllers unless forced (see
-    # Devise::Controllers::Helpers#define_helpers), so this controller never actually enforces
-    # that on its own, and a crafted anonymous request with a genuine `has_mdp: true` boolean
-    # could otherwise hit the no-password branch below and sign itself in. current_user does
-    # still resolve the real session (it isn't gated by devise_controller?), so it's a reliable
-    # check here.
+    # Every legitimate caller of has_mdp: true (the admin/parent-created-user flow,
+    # activityApplications/Wizard.jsx's handleUserFormSubmit) happens to already be authenticated
+    # today -- though ActivitiesApplicationsController itself exempts :new from
+    # authenticate_user!, so that isn't guaranteed at the framework level. This check is the real
+    # enforcement, not a redundant belt-and-suspenders on an already-guaranteed login wall.
+    # authenticate_user! is also a no-op on Devise controllers unless forced (see
+    # Devise::Controllers::Helpers#define_helpers), so this controller never enforces it on its
+    # own either way. current_user does still resolve the real session (it isn't gated by
+    # devise_controller?), so it's a reliable check here.
     if has_mdp && current_user.nil?
       render status: 401, json: { errors: { base: [t("common.errors.access_denied")] } }
       return
