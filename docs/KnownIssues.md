@@ -7,6 +7,14 @@ an entire investigation's blow-by-blow here once the fix lands, and don't leave 
 sitting around as history. General i18n extraction conventions/gotchas (not bugs) live in
 `docs/I18n-Extraction-Gotchas.md` instead of here.
 
+## `ActivitiesApplicationsController#create` lets the submitted comment's author be spoofed
+
+`Comment.new(user_id: params[:application][:user][:id], ...)` (around line 973) trusts that
+client-supplied id unconditionally, regardless of `personSelection`, to attribute the comment —
+so a request can attach a comment authored as an arbitrary user id. Found alongside (but separate
+from) the fixed `@user`-resolution account-takeover bug in the same method (PR #229) — lower
+severity (comment attribution, not data takeover), left unfixed, not part of that PR's scope.
+
 ## Minitest feature specs (`test/features/`) can't load — Capybara spec DSL, not a browser/asset gap
 
 All three `test/features/*_test.rb` files use Capybara's spec DSL (`feature`/`scenario`) at the top
