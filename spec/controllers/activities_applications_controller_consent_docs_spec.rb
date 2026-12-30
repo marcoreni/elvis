@@ -19,7 +19,6 @@ RSpec.describe ActivitiesApplicationsController, type: :controller do
     Rails.cache.delete("current_apps_season")
   end
 
-  let(:admin) { FactoryBot.create(:user, email: "consent-docs-create-admin@example.com", is_admin: true) }
   let(:student) do
     FactoryBot.create(:user, email: "consent-docs-create-student@example.com", first_name: "Camille",
                              last_name: "Martin")
@@ -50,7 +49,10 @@ RSpec.describe ActivitiesApplicationsController, type: :controller do
     )
   end
 
-  before { sign_in admin }
+  # Signed in as the student themselves: personSelection: "myself" now always resolves @user to
+  # current_user (see PR #229 round-4 review fix in ActivitiesApplicationsController#create), so
+  # the submitter must actually be the user under test, not an admin acting on their behalf.
+  before { sign_in student }
 
   # Minimal params to reach #create's consent_docs loop (and complete the action successfully)
   # without exercising the rest of the wizard (no activities/formulas/packs selected).

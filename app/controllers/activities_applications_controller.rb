@@ -714,14 +714,22 @@ class ActivitiesApplicationsController < ApplicationController
   end
 
   def create
-    authorize! :create, ActivityApplication.new(user_id: params[:application][:infos][:id])
+    # "myself" means the authenticated submitter is registering themselves: never trust a
+    # client-supplied id for that case, or @user could be resolved to an arbitrary victim while
+    # authorize! only ever checked the submitter's own id (see params[:application][:user][:id]).
+    target_user_id = if params[:application][:personSelection] == "myself"
+                       current_user.id
+                     else
+                       params[:application][:infos][:id]
+                     end
+    authorize! :create, ActivityApplication.new(user_id: target_user_id)
     begin
       new_applications = []
 
       ActivityApplication.transaction do
         if params[:application][:personSelection] == "myself"
           # @type [User]
-          @user = User.find(params[:application][:user][:id])
+          @user = current_user
         else
           # @type [User] new user
           @user = if params[:application][:infos][:id].zero?
