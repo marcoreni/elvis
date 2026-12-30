@@ -87,11 +87,10 @@ RSpec.describe RegistrationsController, type: :controller do
       email = user_params[:email]
       sign_in FactoryBot.create(:user, email: "admin-#{SecureRandom.hex(4)}@example.com", is_admin: true)
 
-      # Pre-existing, unrelated issue (see docs/KnownIssues.md): this branch calls
-      # `Devise::Mailer.confirmation_instructions` directly instead of the app's `DeviseMailer`
-      # subclass, which can raise if the "app.application_mailer.default_from" Parameter is
-      # blank in this test env. Stub it out -- it's orthogonal to what this test checks.
-      allow(Devise::Mailer).to receive(:confirmation_instructions).and_return(double(deliver_now: true))
+      # The confirmation email itself (now sent via DeviseMailer, see
+      # spec/mailers/devise_mailer_spec.rb and registrations_mailer_class_spec.rb) is
+      # orthogonal to what this test checks -- stub it out.
+      allow(DeviseMailer).to receive(:confirmation_instructions).and_return(double(deliver_now: true))
 
       # as: :json, matching how the real app sends this request (frontend/tools/api.ts
       # always POSTs Content-Type: application/json) -- a plain params: hash here would
