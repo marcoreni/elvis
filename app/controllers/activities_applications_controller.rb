@@ -714,14 +714,22 @@ class ActivitiesApplicationsController < ApplicationController
   end
 
   def create
-    authorize! :create, ActivityApplication.new(user_id: params[:application][:infos][:id])
+    # "myself" means the authenticated submitter is registering themselves: never trust a
+    # client-supplied id for that case, or @user could be resolved to an arbitrary victim while
+    # authorize! only ever checked the submitter's own id (see params[:application][:user][:id]).
+    target_user_id = if params[:application][:personSelection] == "myself"
+                       current_user.id
+                     else
+                       params[:application][:infos][:id]
+                     end
+    authorize! :create, ActivityApplication.new(user_id: target_user_id)
     begin
       new_applications = []
 
       ActivityApplication.transaction do
         if params[:application][:personSelection] == "myself"
           # @type [User]
-          @user = User.find(params[:application][:user][:id])
+          @user = current_user
         else
           # @type [User] new user
           @user = if params[:application][:infos][:id].zero?
@@ -881,7 +889,8 @@ class ActivitiesApplicationsController < ApplicationController
             [family_link],
             @user,
             season,
-            send_confirmation: false
+            send_confirmation: false,
+            current_user: current_user
           )
 
           unless is_created
@@ -1118,6 +1127,11 @@ class ActivitiesApplicationsController < ApplicationController
       }
     rescue IntervalTakenError => e
       render status: 400, json: { errors: [e.message] }
+    rescue CanCan::AccessDenied
+      # Let ApplicationController's rescue_from CanCan::AccessDenied render the normal 403 --
+      # don't let the StandardError handler below treat an authorization rejection (e.g. from
+      # FamilyMemberUsers.validate_member_ids!) as an application crash and notify admins.
+      raise
     rescue StandardError => e
       Rails.logger.error "#{e.message}\n#{e.backtrace&.join("\n")} "
 

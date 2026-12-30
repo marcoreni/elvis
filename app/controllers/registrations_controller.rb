@@ -20,6 +20,20 @@ class RegistrationsController < Devise::RegistrationsController
     # is immune to the whole "false"/"False"/{}/etc. truthy-string-or-object class of bypass.
     has_mdp = (params&.[](:has_mdp) == true)
 
+    # Every legitimate caller of has_mdp: true (the admin/parent-created-user flow,
+    # activityApplications/Wizard.jsx's handleUserFormSubmit) happens to already be authenticated
+    # today -- though ActivitiesApplicationsController itself exempts :new from
+    # authenticate_user!, so that isn't guaranteed at the framework level. This check is the real
+    # enforcement, not a redundant belt-and-suspenders on an already-guaranteed login wall.
+    # authenticate_user! is also a no-op on Devise controllers unless forced (see
+    # Devise::Controllers::Helpers#define_helpers), so this controller never enforces it on its
+    # own either way. current_user does still resolve the real session (it isn't gated by
+    # devise_controller?), so it's a reliable check here.
+    if has_mdp && current_user.nil?
+      render status: 401, json: { errors: { base: [t("common.errors.access_denied")] } }
+      return
+    end
+
     self.resource = User.new(sign_up_params)
 
     min_score = Parameter.get_value("recaptcha.score_min") || 0.7

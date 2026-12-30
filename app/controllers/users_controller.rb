@@ -909,12 +909,14 @@ class UsersController < ApplicationController
 
   def update_family
     @user = User.includes(:levels).find(params[:id])
+    authorize! :update, @user
     @season = Season.current
     is_created = FamilyMemberUsers.add_family_member_with_confirmation(
       params[:user][:family],
       @user,
       @season,
-      send_confirmation: true
+      send_confirmation: true,
+      current_user: current_user
     )
 
     render status: :created, json: is_created

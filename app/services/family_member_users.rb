@@ -32,10 +32,69 @@ module FamilyMemberUsers
     end
   end
 
-  def self.add_family_member_with_confirmation(family, user, season, send_confirmation: true)
+  # A submitted member[:id] is only legitimate when it already links to `user` (editing an
+  # existing family member), it is a dependent account attached to `user` (attached_to_id ==
+  # user.id -- e.g. a brand-new family member just created in the same request by
+  # ActivitiesApplicationsController#create, whose id is backfilled into member[:id] before this
+  # is called: it's a dependent of `user`, not an independent pre-existing account), or
+  # `current_user` is an admin (the "search and attach an existing, unrelated User" flow -- see
+  # frontend/components/userForm/ContactForm.jsx's `current_user.is_admin`-gated /users/search
+  # lookup, exercised by spec/requests/users_family_link_spec.rb's "linking a pre-existing user"
+  # example). Anyone else submitting an id with no existing link to `user` and no attachment to
+  # `user` is attempting to overwrite an arbitrary other account (see docs/KnownIssues.md).
+  # Validated up front, for the whole array, so a rejection never leaves earlier members in the
+  # same request partially saved.
+  def self.validate_member_ids!(family, user, current_user)
+    return if family.blank?
+
+    is_admin = current_user&.admin?
+    linked_ids = nil # computed lazily below, at most once, only if actually needed
+
+    family.each do |member|
+      next if member[:id].blank?
+
+      member_id = normalize_member_id(member[:id])
+
+      if member_id.nil?
+        raise CanCan::AccessDenied.new(
+          "Cannot link user to ##{user.id}'s family: invalid id",
+          :update,
+          User
+        )
+      end
+
+      # Format is checked unconditionally above; only the ownership check below is admin-skippable.
+      next if is_admin
+      next if member_id == user.id
+
+      linked_ids ||= (user.members.pluck(:id) + user.inverse_members.pluck(:id)).uniq
+      next if linked_ids.include?(member_id)
+      next if User.where(id: member_id, attached_to_id: user.id).exists?
+
+      raise CanCan::AccessDenied.new(
+        "Cannot link user ##{member_id} to ##{user.id}'s family: no existing link and no admin override",
+        :update,
+        User
+      )
+    end
+  end
+
+  # Only Integer/Float/String are safe to coerce with #to_i (a Hash/Array would raise
+  # NoMethodError, or silently misbehave); anything else is rejected as malformed.
+  def self.normalize_member_id(id)
+    case id
+    when Integer, Float, String
+      id.to_i
+    end
+  end
+  private_class_method :normalize_member_id
+
+  def self.add_family_member_with_confirmation(family, user, season, send_confirmation: true, current_user: nil)
+    validate_member_ids!(family, user, current_user)
+
     # is_created = false
     family&.each do |member|
-      fmu = if member[:id]
+      fmu = if member[:id].present?
               User.find(member[:id])
             else
               # on ne change pas le lien d'attachement ici...

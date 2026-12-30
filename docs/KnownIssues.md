@@ -7,6 +7,31 @@ an entire investigation's blow-by-blow here once the fix lands, and don't leave 
 sitting around as history. General i18n extraction conventions/gotchas (not bugs) live in
 `docs/I18n-Extraction-Gotchas.md` instead of here.
 
+## `ActivitiesApplicationsController#create` lets the submitted comment's author be spoofed
+
+`Comment.new(user_id: params[:application][:user][:id], ...)` (around line 973) trusts that
+client-supplied id unconditionally, regardless of `personSelection`, to attribute the comment —
+so a request can attach a comment authored as an arbitrary user id. Found alongside (but separate
+from) the fixed `@user`-resolution account-takeover bug in the same method (PR #229) — lower
+severity (comment attribution, not data takeover), left unfixed, not part of that PR's scope.
+
+## `has_mdp: true` authorization requires only *some* login, not a specific role
+
+`RegistrationsController#create`'s `current_user.nil?` guard (PR #229) narrows the anonymous
+account-takeover gap but doesn't close the original underlying question: any authenticated
+non-admin, non-family-related user can still POST `has_mdp: true` with an arbitrary email and mint
+an unverified, auto-signed-in, passwordless account with no relationship check at all. Deliberately
+scoped this way — every known legitimate caller is already logged in, and deciding the "right"
+narrower rule (should ANY logged-in user be allowed to do this?) needs the same product decision
+the original, now-removed "no authorization boundary" entry flagged as unresolved.
+
+## `FamilyMemberUsers.validate_member_ids!` recomputes linked ids once per family member
+
+`ActivitiesApplicationsController#create`'s `family_links_with_user&.each` loop calls
+`add_family_member_with_confirmation` once per entry (each a 1-element array), so the two
+`pluck(:id)` queries inside `validate_member_ids!` (PR #229) re-run per member instead of once per
+request. Low severity (query count, not correctness) — not fixed.
+
 ## Minitest feature specs (`test/features/`) can't load — Capybara spec DSL, not a browser/asset gap
 
 All three `test/features/*_test.rb` files use Capybara's spec DSL (`feature`/`scenario`) at the top
@@ -44,25 +69,6 @@ version of this entry claimed (corrected per `/code-review high 227`'s finding).
 `DeviseMailer.confirmation_instructions` for consistency with the rest of the app's confirmation/
 reset-password mail, but it's not a live crash unless that Parameter is unset. Not fixed here — out
 of scope for the `has_mdp` coercion fix that surfaced it; see `app/controllers/registrations_controller.rb`.
-
-## `RegistrationsController#create`'s admin/parent-created-user branch has no authorization boundary
-
-`RegistrationsController` extends `Devise::RegistrationsController` directly and never runs
-`authenticate_user!` or any other authorization check — unlike most of the rest of the app. The
-`has_mdp: true` branch (no password required, `resource.save` + immediate `sign_in(resource)`) is
-reachable by any anonymous client sending a genuinely correct JSON boolean, no coercion trick
-needed — this was true before, during, and after all of this session's `has_mdp` coercion work
-(PRs #226/#227), which only closed ways of tricking a *public self-registration* request into
-reaching this branch by mistake; it never added (and was never meant to add) an authorization
-boundary around the branch itself. `verify_recaptcha(action: "sign_up")` runs unconditionally at
-the top of `#create`, which is some anti-automation friction, but not account-level authorization.
-Found during `/code-review high 227`'s round-4 pass. Needs a product/security decision before any
-code change: is "anyone can pre-create a passwordless, auto-signed-in account via `has_mdp: true`"
-actually intentional (e.g. a deliberate "someone sets up this account, the real user sets their own
-password on first login" flow — `first_connection`/`has_verified_infos` are named exactly like
-that), or does this branch need a real caller-identity/authorization check it's currently missing
-entirely? Not fixed here — well out of scope for a coercion-bug fix, and the right answer depends
-on product intent, not just code.
 
 ## `User#flip_flags` unconditionally undoes the admin/parent-created-user flow's own flag assignment
 

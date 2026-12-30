@@ -61,9 +61,31 @@ RSpec.describe RegistrationsController, type: :controller do
     end
   end
 
-  describe "POST /u -- legitimate callers keep working after the coercion fix" do
-    it "still allows the admin/parent-created flow (has_mdp: true as a real boolean, no password)" do
+  describe "POST /u -- authorization boundary on the has_mdp: true (admin/parent-created-user) branch" do
+    # RegistrationsController extends Devise::RegistrationsController, so ApplicationController's
+    # `authenticate_user!` before_action is a no-op here (Devise::Controllers::Helpers only
+    # forces it when `force: true` is passed, e.g. authenticate_scope! for edit/update/destroy --
+    # create isn't one of those). The has_mdp: true branch must therefore enforce its own
+    # current_user check; this proves an anonymous caller can't reach it even with a genuinely
+    # correct boolean.
+    it "rejects an anonymous (no current_user) request with has_mdp: true: 401, no account created" do
       email = user_params[:email]
+
+      post :create, params: {
+        has_mdp: true,
+        user: user_params(email: email, password: "", password_confirmation: "")
+      }, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+      expect(User.exists?(email: email)).to be false
+    end
+  end
+
+  describe "POST /u -- legitimate callers keep working after the coercion fix" do
+    it "still allows the admin/parent-created flow (has_mdp: true as a real boolean, no password) " \
+       "when the caller is authenticated" do
+      email = user_params[:email]
+      sign_in FactoryBot.create(:user, email: "admin-#{SecureRandom.hex(4)}@example.com", is_admin: true)
 
       # Pre-existing, unrelated issue (see docs/KnownIssues.md): this branch calls
       # `Devise::Mailer.confirmation_instructions` directly instead of the app's `DeviseMailer`
