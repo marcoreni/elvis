@@ -106,6 +106,14 @@ RSpec.describe RegistrationsController, type: :controller do
       user = User.find_by(email: email)
       expect(user).to be_present
       expect(user.encrypted_password).to be_blank
+
+      # Regression coverage for the `User#flip_flags` bug (docs/KnownIssues.md, now fixed): this
+      # branch's own `resource.first_connection = has_mdp; resource.has_verified_infos = !has_mdp`
+      # must actually persist, through the full request -- including the `bypass_sign_in(resource)`
+      # call right after save, which (unlike a plain `sign_in`) does not re-trigger Devise's
+      # trackable `before_save` and flip the pair right back.
+      expect(user.first_connection).to be true
+      expect(user.has_verified_infos).to be false
     end
 
     it "still allows a normal public signup with a real password (has_mdp omitted)" do

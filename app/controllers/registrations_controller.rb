@@ -88,7 +88,11 @@ class RegistrationsController < Devise::RegistrationsController
 
       # send Mail for password confirmation, and authentifies
       Devise::Mailer.confirmation_instructions(resource, resource.confirmation_token).deliver_now
-      sign_in(resource)
+      # bypass_sign_in, like UsersController#save_new_account's equivalent sign-in -- a plain
+      # sign_in triggers Devise's trackable hook, which saves the resource again (an update,
+      # so User#flip_flags's `unless: :new_record?` guard no longer exempts it) and would
+      # immediately overwrite the first_connection/has_verified_infos pair just set above.
+      bypass_sign_in(resource)
 
       user = User.includes(
         :planning,

@@ -81,7 +81,7 @@ class User < ApplicationRecord
   before_create :create_planning
   before_save :ensure_authentication_token
   before_save :ensure_confirmation_token
-  before_save :flip_flags
+  before_save :flip_flags, unless: :new_record?
   before_save :ensure_attached_account_has_no_password
   before_validation :clear_dupl_email_if_attached
 

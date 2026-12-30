@@ -7,6 +7,18 @@ an entire investigation's blow-by-blow here once the fix lands, and don't leave 
 sitting around as history. General i18n extraction conventions/gotchas (not bugs) live in
 `docs/I18n-Extraction-Gotchas.md` instead of here.
 
+## Token-auth-only accounts could stay in "first connection" nav mode indefinitely
+
+PR #230's `before_save :flip_flags, unless: :new_record?` fix means creation paths that never
+explicitly set `first_connection`/`has_verified_infos` (CSV import, TES import, family members,
+band members — none of them do) now persist the DB defaults (`true`/`false`) on creation instead
+of the previously-forced `false`/`true`. This normally self-heals on the account's first real
+session `sign_in` (Devise's trackable hook re-saves, re-running `flip_flags`), but an account that
+only ever authenticates via the token-based API (`User` includes `:token_authenticatable`) would
+never hit that self-heal, leaving `first_connection: true` (mini-navbar/limited nav) indefinitely.
+Purely cosmetic (only consumer is nav styling in `application.html.erb`) — not fixed, no known
+real-world account actually hits this path today.
+
 ## `ActivitiesApplicationsController#create` lets the submitted comment's author be spoofed
 
 `Comment.new(user_id: params[:application][:user][:id], ...)` (around line 973) trusts that
@@ -69,26 +81,6 @@ version of this entry claimed (corrected per `/code-review high 227`'s finding).
 `DeviseMailer.confirmation_instructions` for consistency with the rest of the app's confirmation/
 reset-password mail, but it's not a live crash unless that Parameter is unset. Not fixed here — out
 of scope for the `has_mdp` coercion fix that surfaced it; see `app/controllers/registrations_controller.rb`.
-
-## `User#flip_flags` unconditionally undoes the admin/parent-created-user flow's own flag assignment
-
-`RegistrationsController#create` sets `resource.first_connection = has_mdp` and
-`resource.has_verified_infos = !has_mdp` before saving (intent: an admin/parent-created account
-needs the real user to set a password on first login). `User` has an **unconditional**
-`before_save :flip_flags` (`app/models/user.rb:84`, no `if:`/`unless:` guard) that always sets
-`first_connection = false, has_verified_infos = true` on every save that actually happens,
-regardless of intent — real for the admin/parent branch (`has_mdp: true` meant `true, false`,
-forced to the opposite `false, true`); for the normal-signup branch (`has_mdp: false` already
-meant `false, true`, the same pair `flip_flags` forces anyway, so that path's persisted result
-matches its own intent by coincidence, not because the assignment survived — Devise's `super` also
-discards the resource object via `build_resource` first, but the fresh object hits the same
-unconditional callback regardless). The `if !validate_user_fields` branch never saves at all, so
-`flip_flags` doesn't apply there either. Reproduced via `rails
-runner`: saving a User with `first_connection: true, has_verified_infos: false` persists as
-`false, true` regardless. The "password required on first login" mechanism this flag pair is named
-for may never have worked for any admin/parent-created user. Pre-existing, unrelated to this
-session's `has_mdp` work. Not fixed here — needs its own look at why `flip_flags` is unconditional
-before guessing at a fix.
 
 ## Frontend dependencies: major-version bumps still pending
 
