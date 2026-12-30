@@ -7,6 +7,18 @@ an entire investigation's blow-by-blow here once the fix lands, and don't leave 
 sitting around as history. General i18n extraction conventions/gotchas (not bugs) live in
 `docs/I18n-Extraction-Gotchas.md` instead of here.
 
+## Token-auth-only accounts could stay in "first connection" nav mode indefinitely
+
+PR #230's `before_save :flip_flags, unless: :new_record?` fix means creation paths that never
+explicitly set `first_connection`/`has_verified_infos` (CSV import, TES import, family members,
+band members — none of them do) now persist the DB defaults (`true`/`false`) on creation instead
+of the previously-forced `false`/`true`. This normally self-heals on the account's first real
+session `sign_in` (Devise's trackable hook re-saves, re-running `flip_flags`), but an account that
+only ever authenticates via the token-based API (`User` includes `:token_authenticatable`) would
+never hit that self-heal, leaving `first_connection: true` (mini-navbar/limited nav) indefinitely.
+Purely cosmetic (only consumer is nav styling in `application.html.erb`) — not fixed, no known
+real-world account actually hits this path today.
+
 ## `ActivitiesApplicationsController#create` lets the submitted comment's author be spoofed
 
 `Comment.new(user_id: params[:application][:user][:id], ...)` (around line 973) trusts that
