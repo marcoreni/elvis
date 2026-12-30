@@ -126,7 +126,7 @@ module FamilyMemberUsers
 
       if fmu.save! && send_confirmation && member[:id].nil? && fmu.email != user.email
         begin
-          Devise::Mailer.confirmation_instructions(fmu, fmu.confirmation_token).deliver_now
+          DeviseMailer.confirmation_instructions(fmu, fmu.confirmation_token).deliver_now
         rescue StandardError => e
           Rails.logger.error "Error while sending confirmation email to #{fmu.email} : #{e.message}"
         end
