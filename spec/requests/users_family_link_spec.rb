@@ -313,6 +313,24 @@ RSpec.describe "Users family links", type: :request do
       expect(response).to have_http_status(:forbidden)
     end
 
+    # Bug: an empty-string member[:id] passed validate_member_ids!'s blank-guard (`"".blank?` is
+    # true, same as nil -- correctly treated as "no id provided"), but the main loop in
+    # add_family_member_with_confirmation used `if member[:id]`, where "" is truthy, so it called
+    # User.find("") and raised ActiveRecord::RecordNotFound uncaught instead of creating a new
+    # member the way a real nil id does.
+    it "treats an empty-string nested family[].id like a missing id instead of crashing" do
+      expect do
+        put "/users/#{attacker.id}/update_family",
+            params: add_family_member_payload(
+              user: attacker, attach_to_user: false,
+              member_overrides: { id: "" }
+            ),
+            as: :json
+      end.to change(FamilyMemberUser.unscoped, :count).by(1)
+
+      expect(response).to have_http_status(:created)
+    end
+
     # Bug: validate_member_ids! only accepted Integer/String ids, rejecting a Float (which is what
     # a JSON number with a decimal point, e.g. 5.0, parses to in Ruby) even when it represents a
     # real, already-linked family member.

@@ -94,7 +94,7 @@ module FamilyMemberUsers
 
     # is_created = false
     family&.each do |member|
-      fmu = if member[:id]
+      fmu = if member[:id].present?
               User.find(member[:id])
             else
               # on ne change pas le lien d'attachement ici...
