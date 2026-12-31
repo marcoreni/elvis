@@ -58,6 +58,21 @@ class Ability
     can :create, ActivityApplication, user_id: 0
     can :read, Planning, user: user
 
+    can :manage, Comment, user_id: user.id
+
+    can :manage, PaymentSchedule, payable_id: family_ids
+    can :manage, PaymentSchedule, payable_id: attached_account_ids
+
+    # TimeInterval has no owner column of its own; this app only ever attaches a
+    # comment to one either through a teacher's own availability (reachable via its
+    # plannings) or a family member's time-preference during an activity application
+    # (reachable via desired_time_interval). Mirrors the access already granted above
+    # to Planning/ActivityApplication rather than introducing a new ownership model.
+    can :manage, TimeInterval do |time_interval|
+      time_interval.plannings.any? { |planning| can?(:read, planning) } ||
+        family_ids.include?(time_interval.desired_time_interval&.activity_application&.user_id)
+    end
+
     return unless user.is_teacher && Parameter.get_value("activity_applications.authorize_teachers", default: false)
 
     Abilities::ActivityApplicationAbilities.teacher_can_edit_assigned_for_current_season(self, user)
