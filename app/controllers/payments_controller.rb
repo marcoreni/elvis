@@ -32,6 +32,8 @@ class PaymentsController < ApplicationController
 
     user = User.find(params[:id])
 
+    authorize! :manage, user
+
     payers_by_season = generate_activities_data_for_action(user)
 
     include_payer_json = {
