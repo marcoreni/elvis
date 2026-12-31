@@ -61,27 +61,6 @@ have most of their bodies already commented out, so the payoff is small until so
 tests back in. No CI runs either test suite today (`.github/workflows/` is release-only), which is why
 this drifted unnoticed.
 
-## Admin/parent-created-user signup crashes sending the confirmation email (blank SMTP "From")
-
-`RegistrationsController#create`'s admin/parent-created-user branch (`has_mdp` truthy, found while
-testing the `has_mdp` boolean-coercion fix) calls `Devise::Mailer.confirmation_instructions(...)
-.deliver_now` directly — the gem's base mailer class, not the app's `DeviseMailer` subclass
-(`app/mailers/devise_mailer.rb`), which sets `mail.from ||=
-Parameter.get_value("app.application_mailer.default_from")`. `Devise::Mailer` inherits straight
-from `ActionMailer::Base` with no `from` set in its own code — **but** `config/initializers/
-40-dynamic-smtp-config.rb` registers a global `Mail` interceptor
-(`ActionMailer::Base.register_interceptor(EmailConfigInterceptor)`, which is process-wide via
-`Mail.register_interceptor`, not scoped to one mailer class) whose `delivering_email` hook runs
-before actual delivery for *every* mailer and sets `message.from = Parameter.get_value(
-"app.application_mailer.default_from") if message.from.nil?` — the same fallback `DeviseMailer`
-uses, applied regardless of mailer class. So this branch raises `ArgumentError: SMTP From address
-may not be blank` only if that `Parameter` is itself blank in the current environment (a config
-state, not a guaranteed code bug) — **not** "every time, in every environment" as an earlier
-version of this entry claimed (corrected per `/code-review high 227`'s finding). Still worth using
-`DeviseMailer.confirmation_instructions` for consistency with the rest of the app's confirmation/
-reset-password mail, but it's not a live crash unless that Parameter is unset. Not fixed here — out
-of scope for the `has_mdp` coercion fix that surfaced it; see `app/controllers/registrations_controller.rb`.
-
 ## Frontend dependencies: major-version bumps still pending
 
 Surveyed 2026-08-27, updated after `feat/bump-shakapacker` (2026-09-05) cleared most of the list:
