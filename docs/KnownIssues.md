@@ -7,6 +7,13 @@ an entire investigation's blow-by-blow here once the fix lands, and don't leave 
 sitting around as history. General i18n extraction conventions/gotchas (not bugs) live in
 `docs/I18n-Extraction-Gotchas.md` instead of here.
 
+## `CommentsController`'s allowlist doesn't recognize plugin-contributed commentable types
+
+`ALLOWED_COMMENTABLE_TYPES` (PR #233) hardcodes the three core models with a `commentable`
+association instead of introspecting for one — a plugin that adds a model with `as: :commentable`
+would get a hard 403 on every comment, even with full `:manage` rights on that record. No such
+plugin exists today. Low severity, not fixed.
+
 ## Teacher-assigned-application ability ignores its own season guard
 
 `Abilities::ActivityApplicationAbilities.teacher_can_edit_assigned_for_current_season`
