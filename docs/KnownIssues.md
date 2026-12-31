@@ -7,13 +7,34 @@ an entire investigation's blow-by-blow here once the fix lands, and don't leave 
 sitting around as history. General i18n extraction conventions/gotchas (not bugs) live in
 `docs/I18n-Extraction-Gotchas.md` instead of here.
 
-## `CommentsController#create` lets the comment's author be spoofed too
+## `CommentsController`'s allowlist doesn't recognize plugin-contributed commentable types
 
-Same root cause as the fixed `ActivitiesApplicationsController#create` comment-spoofing bug (PR
-#232), different endpoint: `create_or_update_params` (`app/controllers/comments_controller.rb:43`)
-permits `:user_id` directly from client params with no override to `current_user.id` and no
-`authorize!` check. Found while verifying PR #232's sibling-bug note. Not fixed — out of scope for
-that PR, which only covered the named controller.
+`ALLOWED_COMMENTABLE_TYPES` (PR #233) hardcodes the three core models with a `commentable`
+association instead of introspecting for one — a plugin that adds a model with `as: :commentable`
+would get a hard 403 on every comment, even with full `:manage` rights on that record. No such
+plugin exists today. Low severity, not fixed.
+
+## Teacher-assigned-application ability ignores its own season guard
+
+`Abilities::ActivityApplicationAbilities.teacher_can_edit_assigned_for_current_season`
+(`app/models/abilities/activity_application_abilities.rb:17`) has a standalone
+`false if activity_application.season_id != Season.current_apps_season.id` statement with no
+`else` — its value is discarded, so the block's actual return is always just
+`activity_application_concern_any_activity_ref?(...)`, regardless of season. Despite the method's
+own doc comment ("only for the current opened season"), an assigned teacher can read/edit/comment
+on an `ActivityApplication` from ANY season, not just the current one. Found while fixing PR #233's
+teacher-comment regression; pre-existing, unrelated to that PR, not fixed here.
+
+## `PaymentsController#show` has no authorization check at all
+
+Found while auditing real `CommentsController` usage for the comment-author-spoofing fix (the fixed
+controller's `PaymentSchedule` comments are only reachable through this action, rendering
+`PaymentsManagement`). `#show` (`app/controllers/payments_controller.rb:28`) does `User.find(params[:id])`
+and renders that user's full payment/schedule history with zero `authorize!` call — unlike `#index`,
+which does have one (`authorize! :manage, @current_user.is_admin`). Any logged-in user can view any
+other user's payment schedules, due payments, and comments by guessing/knowing their id. Separate bug
+from (and predates) the comment-authorization fixes; not fixed here since it's a different controller
+and out of this PR's scope.
 
 ## Token-auth-only accounts could stay in "first connection" nav mode indefinitely
 
