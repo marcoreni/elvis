@@ -976,9 +976,11 @@ class ActivitiesApplicationsController < ApplicationController
           @activity_application.add_activities([act], additional_students, @user.family)
 
           # Ajout des commentaires à l'inscription
+          # Always attribute to the authenticated submitter, never to the client-echoed
+          # params[:application][:user][:id] (same root cause as the @user-resolution fix in PR #229).
           unless params[:application][:comment].blank?
             content = params[:application][:comment].strip
-            @activity_application.comments << Comment.new(user_id: params[:application][:user][:id], content: content)
+            @activity_application.comments << Comment.new(user_id: current_user.id, content: content)
           end
 
           # If the user come from the pre_application, we need to flag the pre_application_activity as done

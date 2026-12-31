@@ -19,14 +19,6 @@ never hit that self-heal, leaving `first_connection: true` (mini-navbar/limited 
 Purely cosmetic (only consumer is nav styling in `application.html.erb`) — not fixed, no known
 real-world account actually hits this path today.
 
-## `ActivitiesApplicationsController#create` lets the submitted comment's author be spoofed
-
-`Comment.new(user_id: params[:application][:user][:id], ...)` (around line 973) trusts that
-client-supplied id unconditionally, regardless of `personSelection`, to attribute the comment —
-so a request can attach a comment authored as an arbitrary user id. Found alongside (but separate
-from) the fixed `@user`-resolution account-takeover bug in the same method (PR #229) — lower
-severity (comment attribution, not data takeover), left unfixed, not part of that PR's scope.
-
 ## `has_mdp: true` authorization requires only *some* login, not a specific role
 
 `RegistrationsController#create`'s `current_user.nil?` guard (PR #229) narrows the anonymous
