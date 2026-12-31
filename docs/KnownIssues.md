@@ -7,6 +7,17 @@ an entire investigation's blow-by-blow here once the fix lands, and don't leave 
 sitting around as history. General i18n extraction conventions/gotchas (not bugs) live in
 `docs/I18n-Extraction-Gotchas.md` instead of here.
 
+## Teacher-assigned-application ability ignores its own season guard
+
+`Abilities::ActivityApplicationAbilities.teacher_can_edit_assigned_for_current_season`
+(`app/models/abilities/activity_application_abilities.rb:17`) has a standalone
+`false if activity_application.season_id != Season.current_apps_season.id` statement with no
+`else` — its value is discarded, so the block's actual return is always just
+`activity_application_concern_any_activity_ref?(...)`, regardless of season. Despite the method's
+own doc comment ("only for the current opened season"), an assigned teacher can read/edit/comment
+on an `ActivityApplication` from ANY season, not just the current one. Found while fixing PR #233's
+teacher-comment regression; pre-existing, unrelated to that PR, not fixed here.
+
 ## `PaymentsController#show` has no authorization check at all
 
 Found while auditing real `CommentsController` usage for the comment-author-spoofing fix (the fixed
