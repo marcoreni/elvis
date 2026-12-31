@@ -7,6 +7,14 @@ an entire investigation's blow-by-blow here once the fix lands, and don't leave 
 sitting around as history. General i18n extraction conventions/gotchas (not bugs) live in
 `docs/I18n-Extraction-Gotchas.md` instead of here.
 
+## `CommentsController#create` lets the comment's author be spoofed too
+
+Same root cause as the fixed `ActivitiesApplicationsController#create` comment-spoofing bug (PR
+#232), different endpoint: `create_or_update_params` (`app/controllers/comments_controller.rb:43`)
+permits `:user_id` directly from client params with no override to `current_user.id` and no
+`authorize!` check. Found while verifying PR #232's sibling-bug note. Not fixed — out of scope for
+that PR, which only covered the named controller.
+
 ## Token-auth-only accounts could stay in "first connection" nav mode indefinitely
 
 PR #230's `before_save :flip_flags, unless: :new_record?` fix means creation paths that never
@@ -18,14 +26,6 @@ only ever authenticates via the token-based API (`User` includes `:token_authent
 never hit that self-heal, leaving `first_connection: true` (mini-navbar/limited nav) indefinitely.
 Purely cosmetic (only consumer is nav styling in `application.html.erb`) — not fixed, no known
 real-world account actually hits this path today.
-
-## `ActivitiesApplicationsController#create` lets the submitted comment's author be spoofed
-
-`Comment.new(user_id: params[:application][:user][:id], ...)` (around line 973) trusts that
-client-supplied id unconditionally, regardless of `personSelection`, to attribute the comment —
-so a request can attach a comment authored as an arbitrary user id. Found alongside (but separate
-from) the fixed `@user`-resolution account-takeover bug in the same method (PR #229) — lower
-severity (comment attribution, not data takeover), left unfixed, not part of that PR's scope.
 
 ## `has_mdp: true` authorization requires only *some* login, not a specific role
 
