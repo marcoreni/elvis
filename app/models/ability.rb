@@ -70,6 +70,8 @@ class Ability
     # to Planning/ActivityApplication rather than introducing a new ownership model.
     can :manage, TimeInterval do |time_interval|
       time_interval.plannings.any? { |planning| can?(:read, planning) } ||
+        # desired_time_interval is a has_one with no uniqueness guarantee; fine today
+        # since nothing in app/ or frontend/ actually creates a DesiredTimeInterval yet.
         family_ids.include?(time_interval.desired_time_interval&.activity_application&.user_id)
     end
 

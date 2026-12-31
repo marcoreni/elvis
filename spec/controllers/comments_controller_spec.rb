@@ -180,6 +180,54 @@ RSpec.describe CommentsController, type: :controller do
       expect(response).to have_http_status(:forbidden)
       expect(Comment.count).to eq(0)
     end
+
+    # Regression: Abilities::ActivityApplicationAbilities.teacher_can_edit_assigned_for_current_season
+    # only grants [:read, :edit] on an assigned (not owned) ActivityApplication, never :manage. An
+    # earlier version of resolve_authorized_commentable! checked :manage unconditionally, so this
+    # teacher got a 403 on every comment despite being allowed to review the application itself.
+    context "with a teacher assigned to review an ActivityApplication they don't own" do
+      let(:assigned_activity_ref) do
+        FactoryBot.create(:activity_ref, activity_ref_kind: FactoryBot.create(:activity_ref_kind))
+      end
+      let(:season) do
+        Season.create!(
+          label: "current",
+          start: 1.month.from_now, end: 10.months.from_now,
+          opening_date_for_applications: 2.months.ago, opening_date_for_new_applications: 1.month.ago,
+          closing_date_for_applications: 6.months.from_now, is_current: true
+        )
+      end
+      let(:assigned_activity_application) do
+        application = ActivityApplication.create!(
+          user: other_user, activity_application_status: treatment_pending_status, season: season
+        )
+        application.add_activity(assigned_activity_ref.id)
+        application
+      end
+
+      before do
+        Rails.cache.delete("parameter_activity_applications.authorize_teachers")
+        Parameter.create!(label: "activity_applications.authorize_teachers", value: "true",
+                          value_type: "boolean")
+        TeachersActivityRef.create!(user: teacher, activity_ref: assigned_activity_ref)
+      end
+
+      after { Rails.cache.delete("parameter_activity_applications.authorize_teachers") }
+
+      it "allows the teacher to comment on the assigned application" do
+        sign_in teacher
+
+        post :create, params: {
+          comment: {
+            commentable_type: "ActivityApplication", commentable_id: assigned_activity_application.id,
+            content: "reviewing this"
+          }
+        }, as: :json
+
+        expect(response).to have_http_status(:ok)
+        expect(Comment.count).to eq(1)
+      end
+    end
   end
 
   describe "#update" do
@@ -222,6 +270,56 @@ RSpec.describe CommentsController, type: :controller do
 
       expect(response).to have_http_status(:forbidden)
       expect(comment.reload.content).to eq("original")
+    end
+
+    # Same regression as the #create case above, but updating a comment the teacher
+    # authored on the assigned (not owned) application.
+    context "with a teacher assigned to review an ActivityApplication they don't own" do
+      let(:assigned_activity_ref) do
+        FactoryBot.create(:activity_ref, activity_ref_kind: FactoryBot.create(:activity_ref_kind))
+      end
+      let(:season) do
+        Season.create!(
+          label: "current",
+          start: 1.month.from_now, end: 10.months.from_now,
+          opening_date_for_applications: 2.months.ago, opening_date_for_new_applications: 1.month.ago,
+          closing_date_for_applications: 6.months.from_now, is_current: true
+        )
+      end
+      let(:assigned_activity_application) do
+        application = ActivityApplication.create!(
+          user: other_user, activity_application_status: treatment_pending_status, season: season
+        )
+        application.add_activity(assigned_activity_ref.id)
+        application
+      end
+      let!(:teacher_comment) do
+        Comment.create!(user: teacher, commentable: assigned_activity_application, content: "original")
+      end
+
+      before do
+        Rails.cache.delete("parameter_activity_applications.authorize_teachers")
+        Parameter.create!(label: "activity_applications.authorize_teachers", value: "true",
+                          value_type: "boolean")
+        TeachersActivityRef.create!(user: teacher, activity_ref: assigned_activity_ref)
+      end
+
+      after { Rails.cache.delete("parameter_activity_applications.authorize_teachers") }
+
+      it "allows the teacher to update their comment on the assigned application" do
+        sign_in teacher
+
+        patch :update, params: {
+          id: teacher_comment.id,
+          comment: {
+            commentable_type: "ActivityApplication", commentable_id: assigned_activity_application.id,
+            content: "edited"
+          }
+        }, as: :json
+
+        expect(response).to have_http_status(:ok)
+        expect(teacher_comment.reload.content).to eq("edited")
+      end
     end
   end
 
