@@ -145,7 +145,7 @@ class ActivitiesApplicationsController < ApplicationController
     tmp_activities_applications = activity_application
                                   .user
                                   .activity_applications
-                                  .where(season_id: Season.current_apps_season&.id)
+                                  .where(season_id: activity_application.season_id)
                                   .to_a
 
     unless current_user.is_admin

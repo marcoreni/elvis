@@ -7,18 +7,16 @@ an entire investigation's blow-by-blow here once the fix lands, and don't leave 
 sitting around as history. General i18n extraction conventions/gotchas (not bugs) live in
 `docs/I18n-Extraction-Gotchas.md` instead of here.
 
+## "Previous Enfance activity" is never found on the application page
+
+`Activity.jsx` searches `user.activity_applications` for an application of the previous season, but
+`ActivitiesApplicationsController#show` only loads one season. Pre-existing; not fixed.
+
 ## Column preferences dialog ignores the saved order
 
 `ListPreferences.mergePreferences` lists columns in default order, not the saved one, so pressing
 validate without changes can move columns (e.g. a newly added one shown last in the table). Found
 in the PR #236 review; low severity, not fixed.
-
-## Application page can omit a student's other applications
-
-`ActivitiesApplicationsController#show` loads sibling applications for
-`Season.current_apps_season` only, while `Summary.jsx` filters them by the opened application's
-season. Opening a current-season application after the deadline can show none. Found in the
-PR #236 review; not fixed.
 
 ## Teacher application list can show duplicates
 
