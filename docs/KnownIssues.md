@@ -25,17 +25,6 @@ own doc comment ("only for the current opened season"), an assigned teacher can 
 on an `ActivityApplication` from ANY season, not just the current one. Found while fixing PR #233's
 teacher-comment regression; pre-existing, unrelated to that PR, not fixed here.
 
-## `PaymentsController#show` has no authorization check at all
-
-Found while auditing real `CommentsController` usage for the comment-author-spoofing fix (the fixed
-controller's `PaymentSchedule` comments are only reachable through this action, rendering
-`PaymentsManagement`). `#show` (`app/controllers/payments_controller.rb:28`) does `User.find(params[:id])`
-and renders that user's full payment/schedule history with zero `authorize!` call — unlike `#index`,
-which does have one (`authorize! :manage, @current_user.is_admin`). Any logged-in user can view any
-other user's payment schedules, due payments, and comments by guessing/knowing their id. Separate bug
-from (and predates) the comment-authorization fixes; not fixed here since it's a different controller
-and out of this PR's scope.
-
 ## Token-auth-only accounts could stay in "first connection" nav mode indefinitely
 
 PR #230's `before_save :flip_flags, unless: :new_record?` fix means creation paths that never

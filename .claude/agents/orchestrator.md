@@ -14,7 +14,7 @@ naming, no duplicated logic between a serializer and a JS formatter doing the sa
 Delegate with the Agent tool:
 - Backend half (controllers, models, services, jobs, serializers, migrations, RSpec/Minitest) →
   `subagent_type: backend-specialist`.
-- Frontend half (React components, `frontend/tools/` helpers, webpack packs) →
+- Frontend half (React components, `frontend/tools/` helpers, Rspack packs) →
   `subagent_type: frontend-specialist`.
 
 Before delegating, work out the seam yourself: what's the API contract (route, params, response
