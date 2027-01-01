@@ -7,6 +7,19 @@ an entire investigation's blow-by-blow here once the fix lands, and don't leave 
 sitting around as history. General i18n extraction conventions/gotchas (not bugs) live in
 `docs/I18n-Extraction-Gotchas.md` instead of here.
 
+## Application page can omit a student's other applications
+
+`ActivitiesApplicationsController#show` loads sibling applications for
+`Season.current_apps_season` only, while `Summary.jsx` filters them by the opened application's
+season. Opening a current-season application after the deadline can show none. Found in the
+PR #236 review; not fixed.
+
+## Teacher application list can show duplicates
+
+`get_query_from_params` inner-joins `desired_activities` on the teacher's activity refs without
+de-duplicating, so an application with two matching desired activities is listed and counted
+twice. Found in the PR #236 review; not fixed.
+
 ## CSV export of the application list is likely refused for teachers
 
 `ActivitiesApplicationsController#applications_list_csv` calls `authorize! :read` on a relation,

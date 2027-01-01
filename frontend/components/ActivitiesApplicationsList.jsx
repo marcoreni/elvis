@@ -80,6 +80,16 @@ class ActivitiesApplicationsList extends React.Component {
                 ? JSON.parse(localStorageFilter)
                 : defaultTableProps();
 
+        // The offered seasons change over time: drop a saved season filter
+        // that is no longer one of them, or the list stays silently empty.
+        if (props.seasons) {
+            filter.filtered = filter.filtered.filter(
+                (f) =>
+                    f.id !== "season_id" ||
+                    props.seasons.some((s) => String(s.id) === String(f.value))
+            );
+        }
+
         const localStoragePrefs = localStorage.getItem(PREFERENCES_STORAGE_KEY);
         const listPreferences =
             localStoragePrefs && JSON.parse(localStoragePrefs);
@@ -1075,17 +1085,21 @@ class ActivitiesApplicationsList extends React.Component {
         if (this.state.listPreferences) {
             filteredColumns = [
                 columns[0],
-                // Only take enabled columns, and order them according to prefs order
-                ..._(columns)
-                    .filter((c) =>
+                // Hide disabled columns and order the rest by prefs. Columns
+                // added after the prefs were saved are shown last.
+                ..._(columns.slice(1))
+                    .reject((c) =>
                         _.find(this.state.listPreferences, {
                             id: c.id,
-                            disabled: false,
+                            disabled: true,
                         })
                     )
-                    .sortBy((c) =>
-                        _.findIndex(this.state.listPreferences, { id: c.id })
-                    )
+                    .sortBy((c) => {
+                        const index = _.findIndex(this.state.listPreferences, {
+                            id: c.id,
+                        });
+                        return index === -1 ? Infinity : index;
+                    })
                     .value(),
             ];
         }
