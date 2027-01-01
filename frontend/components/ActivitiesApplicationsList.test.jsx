@@ -1058,3 +1058,87 @@ describe("ActivitiesApplicationsList — admin import/export Oval spinner (regre
         );
     });
 });
+
+describe("ActivitiesApplicationsList season column", () => {
+    it("is shown to non-admins, so rows from two seasons can be told apart", async () => {
+        mockFetchApplications([]);
+        render(
+            <ActivitiesApplicationsList
+                currentUserIsAdmin={false}
+                seasons={[{ id: 1, label: "2026-2027" }]}
+                statuses={[]}
+                activities={[]}
+                admins={[]}
+                evaluationLevelRefs={[]}
+            />
+        );
+
+        await waitFor(() => expect(lastGridProps).not.toBeNull());
+
+        expect(
+            lastGridProps.columns.filter(Boolean).map((c) => c.id)
+        ).toContain("season_id");
+    });
+});
+
+describe("ActivitiesApplicationsList saved state from before a change", () => {
+    afterEach(() => localStorage.clear());
+
+    function renderForTeacher() {
+        lastGridProps = null;
+        mockFetchApplications([]);
+        render(
+            <ActivitiesApplicationsList
+                currentUserIsAdmin={false}
+                seasons={[{ id: 2, label: "2026-2027" }]}
+                statuses={[]}
+                activities={[]}
+                admins={[]}
+                evaluationLevelRefs={[]}
+            />
+        );
+        return waitFor(() => expect(lastGridProps).not.toBeNull());
+    }
+
+    it("shows columns missing from the saved preferences, hides disabled ones", async () => {
+        localStorage.setItem(
+            "activities_applications_list_preferences",
+            JSON.stringify([{ id: "referent_id", disabled: true }])
+        );
+
+        await renderForTeacher();
+
+        const ids = lastGridProps.columns.map((c) => c.id);
+        expect(ids).toContain("season_id");
+        expect(ids).not.toContain("referent_id");
+        expect(new Set(ids).size).toBe(ids.length);
+    });
+
+    it("drops a saved season filter that is no longer offered", async () => {
+        localStorage.setItem(
+            "activities_application_list_filters",
+            JSON.stringify({
+                page: 0,
+                pageSize: 16,
+                sorted: [],
+                filtered: [{ id: "season_id", value: "1" }],
+                resized: [],
+                expanded: {},
+            })
+        );
+
+        await renderForTeacher();
+
+        await waitFor(() =>
+            expect(
+                global.fetch.mock.calls.some(([u]) =>
+                    String(u).includes("/inscriptions/list")
+                )
+            ).toBe(true)
+        );
+        const [, options] = global.fetch.mock.calls.find(([u]) =>
+            String(u).includes("/inscriptions/list")
+        );
+        expect(JSON.parse(options.body).filtered).toEqual([]);
+    });
+});

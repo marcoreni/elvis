@@ -60,6 +60,8 @@ class ActivitiesApplicationsController < ApplicationController
                                                          .joins(:activity_application_status)
                                                          .merge(completed_statuses)
                                                          .count
+    else
+      @seasons = Season.where(id: Abilities::ActivityApplicationAbilities.teacher_season_ids).order(:start)
     end
 
     # activity_refs = ActivityRef.all.reject { |ar| ar.activity_type == "child" || ar.activity_type == "cham" }
@@ -1789,7 +1791,7 @@ class ActivitiesApplicationsController < ApplicationController
 
       user_activity_ref_ids = current_user.activity_refs.pluck(:id)
 
-      query = query.where(season_id: Season.current_apps_season.id)
+      query = query.where(season_id: Abilities::ActivityApplicationAbilities.teacher_season_ids)
       query = query.joins(:desired_activities)
                    .where(desired_activities: { activity_ref_id: user_activity_ref_ids })
 
@@ -1844,7 +1846,7 @@ class ActivitiesApplicationsController < ApplicationController
     activity_applications = paginated.to_a
 
     activity_applications.each do |app|
-      raise Cancan::AccessDenied unless can? :read, app
+      raise CanCan::AccessDenied unless can? :read, app
     end
 
     applications = activity_applications.as_json(

@@ -7,23 +7,39 @@ an entire investigation's blow-by-blow here once the fix lands, and don't leave 
 sitting around as history. General i18n extraction conventions/gotchas (not bugs) live in
 `docs/I18n-Extraction-Gotchas.md` instead of here.
 
+## Column preferences dialog ignores the saved order
+
+`ListPreferences.mergePreferences` lists columns in default order, not the saved one, so pressing
+validate without changes can move columns (e.g. a newly added one shown last in the table). Found
+in the PR #236 review; low severity, not fixed.
+
+## Application page can omit a student's other applications
+
+`ActivitiesApplicationsController#show` loads sibling applications for
+`Season.current_apps_season` only, while `Summary.jsx` filters them by the opened application's
+season. Opening a current-season application after the deadline can show none. Found in the
+PR #236 review; not fixed.
+
+## Teacher application list can show duplicates
+
+`get_query_from_params` inner-joins `desired_activities` on the teacher's activity refs without
+de-duplicating, so an application with two matching desired activities is listed and counted
+twice. Found in the PR #236 review; not fixed.
+
+## CSV export of the application list is likely refused for teachers
+
+`ActivitiesApplicationsController#applications_list_csv` calls `authorize! :read` on a relation,
+which the teacher rule (declared on the `ActivityApplication` class with a block) should not
+satisfy, so an authorized teacher requesting `/inscriptions/list.csv` would get `AccessDenied`.
+`downloadExport` does not check `res.ok`, so the error body would be saved as the `.csv`.
+Found in the PR #236 review; not verified with a request spec, not fixed.
+
 ## `CommentsController`'s allowlist doesn't recognize plugin-contributed commentable types
 
 `ALLOWED_COMMENTABLE_TYPES` (PR #233) hardcodes the three core models with a `commentable`
 association instead of introspecting for one — a plugin that adds a model with `as: :commentable`
 would get a hard 403 on every comment, even with full `:manage` rights on that record. No such
 plugin exists today. Low severity, not fixed.
-
-## Teacher-assigned-application ability ignores its own season guard
-
-`Abilities::ActivityApplicationAbilities.teacher_can_edit_assigned_for_current_season`
-(`app/models/abilities/activity_application_abilities.rb:17`) has a standalone
-`false if activity_application.season_id != Season.current_apps_season.id` statement with no
-`else` — its value is discarded, so the block's actual return is always just
-`activity_application_concern_any_activity_ref?(...)`, regardless of season. Despite the method's
-own doc comment ("only for the current opened season"), an assigned teacher can read/edit/comment
-on an `ActivityApplication` from ANY season, not just the current one. Found while fixing PR #233's
-teacher-comment regression; pre-existing, unrelated to that PR, not fixed here.
 
 ## Token-auth-only accounts could stay in "first connection" nav mode indefinitely
 
