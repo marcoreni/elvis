@@ -7,6 +7,12 @@ an entire investigation's blow-by-blow here once the fix lands, and don't leave 
 sitting around as history. General i18n extraction conventions/gotchas (not bugs) live in
 `docs/I18n-Extraction-Gotchas.md` instead of here.
 
+## Column preferences dialog ignores the saved order
+
+`ListPreferences.mergePreferences` lists columns in default order, not the saved one, so pressing
+validate without changes can move columns (e.g. a newly added one shown last in the table). Found
+in the PR #236 review; low severity, not fixed.
+
 ## Application page can omit a student's other applications
 
 `ActivitiesApplicationsController#show` loads sibling applications for
@@ -25,6 +31,7 @@ twice. Found in the PR #236 review; not fixed.
 `ActivitiesApplicationsController#applications_list_csv` calls `authorize! :read` on a relation,
 which the teacher rule (declared on the `ActivityApplication` class with a block) should not
 satisfy, so an authorized teacher requesting `/inscriptions/list.csv` would get `AccessDenied`.
+`downloadExport` does not check `res.ok`, so the error body would be saved as the `.csv`.
 Found in the PR #236 review; not verified with a request spec, not fixed.
 
 ## `CommentsController`'s allowlist doesn't recognize plugin-contributed commentable types
