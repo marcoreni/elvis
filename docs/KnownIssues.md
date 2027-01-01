@@ -14,17 +14,6 @@ association instead of introspecting for one — a plugin that adds a model with
 would get a hard 403 on every comment, even with full `:manage` rights on that record. No such
 plugin exists today. Low severity, not fixed.
 
-## Teacher-assigned-application ability ignores its own season guard
-
-`Abilities::ActivityApplicationAbilities.teacher_can_edit_assigned_for_current_season`
-(`app/models/abilities/activity_application_abilities.rb:17`) has a standalone
-`false if activity_application.season_id != Season.current_apps_season.id` statement with no
-`else` — its value is discarded, so the block's actual return is always just
-`activity_application_concern_any_activity_ref?(...)`, regardless of season. Despite the method's
-own doc comment ("only for the current opened season"), an assigned teacher can read/edit/comment
-on an `ActivityApplication` from ANY season, not just the current one. Found while fixing PR #233's
-teacher-comment regression; pre-existing, unrelated to that PR, not fixed here.
-
 ## Token-auth-only accounts could stay in "first connection" nav mode indefinitely
 
 PR #230's `before_save :flip_flags, unless: :new_record?` fix means creation paths that never
