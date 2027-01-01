@@ -1035,7 +1035,9 @@ class Activity extends React.Component {
                 )
                 .map((app) => app.desired_activities)
                 .flatten()
-                .find((des) => des.activity_ref.kind === "Enfance")
+                .find(
+                    (des) => des.activity && des.activity_ref.kind === "Enfance"
+                )
                 .value();
 
             if (previousDesired) {
@@ -1072,7 +1074,8 @@ class Activity extends React.Component {
                                         t("summaryActivity.slotNotFound")
                                     )}
                                     ,{" "}
-                                    {`${applicationActivity.teacher.first_name} ${applicationActivity.teacher.last_name}`}{" "}
+                                    {applicationActivity.teacher &&
+                                        `${applicationActivity.teacher.first_name} ${applicationActivity.teacher.last_name}`}{" "}
                                 </b>
                             </p>
                         </div>

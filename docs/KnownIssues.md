@@ -7,6 +7,12 @@ an entire investigation's blow-by-blow here once the fix lands, and don't leave 
 sitting around as history. General i18n extraction conventions/gotchas (not bugs) live in
 `docs/I18n-Extraction-Gotchas.md` instead of here.
 
+## Students and parents see no other applications on their own application page
+
+`ActivitiesApplicationsController#show` filters sibling applications by `current_user.activity_refs`
+for every non-admin (and applies the teacher season limit), which is empty for non-teachers.
+Pre-existing; found in the PR #237 review, not fixed.
+
 ## Application page preloads applications it does not use
 
 `ActivitiesApplicationsController#show` preloads all of the user's `activity_applications`, then

@@ -791,3 +791,32 @@ describe("Activity — summaryActivity.* i18n layer", () => {
         expect(en("summaryActivity.select")).toBe("Select");
     });
 });
+
+describe("Activity — previous Enfance activity", () => {
+    const desired = (activity) => ({
+        activity,
+        activity_ref: { kind: "Enfance" },
+    });
+
+    it("skips unassigned ones and renders an activity without a main teacher", () => {
+        const props = baseProps();
+        props.activityRef = { id: 7, kind: "Enfance", label: "Éveil" };
+        props.application.season = { start: "2026-09-01" };
+        props.application.user.activity_applications = [
+            {
+                season: { end: "2026-06-30" },
+                desired_activities: [
+                    desired(null),
+                    desired({
+                        activity_ref: { label: "Éveil musical" },
+                        time_interval: null,
+                    }),
+                ],
+            },
+        ];
+
+        render(<Activity {...props} />);
+
+        expect(screen.getByText(/Éveil musical/)).toBeTruthy();
+    });
+});
