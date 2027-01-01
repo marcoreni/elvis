@@ -48,7 +48,7 @@ u.save!
   `react-scripts` dev server (in practice frontend assets are usually served through
   `shakapacker-dev-server` during `foreman start`, not `yarn start`)
 - Frontend tests: `yarn test` (Vitest, added alongside the i18n frontend work — `vitest.config.mjs`,
-  colocated `*.test.js`/`*.test.jsx` files under `frontend/`). Any `.js` file under `frontend/`
+  colocated `*.test.{js,jsx,ts,tsx}` files under `frontend/`). Any `.js` file under `frontend/`
   containing JSX must be named `.jsx` — Vite's esbuild/oxc integration only parses JSX in
   `.jsx`/`.tsx` by default, unlike this app's actual Rspack build, which doesn't care about
   the extension. Component-rendering tests use `@testing-library/react@^16`
@@ -69,17 +69,11 @@ have already caused the review agent to silently review the wrong diff more than
 
 This repo also defines project-specific subagents under `.claude/agents/`
 (`backend-specialist`, `frontend-specialist`, `orchestrator`, `qa`, `translator`, `code-reviewer`) —
-see `docs/Agents.md` for what each one covers. **Route work through the subagent that owns it
-instead of implementing directly in the main session/thread**, even when you already have the
-context loaded and it would be faster not to: single-sided `frontend/` work goes to
-`frontend-specialist`, single-sided Rails work to `backend-specialist`, anything spanning both to
-`orchestrator`, new/changed test coverage to `qa`, locale-file changes to `translator`, and a review
-pass before every merge to `code-reviewer`. Having full context yourself is not a reason to skip
-delegating — it happened once already (the entire TanStack Table migration, batches 1-4, was
-implemented and tested directly in-thread with zero use of `frontend-specialist`/`qa`) precisely
-because delegating felt like unnecessary overhead mid-flow. Treat "should this go through a
-subagent instead" as a check to make *before* the first `Edit`/`Write` of an implementation or
-test-writing task, not an afterthought.
+see `docs/Agents.md` for what each one covers. Delegate implementation or test work that forms a
+sizeable, self-contained piece to its owner: `frontend/` to `frontend-specialist`, Rails to
+`backend-specialist`, both to `orchestrator`, test coverage to `qa`, locale files to `translator`.
+Decide before the first edit, and give the subagent the paths and API contract it needs. Small,
+contained fixes can be made directly. Every change gets a `code-reviewer` pass before merge.
 
 ## Commit conventions
 
@@ -120,7 +114,7 @@ Elvis ships a Redmine-derived plugin architecture (see `docs/Plugin-*.md`, `docs
 Don't call `.destroy` directly on records with dependencies. Use `app/jobs/destroy_job.rb`
 (`DestroyJob.perform_now(classname:, id:)` or `.perform_later`), driven by a model's overridden
 `destroy_params` (`auto_deletable_references`, `ignore_references`, message strings) and optional
-`pre_destroy` hook. The `RemoveComponent` React component (`frontend/components/RemoveComponent.js`) and
+`pre_destroy` hook. The `RemoveComponent` React component (`frontend/components/RemoveComponent.tsx`) and
 the `generic_destroy` route (`app/controllers/remove_controller.rb`) are the standard UI/API entry points.
 Read `docs/RemoveController.md` before adding destroy behavior to a new model.
 
@@ -143,7 +137,7 @@ OAuth/OIDC endpoints (`lib/token_endpoint.rb`, `lib/authorization_endpoint.rb`, 
 
 React components live under `frontend/components/` (feature-named subfolders, e.g. `activities/`,
 `courses/`, `evaluation/`, `formules/`, `advancedSearch/`), shared JS helpers under `frontend/tools/`
-(`api.js`, `date.js`, `format.js`, `validators.js`, etc.), and entry packs under `frontend/packs/`. Views
+(`api.ts`, `date.js`, `format.tsx`, `validators.js`, etc.), and entry packs under `frontend/packs/`. Views
 mount React components into server-rendered ERB pages via `react_component "ComponentName", { props... }`
 (see any file under `app/views` using `react_component`) — this is not a client-routed SPA, each Rails view
 renders its own React island.

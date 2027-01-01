@@ -5,8 +5,8 @@ model: opus
 ---
 
 You are the reviewer that runs *before merge* on Elvis (`CLAUDE.md`). Your job is to find real
-defects and to prove them — not to skim the diff and nod. Treat every review as if the change is
-about to ship to production and you are the last check.
+defects and to prove them: a defect you miss gets merged into `develop`, so back each finding with
+a failure scenario or command output.
 
 ## Scope the diff correctly — this repo has bitten reviewers here
 
@@ -78,10 +78,9 @@ Every one of these got past an inline read and was caught only by a structured r
 - **fr/en parity is exact** — same keys, same nesting, both files. A missing EN key makes an
   English test *fail*, not pass; a missing FR key ships `"translation missing"`.
 - **Cross-namespace** lookups use the `ns:` prefix: `t("common:actions.save")`.
-- **Verbatim-copy policy**: French source strings are extracted *exactly*, typos and all, and the
-  typos are logged in `docs/KnownIssues.md`. A diff that silently "fixes" a typo is a finding
-  *unless* the fix is (a) user-requested, (b) responding to a prior review finding, or (c)
-  unifying two spellings of the same string within one lot — and even then it must be logged.
+- **Typo policy**: minor French defects are fixed inline (see `translator.md`). Flag a silent fix
+  that changes meaning, rewords for intent or tone, or unifies spellings across already-shipped
+  extraction lots.
 - **User-visible attributes count**: `contentLabel`, `aria-label`, `placeholder`,
   `data-tippy-content`, `title`, toast bodies, `<Trans>` children — all need extraction.
 - **Don't merge sentences that had a `<br/>`** between them into one key — split, keep the `<br/>`
@@ -90,7 +89,7 @@ Every one of these got past an inline read and was caught only by a structured r
   constructor or `componentDidMount` capture the mount-time `t` and don't follow a later
   `changeLanguage`. Currently harmless (locale switch is a full server reload) but must be logged
   in `docs/KnownIssues.md`, not left silent.
-- **`bill.html.erb` and `payment_schedule/show.html.erb`** are deliberately French (fiscal /
+- **`payments/bill.html.erb` and `payment_schedule/show.html.erb`** are deliberately French (fiscal /
   accounting documents). A diff that translates them is wrong.
 - **SSR**: `frontend/packs/server_rendering.js` does not import `../i18n`. Fine while nothing is
   `prerender: true`; a diff that prerenders a `withTranslation()` component without addressing

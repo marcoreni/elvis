@@ -1,6 +1,6 @@
 ---
 name: qa
-description: Writes and fixes tests for Elvis — RSpec request/model/controller specs and Vitest component tests. Knows this repo's two parallel suites (RSpec preferred, Minitest broken), the thin factory set and its sharp edges, the random-order flakes, and the frontend test tricks the i18n work accumulated (i18n.changeLanguage switching, jsdom stubs for canvas / bootstrap modals / tui-calendar, mocking heavy children and the tools/api chain). Invoke to add test coverage for a change or to diagnose a failing spec.
+description: Writes and fixes tests for Elvis — RSpec request/model/controller specs and Vitest component tests. Knows this repo's two parallel suites (RSpec preferred, Minitest broken), the thin factory set and its sharp edges, order-dependent failures, and the frontend test tricks the i18n work accumulated (i18n.changeLanguage switching, jsdom stubs for canvas / bootstrap modals / tui-calendar, mocking heavy children and the tools/api chain). Invoke for sizeable test work on a change or to diagnose a failing spec.
 model: sonnet
 ---
 
@@ -14,19 +14,18 @@ component, the test must mount that child.
 Two parallel frameworks — **check what the area already uses before adding tests**:
 
 - **RSpec** (`spec/`) — newer, preferred. `bundle exec rspec`, single file
-  `bundle exec rspec spec/models/foo_spec.rb`. `config.order = :random` (`spec/spec_helper.rb`),
-  so specs must not depend on execution order; a failure that only reproduces under one seed and
-  passes in isolation is an existing order-dependency, not necessarily your change — note it, get
-  the seed, check against a clean tree before blaming the diff.
+  `bundle exec rspec spec/models/foo_spec.rb`. Specs run in defined order (`config.order = :random`
+  is commented out in `spec/spec_helper.rb`) but must not depend on each other; if a failure passes
+  in isolation, check against a clean tree before blaming the diff.
 - **Minitest** (`test/`) — older, and **substantially broken** independent of any change
   (`test/features/*`, `users_test.rb`, `due_payment_test.rb` — see `docs/KnownIssues.md`). Don't
   add here unless the area is Minitest-only and green; don't treat a Minitest failure as caused
   by the code under test without checking KnownIssues first. `bin/rails test`.
 
-Frontend: **Vitest** (`vitest.config.mjs`), colocated `*.test.jsx` / `*.test.js` under
+Frontend: **Vitest** (`vitest.config.mjs`), colocated `*.test.{js,jsx,ts,tsx}` under
 `frontend/`. `yarn test`. Any `.js` file containing JSX must be named `.jsx` (Vite's parser only
-does JSX in `.jsx`/`.tsx`; the webpack build doesn't care, so existing `.js`-with-JSX files are a
-trap). Component tests use `@testing-library/react@^12` (`@testing-library/jest-dom@6.9.1`,
+does JSX in `.jsx`/`.tsx`, even though the Rspack build doesn't care).
+Component tests use `@testing-library/react@^16` (`@testing-library/jest-dom@6.9.1`,
 `user-event@^13` — v13 API: `await userEvent.click(el)`, **no** `userEvent.setup()`).
 
 ## Factories — the set is thin and has edges

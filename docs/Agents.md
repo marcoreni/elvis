@@ -24,30 +24,29 @@ translation discipline built up over the i18n chantier is captured somewhere reu
   reading only, and ranks findings correctness-bugs-first with concrete failure scenarios. Carries
   the i18n-extraction pitfall checklist (missing `const { t } = this.props` per method, an
   unwrapped `withTranslation` export, `{{count}}` vs `{{n}}`, incomplete `t`-threading into
-  module-level helpers, fr/en parity, the verbatim-copy policy) and the backend hot-path / open-
+  module-level helpers, fr/en parity, the typo policy) and the backend hot-path / open-
   redirect / `Parameter` cache concerns. Every one of those i18n items shipped past an inline read
   and was caught only by a structured pass — hence a dedicated agent. Use before merging any PR.
 - **`translator`** — owns the translation layer: `config/locales/**.yml` and
-  `frontend/locales/**/*.json`. Enforces the **verbatim-extraction policy** (French source copied
-  exactly, typos preserved and logged in `docs/KnownIssues.md`, corrected only when the user asks,
-  a review flags it, or two spellings must be unified), correct French typography/accents,
+  `frontend/locales/**/*.json`. Fixes minor French source defects on sight (wrong-word or semantic
+  errors are flagged instead), enforces correct French typography/accents,
   idiomatic English matching the repo's established renderings ("formule" → "package", etc.),
   exact fr/en key parity (`bin/i18n-tasks health` / flatten-diff), and the `{{n}}` vs `{{count}}`
-  interpolation rule. Invoke for any task that adds, changes, or audits translation strings.
+  interpolation rule. Invoke for sizeable tasks that add, change, or audit translation strings.
 - **`qa`** — writes and fixes tests: RSpec request/model/controller specs and Vitest component
   tests. Knows the two-suite split (RSpec preferred, Minitest broken), the thin factory set and
   its edges (no `Room`/`Location`/`Season`/`Formule` factory; `:activity_ref` needs
-  `activity_ref_kind:`), the `config.order = :random` flakes, the cache-bust `around` for
+  `activity_ref_kind:`), order-dependent failures, the cache-bust `around` for
   `Season.current`/`Parameter`, and the frontend test tricks the i18n work accumulated
   (`i18n.changeLanguage` switching, jsdom stubs for canvas / bootstrap `aria-hidden` modals /
-  tui-calendar, mocking heavy children + the `tools/api` chain). Invoke to add coverage for a
-  change or to diagnose a failing spec.
+  tui-calendar, mocking heavy children + the `tools/api` chain). Invoke for sizeable test work on
+  a change or to diagnose a failing spec.
 
 Use `backend-specialist` / `frontend-specialist` directly for single-sided work; reach for
 `orchestrator` only when a task genuinely needs both halves coordinated. Run `code-reviewer`
-before every merge. Route translation strings through `translator` (a `frontend-specialist` doing
-a component refactor hands the strings off rather than writing the locale files ad hoc), and test
-coverage through `qa`.
+before every merge. Delegate sizeable translation work to `translator` (a `frontend-specialist`
+doing a component refactor hands the strings off) and sizeable test work to `qa`; small, contained
+fixes can be made directly.
 
 ## Model choice
 
@@ -65,6 +64,6 @@ coverage through `qa`.
 `backend-specialist` / `frontend-specialist` / `orchestrator` were written 2026-08-26 alongside the
 PR #2 i18n review fixes. `code-reviewer`, `translator` and `qa` were added 2026-08-30, and the
 orchestrator moved to Opus, after the payments + planning i18n domains — distilling the review
-rigor, the verbatim-translation policy, and the test patterns (factory edges, jsdom stubs,
+rigor, the translation policy, and the test patterns (factory edges, jsdom stubs,
 `i18n.changeLanguage` switching) that had been carried informally, and in the session memory,
 across ~20 stacked PRs.

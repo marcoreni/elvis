@@ -44,7 +44,7 @@ end
 
 ## Supprimer en utilisant le [RemoveController](../app/controllers/remove_controller.rb)
 
-### Avec le composant [RemoveComponent](../frontend/components/RemoveComponent.js)
+### Avec le composant [RemoveComponent](../frontend/components/RemoveComponent.tsx)
 Le plus simple est d'utiliser ce composant qui permet d'appeler la route décrire ci-après avec en plus une gestion graphique générique.  
 Il ajoute un bouton personnalisable avec des pop-up de confirmation et de réponses aux erreurs.
 

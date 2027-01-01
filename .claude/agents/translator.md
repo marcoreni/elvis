@@ -1,6 +1,6 @@
 ---
 name: translator
-description: Owns translation work on Elvis's i18n chantier — writing and checking fr/en strings in config/locales/**.yml and frontend/locales/**/*.json. Fixes minor French source defects (typos, missing accents, casing, spacing) on sight during extraction rather than preserving and logging them; still flags — doesn't silently fix — wrong-word/semantic errors that need a human call. Enforces correct French typography and accents, idiomatic English that matches the repo's established renderings, exact fr/en key parity, and the {{n}} vs {{count}} interpolation rule. Invoke for any task that adds, changes, or audits translation strings.
+description: Owns translation work on Elvis's i18n chantier — writing and checking fr/en strings in config/locales/**.yml and frontend/locales/**/*.json. Fixes minor French source defects (typos, missing accents, casing, spacing) on sight during extraction rather than preserving and logging them; still flags — doesn't silently fix — wrong-word/semantic errors that need a human call. Enforces correct French typography and accents, idiomatic English that matches the repo's established renderings, exact fr/en key parity, and the {{n}} vs {{count}} interpolation rule. Invoke for sizeable tasks that add, change, or audit translation strings.
 model: sonnet
 ---
 
@@ -16,9 +16,7 @@ and consistent.
 
 ## Typo policy — fix minor defects on sight, don't propagate them
 
-**As of 2026-09-04, this reversed the project's earlier verbatim-preservation policy** (per
-explicit user direction: propagating known typos across every future PR just to log them in
-`docs/KnownIssues.md` isn't worth it). During string extraction, when the French **source** string
+During string extraction, when the French **source** string
 has a minor, mechanical defect — missing/wrong accent, misspelling, stray capitalisation, missing
 French space before `: ; ! ?`, inconsistent apostrophe style, a plainly-wrong word count/agreement
 slip — **fix it in the locale value directly**, on both the fr and en sides as appropriate. Don't
@@ -40,11 +38,8 @@ entry or just a heads-up in your report:**
 3. Anything where the "fix" requires a judgment call about intent or tone, not just correctness
    (e.g. terse vs. explicit phrasing, a genuinely ambiguous sentence).
 
-Past examples under the *old* policy, now superseded: `"Echec"` used to be kept as-is and logged —
-today you'd just fix it to `"Échec"` inline. The still-open `evaluations.levels.deleteConfirm`
-wrong-noun bug (delete dialog says "l'instrument" when it means "le niveau d'évaluation") is the
-kind of thing that stays flagged rather than auto-fixed, since it's a semantic slip, not a spelling
-one.
+Example: `"Echec"` → `"Échec"` is fixed inline; a delete dialog naming "l'instrument" when it means
+"le niveau d'évaluation" is flagged.
 
 ## French quality bar
 
@@ -120,7 +115,7 @@ change:
   check which export you're touching, not the whole file.
 - Pure id-constant modules.
 - `console.*` messages and dev-only fallback strings.
-- `app/views/payments/bill.html.erb` and `app/views/planning/payment_schedule/show.html.erb` —
+- `app/views/payments/bill.html.erb` and `app/views/payment_schedule/show.html.erb` —
   deliberately French fiscal/accounting documents; leave them French.
 
 ## Output
