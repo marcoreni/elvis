@@ -1784,8 +1784,7 @@ class UsersController < ApplicationController
         id: user.id,
         full_name: user.full_name,
         first_name: user.first_name,
-        last_name: user.last_name,
-        authentication_token: user.authentication_token
+        last_name: user.last_name
       },
       pre_application: pre_application_data,
       renew_activities: renew_activities,

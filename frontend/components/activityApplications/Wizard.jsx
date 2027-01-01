@@ -101,16 +101,12 @@ class Wizard extends React.Component {
         if (!this.props.season) return;
 
         if (this.props.preSelectedUser) {
-            api.post(
-                "/users/search?auth_token=" +
-                    this.props.user.authentication_token,
-                {
-                    first_name: this.props.preSelectedUser.first_name,
-                    last_name: this.props.preSelectedUser.last_name,
-                    birthday: this.props.preSelectedUser.birthday,
-                    season_id: this.props.season.id,
-                }
-            ).then((data, errors) => {
+            api.post("/users/search", {
+                first_name: this.props.preSelectedUser.first_name,
+                last_name: this.props.preSelectedUser.last_name,
+                birthday: this.props.preSelectedUser.birthday,
+                season_id: this.props.season.id,
+            }).then((data, errors) => {
                 if (!errors) {
                     let user;
                     if (this.props.preSelectedUser.id !== undefined)
@@ -124,15 +120,11 @@ class Wizard extends React.Component {
                 }
             });
         } else if (this.props.user) {
-            api.post(
-                "/users/search?auth_token=" +
-                    this.props.user.authentication_token,
-                {
-                    first_name: this.props.user.first_name,
-                    last_name: this.props.user.last_name,
-                    season_id: this.props.season.id,
-                }
-            ).then((data, errors) => {
+            api.post("/users/search", {
+                first_name: this.props.user.first_name,
+                last_name: this.props.user.last_name,
+                season_id: this.props.season.id,
+            }).then((data, errors) => {
                 if (!errors) {
                     let user;
                     if (this.props.user.id !== undefined)

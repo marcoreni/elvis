@@ -28,7 +28,8 @@ class SessionsController < Devise::SessionsController
   end
 
   def create_with_token
-    resource = User.find_by_authentication_token(params[:auth_token])
+    # A blank token would match users whose token column is NULL.
+    resource = User.find_by_authentication_token(params[:auth_token]) if params[:auth_token].present?
     if resource && resource.attached_to.nil?
       sign_in :user, resource
       redirect_to after_sign_in_path_for(resource) and return
