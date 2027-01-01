@@ -7,18 +7,23 @@ an entire investigation's blow-by-blow here once the fix lands, and don't leave 
 sitting around as history. General i18n extraction conventions/gotchas (not bugs) live in
 `docs/I18n-Extraction-Gotchas.md` instead of here.
 
+## Students and parents see no other applications on their own application page
+
+`ActivitiesApplicationsController#show` filters sibling applications by `current_user.activity_refs`
+for every non-admin (and applies the teacher season limit), which is empty for non-teachers.
+Pre-existing; found in the PR #237 review, not fixed.
+
+## Application page preloads applications it does not use
+
+`ActivitiesApplicationsController#show` preloads all of the user's `activity_applications`, then
+queries them again with `.where` and no preloads (N+1 in the `as_json`). Found in the PR #237
+review; not fixed.
+
 ## Column preferences dialog ignores the saved order
 
 `ListPreferences.mergePreferences` lists columns in default order, not the saved one, so pressing
 validate without changes can move columns (e.g. a newly added one shown last in the table). Found
 in the PR #236 review; low severity, not fixed.
-
-## Application page can omit a student's other applications
-
-`ActivitiesApplicationsController#show` loads sibling applications for
-`Season.current_apps_season` only, while `Summary.jsx` filters them by the opened application's
-season. Opening a current-season application after the deadline can show none. Found in the
-PR #236 review; not fixed.
 
 ## Teacher application list can show duplicates
 
