@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 
 class CouponsController < ApplicationController
+  include ListFiltering
+
+  LIST_SORTS = %w[id label percent_off enabled].index_with(&:to_sym).freeze
+
   def index
     @coupons = Coupon.all
 
@@ -54,13 +58,7 @@ class CouponsController < ApplicationController
   def list
     query = get_query_from_params
 
-    if params[:sorted]
-      sort_order = params[:sorted][:desc] ? :desc : :asc
-      query = query
-              .order(params[:sorted][:id].to_sym => sort_order)
-    end
-
-    query = query
+    query = apply_sort(query, params[:sorted], LIST_SORTS)
             .page(params[:page] + 1)
             .per(params[:pageSize])
 
@@ -81,12 +79,19 @@ class CouponsController < ApplicationController
     query = Coupon.all
 
     json_query[:filtered].each do |filter|
+      next if filter[:value] == "all"
+
       query = case filter[:id]
               when "id"
                 query.where(id: filter[:value])
+              when "label"
+                where_prefix(query, :label, filter[:value])
+              when "percent_off"
+                query.where(percent_off: filter[:value])
+              when "enabled"
+                query.where(enabled: truthy_filter_value?(filter[:value]))
               else
-                query.where("#{filter[:id]} ILIKE ?", "#{filter[:value]}%") if filter[:value] != "all"
-
+                query
               end
     end
 

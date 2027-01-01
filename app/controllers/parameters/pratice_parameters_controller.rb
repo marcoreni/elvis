@@ -2,9 +2,21 @@
 
 module Parameters
   class PraticeParametersController < ApplicationController
+    include ListFiltering
+
     def index; end
 
+    BAND_JSON = { include: { music_genre: {}, band_type: {} } }.freeze
+    NAME_SORTS = %w[id name].index_with(&:to_sym).freeze
+    # The instruments table column id is "name" but shows instruments.label.
+    INSTRUMENT_SORTS = { "id" => :id, "name" => :label, "label" => :label }.freeze
+    MATERIAL_SORTS = %w[id name prix active].index_with(&:to_sym).freeze
+    FEATURE_SORTS = %w[id name active].index_with(&:to_sym).freeze
+    FLAT_RATE_SORTS = %w[id name enable nb_hour solo_duo_rate group_rate].index_with(&:to_sym).freeze
+
     def list_bands
+      authorize! :read, :all
+
       query = Band.includes(:band_type).includes(:music_genre).all
 
       params[:filtered].each do |filter|
@@ -12,71 +24,87 @@ module Parameters
                 when "id"
                   query.where(id: filter[:value])
                 when "genre"
-                  query.joins(:music_genre).where("music_genres.name ILIKE ?", "#{filter[:value]}%")
+                  query.joins(:music_genre).where("music_genres.name ILIKE ?", prefix_pattern(filter[:value]))
                 when "type"
-                  query.joins(:band_type).where("band_types.name ILIKE ?", "#{filter[:value]}%")
+                  query.joins(:band_type).where("band_types.name ILIKE ?", prefix_pattern(filter[:value]))
+                when "name"
+                  where_prefix(query, filter[:id], filter[:value])
                 else
-                  query.where("#{filter[:id]} ILIKE ?", "#{filter[:value]}%")
+                  query
                 end
       end
 
       respond_to do |format|
-        format.json { render json: list_json(query, params, { include: { music_genre: {}, band_type: {} } }) }
+        format.json { render json: list_json(query, params, NAME_SORTS, BAND_JSON) }
       end
     end
 
     def list_band_type
+      authorize! :read, :all
+
       query = BandType.all
 
       params[:filtered].each do |filter|
         query = case filter[:id]
                 when "id"
                   query.where(id: filter[:value])
+                when "name"
+                  where_prefix(query, filter[:id], filter[:value])
                 else
-                  query.where("#{filter[:id]} ILIKE ?", "#{filter[:value]}%")
+                  query
                 end
       end
 
       respond_to do |format|
-        format.json { render json: list_json(query, params) }
+        format.json { render json: list_json(query, params, NAME_SORTS) }
       end
     end
 
     def list_music_genre
+      authorize! :read, :all
+
       query = MusicGenre.all
 
       params[:filtered].each do |filter|
         query = case filter[:id]
                 when "id"
                   query.where(id: filter[:value])
+                when "name"
+                  where_prefix(query, filter[:id], filter[:value])
                 else
-                  query.where("#{filter[:id]} ILIKE ?", "#{filter[:value]}%")
+                  query
                 end
       end
 
       respond_to do |format|
-        format.json { render json: list_json(query, params) }
+        format.json { render json: list_json(query, params, NAME_SORTS) }
       end
     end
 
     def list_instruments
+      authorize! :read, :all
+
       query = Instrument.all
 
       params[:filtered].each do |filter|
         query = case filter[:id]
                 when "id"
                   query.where(id: filter[:value])
+                when "name", "label"
+                  where_prefix(query, :label, filter[:value])
                 else
-                  query.where("#{filter[:id]} ILIKE ?", "#{filter[:value]}%")
+                  query
                 end
       end
 
       respond_to do |format|
-        format.json { render json: list_json(query, params) }
+        format.json { render json: list_json(query, params, INSTRUMENT_SORTS) }
       end
     end
 
     def list_materials
+      authorize! :read, :all
+
       query = Material.all
 
       params[:filtered].each do |filter|
@@ -87,17 +115,21 @@ module Parameters
                   query.where(active: truthy_filter_value?(filter[:value]))
                 when "prix"
                   query.where(prix: filter[:value])
+                when "name"
+                  where_prefix(query, filter[:id], filter[:value])
                 else
-                  query.where("#{filter[:id]} ILIKE ?", "#{filter[:value]}%")
+                  query
                 end
       end
 
       respond_to do |format|
-        format.json { render json: list_json(query, params) }
+        format.json { render json: list_json(query, params, MATERIAL_SORTS) }
       end
     end
 
     def list_features
+      authorize! :read, :all
+
       query = RoomFeatures.all
 
       params[:filtered].each do |filter|
@@ -106,17 +138,21 @@ module Parameters
                   query.where(id: filter[:value])
                 when "active"
                   query.where(active: truthy_filter_value?(filter[:value]))
+                when "name"
+                  where_prefix(query, filter[:id], filter[:value])
                 else
-                  query.where("#{filter[:id]} ILIKE ?", "#{filter[:value]}%")
+                  query
                 end
       end
 
       respond_to do |format|
-        format.json { render json: list_json(query, params) }
+        format.json { render json: list_json(query, params, FEATURE_SORTS) }
       end
     end
 
     def list_flat_rates
+      authorize! :read, :all
+
       query = FlatRate.all
 
       params[:filtered].each do |filter|
@@ -131,42 +167,28 @@ module Parameters
                   query.where(solo_duo_rate: filter[:value])
                 when "group_rate"
                   query.where(group_rate: filter[:value])
+                when "name"
+                  where_prefix(query, filter[:id], filter[:value])
                 else
-                  query.where("#{filter[:id]} ILIKE ?", "#{filter[:value]}%")
+                  query
                 end
       end
 
       respond_to do |format|
-        format.json { render json: list_json(query, params) }
+        format.json { render json: list_json(query, params, FLAT_RATE_SORTS) }
       end
     end
 
     private
 
-    # The "active"/"enable" boolean columns are filtered via a plain free-text react-table filter
-    # box (no locale-aware dropdown), so the typed value can legitimately be "oui" (fr UI) or "yes"
-    # (en UI), among other truthy spellings a user might type after seeing the localized Yes/No cell
-    # value. Hardcoding a single French token here made every non-"oui" value (including the English
-    # "yes") resolve to false.
-    TRUTHY_FILTER_VALUES = %w[oui yes true 1].freeze
-
-    def truthy_filter_value?(value)
-      TRUTHY_FILTER_VALUES.include?(value.to_s.strip.downcase)
-    end
-
-    def list_json(query, params, json_include = {})
-      sort_order = params[:sorted][:desc] ? :desc : :asc
-
+    def list_json(query, params, sorts, json_include = {})
       total = query.count
 
-      query = query.order(params[:sorted][:id].to_sym => sort_order)
-                   .page(params[:page] + 1)
-                   .per(params[:pageSize])
+      query = apply_sort(query, params[:sorted], sorts).page(params[:page] + 1).per(params[:pageSize])
 
       pages = query.total_pages
 
       status = query.as_json(json_include)
-      authorize! :read, status
 
       {
         status: status,

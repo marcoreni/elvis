@@ -2,26 +2,38 @@
 
 module Parameters
   class PaymentsParametersController < ApplicationController
+    include ListFiltering
+
     def index; end
 
+    PAYMENT_STATUS_SORTS = { "id" => :id, "label" => :label, "color" => :color }.freeze
+    PAYMENT_METHOD_SORTS = %w[id label show_payment_method_to_user is_special is_credit_note]
+                           .index_with(&:to_sym).freeze
+
     def list_payments_status
+      authorize! :read, :all
+
       query = PaymentStatus.all
 
       params[:filtered].each do |filter|
         query = case filter[:id]
                 when "id"
                   query.where(id: filter[:value])
+                when "label", "color"
+                  where_prefix(query, filter[:id], filter[:value])
                 else
-                  query.where("#{filter[:id]} ILIKE ?", "#{filter[:value]}%")
+                  query
                 end
       end
 
       respond_to do |format|
-        format.json { render json: list_json(query, params) }
+        format.json { render json: list_json(query, params, PAYMENT_STATUS_SORTS) }
       end
     end
 
     def list_payments_methods
+      authorize! :read, :all
+
       query = PaymentMethod.all
 
       params[:filtered].each do |filter|
@@ -32,13 +44,17 @@ module Parameters
                   query.where(is_special: filter[:value].downcase == "oui")
                 when "is_credit_note"
                   query.where(is_credit_note: filter[:value].downcase == "oui")
+                when "show_payment_method_to_user"
+                  query.where(show_payment_method_to_user: truthy_filter_value?(filter[:value]))
+                when "label"
+                  where_prefix(query, filter[:id], filter[:value])
                 else
-                  query.where("#{filter[:id]} ILIKE ?", "#{filter[:value]}%")
+                  query
                 end
       end
 
       respond_to do |format|
-        format.json { render json: list_json(query, params) }
+        format.json { render json: list_json(query, params, PAYMENT_METHOD_SORTS) }
       end
     end
 
@@ -78,19 +94,14 @@ module Parameters
       res >= 0 ? res : false
     end
 
-    def list_json(query, params)
-      sort_order = params[:sorted][:desc] ? :desc : :asc
-
+    def list_json(query, params, sorts)
       total = query.count
 
-      query = query.order(params[:sorted][:id].to_sym => sort_order)
-                   .page(params[:page] + 1)
-                   .per(params[:pageSize])
+      query = apply_sort(query, params[:sorted], sorts).page(params[:page] + 1).per(params[:pageSize])
 
       pages = query.total_pages
 
       status = query.as_json
-      authorize! :read, status
 
       {
         status: status,

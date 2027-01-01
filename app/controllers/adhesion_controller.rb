@@ -1,6 +1,18 @@
 # frozen_string_literal: true
 
 class AdhesionController < ApplicationController
+  include ListFiltering
+
+  LIST_SORTS = {
+    "users.adherent_number" => "users.adherent_number",
+    "users.last_name" => "users.last_name",
+    "users.first_name" => "users.first_name",
+    "validity_start_date" => "adhesions.validity_start_date",
+    "validity_end_date" => "adhesions.validity_end_date",
+    "adhesion_prices.price" => "adhesion_prices.price",
+    "last_reminder" => "adhesions.last_reminder"
+  }.freeze
+
   def index
     @current_user = current_user
 
@@ -70,22 +82,28 @@ class AdhesionController < ApplicationController
   end
 
   def list
-    query = Adhesion.joins("INNER JOIN users ON users.id = adhesions.user_id").includes(:adhesion_price)
+    authorize! :read, :all
 
-    adhesions = query
-                .order("#{params[:sorted][:id]} #{params[:sorted][:desc] ? 'desc' : 'asc'}")
+    adhesions = Adhesion.joins("INNER JOIN users ON users.id = adhesions.user_id").includes(:adhesion_price)
+
+    adhesions = apply_qualified_sort(adhesions, params[:sorted], LIST_SORTS)
 
     params[:filtered].each do |filter|
-      if filter[:id] == "users.adherent_number" && filter[:value].match?(/\d+/)
-        adhesions = adhesions.where("users.adherent_number = #{Integer(params[:filtered][0][:value], 10)}")
-      elsif filter[:id] == "validity_end_date" && filter[:value]
+      case filter[:id]
+      when "users.adherent_number"
+        next unless integer_string?(filter[:value])
+
+        adhesions = adhesions.where("users.adherent_number = ?", filter[:value].to_i)
+      when "validity_end_date"
+        next unless filter[:value]
+
         adhesions = adhesions.where(
           "extract(days from adhesions.validity_end_date - now()) > 0 AND " \
           "extract(days from adhesions.validity_end_date - now()) < 30"
         )
-      elsif ["users.first_name", "users.last_name"].include?(filter[:id])
-        adhesions = adhesions.where("LOWER(#{params[:filtered][0][:id]}) LIKE ?",
-                                    "#{params[:filtered][0][:value].downcase}%")
+      when "users.first_name", "users.last_name"
+        column = User.arel_table[filter[:id].delete_prefix("users.")]
+        adhesions = adhesions.where(column.lower.matches(prefix_pattern(filter[:value].to_s.downcase)))
       end
     end
 
@@ -98,7 +116,6 @@ class AdhesionController < ApplicationController
     pages = adhesions.total_pages
 
     @adhesions = adhesions.as_json({ include: { user: {}, adhesion_price: {} } })
-    authorize! :read, @adhesions
 
     render json: { adhesions: @adhesions, pages: pages, total: total }
   end

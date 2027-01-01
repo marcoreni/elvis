@@ -2,17 +2,29 @@
 
 module Parameters
   class ActivityApplicationParametersController < ApplicationController
+    include ListFiltering
+
     def index; end
 
+    STATUS_SORTS = %w[id label is_stopping is_active].index_with(&:to_sym).freeze
+
     def list_status
+      authorize! :read, :all
+
       query = ActivityApplicationStatus.all
 
       params[:filtered].each do |filter|
         query = case filter[:id]
                 when "id"
                   query.where(id: filter[:value])
+                when "is_stopping"
+                  query.where(is_stopping: truthy_filter_value?(filter[:value]))
+                when "is_active"
+                  query.where(is_active: truthy_filter_value?(filter[:value]))
+                when "label"
+                  where_prefix(query, filter[:id], filter[:value])
                 else
-                  query.where("#{filter[:id]} ILIKE ?", "#{filter[:value]}%")
+                  query
                 end
       end
 
@@ -60,18 +72,13 @@ module Parameters
     private
 
     def status_list_json(query, params)
-      sort_order = params[:sorted][:desc] ? :desc : :asc
-
       total = query.count
 
-      query = query.order(params[:sorted][:id].to_sym => sort_order)
-                   .page(params[:page] + 1)
-                   .per(params[:pageSize])
+      query = apply_sort(query, params[:sorted], STATUS_SORTS).page(params[:page] + 1).per(params[:pageSize])
 
       pages = query.total_pages
 
       status = query.as_json(methods: [:built_in])
-      authorize! :read, status
 
       {
         status: status,

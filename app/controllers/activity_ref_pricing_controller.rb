@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 
 class ActivityRefPricingController < ApplicationController
+  include ListFiltering
+
+  LIST_SORTS = %w[id price pricing_category_id from_season_id to_season_id].index_with(&:to_sym).freeze
+
   def index; end
 
   def create
@@ -101,13 +105,7 @@ class ActivityRefPricingController < ApplicationController
   def list
     query = get_query_from_params
 
-    if params[:sorted]
-      sort_order = params[:sorted][:desc] ? :desc : :asc
-      query = query
-              .order(params[:sorted][:id].to_sym => sort_order)
-    end
-
-    query = query
+    query = apply_sort(query, params[:sorted], LIST_SORTS)
             .page(params[:page] + 1)
             .per(params[:pageSize])
 
