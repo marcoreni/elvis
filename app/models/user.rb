@@ -258,6 +258,14 @@ class User < ApplicationRecord
     end
   end
 
+  # The token signs in as this user, so it must never be serialized, including through
+  # nested `include:` of a teacher or comment author.
+  def serializable_hash(options = nil)
+    options = (options || {}).dup
+    options[:except] = Array(options[:except]).map(&:to_s) | ["authentication_token"]
+    super
+  end
+
   def ensure_authentication_token
     self.authentication_token = generate_authentication_token if authentication_token.blank?
   end

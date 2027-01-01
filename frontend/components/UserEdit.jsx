@@ -50,14 +50,9 @@ class UserEdit extends React.Component {
                 });
                 this.setState({ isFetching: false });
             })
-            .patch(
-                `/users/${this.props.user.id}${
-                    this.props.currentUserIsAdmin
-                        ? ""
-                        : `?auth_token=${this.props.user.authentication_token}`
-                }`,
-                { user: { ...this.state.infos, ...values } }
-            );
+            .patch(`/users/${this.props.user.id}`, {
+                user: { ...this.state.infos, ...values },
+            });
     }
 
     handleUpdateLevel(id, field, value) {
