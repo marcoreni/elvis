@@ -14,6 +14,7 @@ RSpec.describe User, "serialization" do
     expect(user.as_json).not_to have_key("authentication_token")
     expect(user.as_json(except: %i[email])).not_to include("authentication_token", "email")
     expect(user.as_json(include: { telephones: {} })).not_to have_key("authentication_token")
+    expect(user.as_json(only: %i[id authentication_token])).to eq("id" => user.id)
     expect(user.to_json).not_to include(user.authentication_token)
     expect(Comment.new(user: user).to_json(include: :user)).not_to include(user.authentication_token)
   end

@@ -261,9 +261,8 @@ class User < ApplicationRecord
   # The token signs in as this user, so it must never be serialized, including through
   # nested `include:` of a teacher or comment author.
   def serializable_hash(options = nil)
-    options = (options || {}).dup
-    options[:except] = Array(options[:except]).map(&:to_s) | ["authentication_token"]
-    super
+    # Removed from the result: `except:` would be ignored when `only:` is passed.
+    super.except("authentication_token")
   end
 
   def ensure_authentication_token

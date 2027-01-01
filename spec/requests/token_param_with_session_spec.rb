@@ -20,4 +20,12 @@ RSpec.describe "auth_token parameter on a signed-in request", type: :request do
 
     expect(controller.current_user).to eq(signed_in)
   end
+
+  it "does not sign anyone in when the token is missing" do
+    make_user("untokened").update_columns(authentication_token: nil)
+
+    get "/u/sign_in_with_token"
+
+    expect(controller.current_user).to be_nil
+  end
 end
