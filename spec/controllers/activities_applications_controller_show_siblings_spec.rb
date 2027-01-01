@@ -40,14 +40,50 @@ RSpec.describe ActivitiesApplicationsController, type: :controller do
     ActivityApplication.create!(user: student, activity_application_status: status, season: season)
   end
 
-  it "loads the student's other applications of the opened application's season" do
+  let(:previous_season) { create_season("previous", -2.years) }
+
+  def loaded_ids(application)
+    get :show, params: { id: application.id }
+
+    controller.instance_variable_get(:@activity_application)["user"]["activity_applications"].pluck("id")
+  end
+
+  it "loads the student's applications of the opened season and the one before" do
+    older = application_for(previous_season)
     opened = application_for(current_season)
     sibling = application_for(current_season)
     application_for(apps_season)
 
-    get :show, params: { id: opened.id }
+    expect(loaded_ids(opened)).to contain_exactly(older.id, opened.id, sibling.id)
+  end
 
-    loaded = controller.instance_variable_get(:@activity_application)["user"]["activity_applications"]
-    expect(loaded.pluck("id")).to contain_exactly(opened.id, sibling.id)
+  context "when a teacher opens it" do
+    let(:teacher) do
+      FactoryBot.create(:user, email: "siblings-teacher@example.com", is_teacher: true, first_name: "Tea",
+                               last_name: "Cher", birthday: "1983-01-01")
+    end
+    let(:activity_ref) do
+      FactoryBot.create(:activity_ref, activity_ref_kind: FactoryBot.create(:activity_ref_kind))
+    end
+
+    before do
+      Parameter.create!(label: "activity_applications.authorize_teachers", value: "true", value_type: "boolean")
+      TeachersActivityRef.create!(user: teacher, activity_ref: activity_ref)
+      sign_in teacher
+    end
+
+    def application_for(season)
+      super.tap { |application| application.add_activity(activity_ref.id) }
+    end
+
+    it "includes the previous season only when the teacher has access to it" do
+      older = application_for(previous_season)
+      current = application_for(current_season)
+      upcoming = application_for(apps_season)
+
+      expect(loaded_ids(current)).to contain_exactly(current.id)
+      expect(loaded_ids(upcoming)).to contain_exactly(current.id, upcoming.id)
+      expect(loaded_ids(current)).not_to include(older.id)
+    end
   end
 end

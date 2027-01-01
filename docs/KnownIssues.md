@@ -7,10 +7,11 @@ an entire investigation's blow-by-blow here once the fix lands, and don't leave 
 sitting around as history. General i18n extraction conventions/gotchas (not bugs) live in
 `docs/I18n-Extraction-Gotchas.md` instead of here.
 
-## "Previous Enfance activity" is never found on the application page
+## Application page preloads applications it does not use
 
-`Activity.jsx` searches `user.activity_applications` for an application of the previous season, but
-`ActivitiesApplicationsController#show` only loads one season. Pre-existing; not fixed.
+`ActivitiesApplicationsController#show` preloads all of the user's `activity_applications`, then
+queries them again with `.where` and no preloads (N+1 in the `as_json`). Found in the PR #237
+review; not fixed.
 
 ## Column preferences dialog ignores the saved order
 
