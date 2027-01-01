@@ -32,15 +32,15 @@ translation discipline built up over the i18n chantier is captured somewhere reu
   errors are flagged instead), enforces correct French typography/accents,
   idiomatic English matching the repo's established renderings ("formule" → "package", etc.),
   exact fr/en key parity (`bin/i18n-tasks health` / flatten-diff), and the `{{n}}` vs `{{count}}`
-  interpolation rule. Invoke for any task that adds, changes, or audits translation strings.
+  interpolation rule. Invoke for sizeable tasks that add, change, or audit translation strings.
 - **`qa`** — writes and fixes tests: RSpec request/model/controller specs and Vitest component
   tests. Knows the two-suite split (RSpec preferred, Minitest broken), the thin factory set and
   its edges (no `Room`/`Location`/`Season`/`Formule` factory; `:activity_ref` needs
   `activity_ref_kind:`), order-dependent failures, the cache-bust `around` for
   `Season.current`/`Parameter`, and the frontend test tricks the i18n work accumulated
   (`i18n.changeLanguage` switching, jsdom stubs for canvas / bootstrap `aria-hidden` modals /
-  tui-calendar, mocking heavy children + the `tools/api` chain). Invoke to add coverage for a
-  change or to diagnose a failing spec.
+  tui-calendar, mocking heavy children + the `tools/api` chain). Invoke for sizeable test work on
+  a change or to diagnose a failing spec.
 
 Use `backend-specialist` / `frontend-specialist` directly for single-sided work; reach for
 `orchestrator` only when a task genuinely needs both halves coordinated. Run `code-reviewer`

@@ -48,7 +48,7 @@ u.save!
   `react-scripts` dev server (in practice frontend assets are usually served through
   `shakapacker-dev-server` during `foreman start`, not `yarn start`)
 - Frontend tests: `yarn test` (Vitest, added alongside the i18n frontend work — `vitest.config.mjs`,
-  colocated `*.test.js`/`*.test.jsx` files under `frontend/`). Any `.js` file under `frontend/`
+  colocated `*.test.{js,jsx,ts,tsx}` files under `frontend/`). Any `.js` file under `frontend/`
   containing JSX must be named `.jsx` — Vite's esbuild/oxc integration only parses JSX in
   `.jsx`/`.tsx` by default, unlike this app's actual Rspack build, which doesn't care about
   the extension. Component-rendering tests use `@testing-library/react@^16`
@@ -137,7 +137,7 @@ OAuth/OIDC endpoints (`lib/token_endpoint.rb`, `lib/authorization_endpoint.rb`, 
 
 React components live under `frontend/components/` (feature-named subfolders, e.g. `activities/`,
 `courses/`, `evaluation/`, `formules/`, `advancedSearch/`), shared JS helpers under `frontend/tools/`
-(`api.js`, `date.js`, `format.js`, `validators.js`, etc.), and entry packs under `frontend/packs/`. Views
+(`api.ts`, `date.js`, `format.tsx`, `validators.js`, etc.), and entry packs under `frontend/packs/`. Views
 mount React components into server-rendered ERB pages via `react_component "ComponentName", { props... }`
 (see any file under `app/views` using `react_component`) — this is not a client-routed SPA, each Rails view
 renders its own React island.

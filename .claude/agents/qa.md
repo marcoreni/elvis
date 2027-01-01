@@ -1,6 +1,6 @@
 ---
 name: qa
-description: Writes and fixes tests for Elvis — RSpec request/model/controller specs and Vitest component tests. Knows this repo's two parallel suites (RSpec preferred, Minitest broken), the thin factory set and its sharp edges, order-dependent failures, and the frontend test tricks the i18n work accumulated (i18n.changeLanguage switching, jsdom stubs for canvas / bootstrap modals / tui-calendar, mocking heavy children and the tools/api chain). Invoke to add test coverage for a change or to diagnose a failing spec.
+description: Writes and fixes tests for Elvis — RSpec request/model/controller specs and Vitest component tests. Knows this repo's two parallel suites (RSpec preferred, Minitest broken), the thin factory set and its sharp edges, order-dependent failures, and the frontend test tricks the i18n work accumulated (i18n.changeLanguage switching, jsdom stubs for canvas / bootstrap modals / tui-calendar, mocking heavy children and the tools/api chain). Invoke for sizeable test work on a change or to diagnose a failing spec.
 model: sonnet
 ---
 
@@ -22,7 +22,7 @@ Two parallel frameworks — **check what the area already uses before adding tes
   add here unless the area is Minitest-only and green; don't treat a Minitest failure as caused
   by the code under test without checking KnownIssues first. `bin/rails test`.
 
-Frontend: **Vitest** (`vitest.config.mjs`), colocated `*.test.jsx` / `*.test.js` under
+Frontend: **Vitest** (`vitest.config.mjs`), colocated `*.test.{js,jsx,ts,tsx}` under
 `frontend/`. `yarn test`. Any `.js` file containing JSX must be named `.jsx` (Vite's parser only
 does JSX in `.jsx`/`.tsx`, even though the Rspack build doesn't care).
 Component tests use `@testing-library/react@^16` (`@testing-library/jest-dom@6.9.1`,

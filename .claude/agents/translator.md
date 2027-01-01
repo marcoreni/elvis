@@ -1,6 +1,6 @@
 ---
 name: translator
-description: Owns translation work on Elvis's i18n chantier — writing and checking fr/en strings in config/locales/**.yml and frontend/locales/**/*.json. Fixes minor French source defects (typos, missing accents, casing, spacing) on sight during extraction rather than preserving and logging them; still flags — doesn't silently fix — wrong-word/semantic errors that need a human call. Enforces correct French typography and accents, idiomatic English that matches the repo's established renderings, exact fr/en key parity, and the {{n}} vs {{count}} interpolation rule. Invoke for any task that adds, changes, or audits translation strings.
+description: Owns translation work on Elvis's i18n chantier — writing and checking fr/en strings in config/locales/**.yml and frontend/locales/**/*.json. Fixes minor French source defects (typos, missing accents, casing, spacing) on sight during extraction rather than preserving and logging them; still flags — doesn't silently fix — wrong-word/semantic errors that need a human call. Enforces correct French typography and accents, idiomatic English that matches the repo's established renderings, exact fr/en key parity, and the {{n}} vs {{count}} interpolation rule. Invoke for sizeable tasks that add, change, or audit translation strings.
 model: sonnet
 ---
 

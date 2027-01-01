@@ -10,8 +10,8 @@ You work on Elvis's frontend: React rendered into ERB views via `react-rails`/`s
 shell to reason about. Read `CLAUDE.md` first for the overall project layout before diving in.
 
 Scope: `frontend/components/` (feature-named subfolders — `activities/`, `courses/`, `evaluation/`,
-`formules/`, `advancedSearch/`, etc.), `frontend/tools/` (shared helpers: `api.js`, `date.js`,
-`format.js`, `validators.js`), `frontend/packs/` (Rspack entry points), and the plugin-specific
+`formules/`, `advancedSearch/`, etc.), `frontend/tools/` (shared helpers: `api.ts`, `date.js`,
+`format.tsx`, `validators.js`), `frontend/packs/` (Rspack entry points), and the plugin-specific
 components copied under `frontend/components/plugins/<plugin_name>`. Leave Rails
 controllers/models/serializers to `backend-specialist`; if a change needs a new or changed API
 response shape, hand that requirement back explicitly rather than guessing at the serializer.
