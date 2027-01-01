@@ -930,31 +930,29 @@ class ActivitiesApplicationsList extends React.Component {
                     />
                 ),
             },
-            this.props.currentUserIsAdmin
-                ? {
-                      id: "season_id",
-                      Header: t("activityApplications:list.columns.season"),
-                      width: 150,
-                      accessor: (d) => (d.season ? d.season.label : "n/a"),
-                      sortable: false,
-                      Filter: ({ filter, onChange }) => (
-                          <FilterSelect
-                              onChange={(event) => onChange(event.target.value)}
-                              style={{ width: "100%" }}
-                              value={filter ? filter.value : "all"}
-                          >
-                              <option value="all">
-                                  {t("activityApplications:list.allSeasons")}
-                              </option>
-                              {_.map(this.props.seasons, (s, i) => (
-                                  <option key={i} value={s.id}>
-                                      {s.label}
-                                  </option>
-                              ))}
-                          </FilterSelect>
-                      ),
-                  }
-                : null,
+            {
+                id: "season_id",
+                Header: t("activityApplications:list.columns.season"),
+                width: 150,
+                accessor: (d) => (d.season ? d.season.label : "n/a"),
+                sortable: false,
+                Filter: ({ filter, onChange }) => (
+                    <FilterSelect
+                        onChange={(event) => onChange(event.target.value)}
+                        style={{ width: "100%" }}
+                        value={filter ? filter.value : "all"}
+                    >
+                        <option value="all">
+                            {t("activityApplications:list.allSeasons")}
+                        </option>
+                        {_.map(this.props.seasons, (s, i) => (
+                            <option key={i} value={s.id}>
+                                {s.label}
+                            </option>
+                        ))}
+                    </FilterSelect>
+                ),
+            },
             {
                 id: "referent_id",
                 Header: t("activityApplications:list.columns.referent"),

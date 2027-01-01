@@ -1058,3 +1058,25 @@ describe("ActivitiesApplicationsList — admin import/export Oval spinner (regre
         );
     });
 });
+
+describe("ActivitiesApplicationsList season column", () => {
+    it("is shown to non-admins, so rows from two seasons can be told apart", async () => {
+        mockFetchApplications([]);
+        render(
+            <ActivitiesApplicationsList
+                currentUserIsAdmin={false}
+                seasons={[{ id: 1, label: "2026-2027" }]}
+                statuses={[]}
+                activities={[]}
+                admins={[]}
+                evaluationLevelRefs={[]}
+            />
+        );
+
+        await waitFor(() => expect(lastGridProps).not.toBeNull());
+
+        expect(
+            lastGridProps.columns.filter(Boolean).map((c) => c.id)
+        ).toContain("season_id");
+    });
+});

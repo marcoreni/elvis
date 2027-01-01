@@ -60,6 +60,8 @@ class ActivitiesApplicationsController < ApplicationController
                                                          .joins(:activity_application_status)
                                                          .merge(completed_statuses)
                                                          .count
+    else
+      @seasons = Season.where(id: Abilities::ActivityApplicationAbilities.teacher_season_ids).order(:start)
     end
 
     # activity_refs = ActivityRef.all.reject { |ar| ar.activity_type == "child" || ar.activity_type == "cham" }

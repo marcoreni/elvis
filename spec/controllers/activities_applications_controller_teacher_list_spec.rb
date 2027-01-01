@@ -67,6 +67,14 @@ RSpec.describe ActivitiesApplicationsController, type: :controller do
     expect(listed_ids).to match_array(expected)
   end
 
+  it "offers only those two seasons to filter on" do
+    previous_season
+
+    get :index
+
+    expect(controller.instance_variable_get(:@seasons)).to eq([current_season, apps_season])
+  end
+
   it "returns an empty list when no season is current" do
     application_for(previous_season)
     allow(Season).to receive_messages(current: nil, current_apps_season: nil)

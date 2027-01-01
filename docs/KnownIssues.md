@@ -7,6 +7,13 @@ an entire investigation's blow-by-blow here once the fix lands, and don't leave 
 sitting around as history. General i18n extraction conventions/gotchas (not bugs) live in
 `docs/I18n-Extraction-Gotchas.md` instead of here.
 
+## CSV export of the application list is likely refused for teachers
+
+`ActivitiesApplicationsController#applications_list_csv` calls `authorize! :read` on a relation,
+which the teacher rule (declared on the `ActivityApplication` class with a block) should not
+satisfy, so an authorized teacher requesting `/inscriptions/list.csv` would get `AccessDenied`.
+Found in the PR #236 review; not verified with a request spec, not fixed.
+
 ## `CommentsController`'s allowlist doesn't recognize plugin-contributed commentable types
 
 `ALLOWED_COMMENTABLE_TYPES` (PR #233) hardcodes the three core models with a `commentable`
