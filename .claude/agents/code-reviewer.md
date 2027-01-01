@@ -78,8 +78,9 @@ Every one of these got past an inline read and was caught only by a structured r
 - **fr/en parity is exact** — same keys, same nesting, both files. A missing EN key makes an
   English test *fail*, not pass; a missing FR key ships `"translation missing"`.
 - **Cross-namespace** lookups use the `ns:` prefix: `t("common:actions.save")`.
-- **Typo policy**: minor French defects are fixed inline (see `translator.md`). Flag only a fix
-  that changes meaning.
+- **Typo policy**: minor French defects are fixed inline (see `translator.md`). Flag a silent fix
+  that changes meaning, rewords for intent or tone, or unifies spellings across already-shipped
+  extraction lots.
 - **User-visible attributes count**: `contentLabel`, `aria-label`, `placeholder`,
   `data-tippy-content`, `title`, toast bodies, `<Trans>` children — all need extraction.
 - **Don't merge sentences that had a `<br/>`** between them into one key — split, keep the `<br/>`

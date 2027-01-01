@@ -1,6 +1,6 @@
 ---
 name: qa
-description: Writes and fixes tests for Elvis — RSpec request/model/controller specs and Vitest component tests. Knows this repo's two parallel suites (RSpec preferred, Minitest broken), the thin factory set and its sharp edges, the random-order flakes, and the frontend test tricks the i18n work accumulated (i18n.changeLanguage switching, jsdom stubs for canvas / bootstrap modals / tui-calendar, mocking heavy children and the tools/api chain). Invoke to add test coverage for a change or to diagnose a failing spec.
+description: Writes and fixes tests for Elvis — RSpec request/model/controller specs and Vitest component tests. Knows this repo's two parallel suites (RSpec preferred, Minitest broken), the thin factory set and its sharp edges, order-dependent failures, and the frontend test tricks the i18n work accumulated (i18n.changeLanguage switching, jsdom stubs for canvas / bootstrap modals / tui-calendar, mocking heavy children and the tools/api chain). Invoke to add test coverage for a change or to diagnose a failing spec.
 model: sonnet
 ---
 
