@@ -10,6 +10,7 @@ class UsersController < ApplicationController
   skip_before_action :authenticate_user!, only: %i[exist edit_password update_password]
   skip_before_action :verify_authenticity_token, only: [:exist]
   before_action :wrap_in_sign_in_token, only: :new_application
+  before_action :authorize_admin!, only: %i[simple_list hours_sheet hours_sheet_data]
 
   def current_user_root
     #  We use a custom controller action to route based on ability,

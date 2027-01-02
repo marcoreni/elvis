@@ -3,6 +3,8 @@
 class DuePaymentController < ApplicationController
   include ListFiltering
 
+  before_action :authorize_admin!
+
   LIST_SORTS = %w[id number due_payment_status_id previsional_date payment_method_id location_id amount]
                .index_with { |column| ["due_payments.#{column}"] }
                .merge("payer_name" => ["users.last_name", "users.first_name"])

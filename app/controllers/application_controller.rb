@@ -93,6 +93,11 @@ class ApplicationController < ActionController::Base
 
   private
 
+  # For use as a before_action: refuses non-admins before the action runs any query.
+  def authorize_admin!
+    authorize! :manage, :all
+  end
+
   def no_store_html_pages
     response.cache_control.replace(no_store: true) if request.format.html?
   end

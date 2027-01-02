@@ -3,6 +3,8 @@
 class ActivityRefPricingController < ApplicationController
   include ListFiltering
 
+  before_action :authorize_admin!
+
   LIST_SORTS = %w[id price pricing_category_id from_season_id to_season_id].index_with(&:to_sym).freeze
 
   def index; end

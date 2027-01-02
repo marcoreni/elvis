@@ -6,6 +6,9 @@ require "csv"
 class PaymentsController < ApplicationController
   include ListFiltering
 
+  # `show` is the one action open to non-admins; it authorizes against the requested user.
+  before_action :authorize_admin!, except: :show
+
   LIST_SORTS = {
     "id" => "payments.id",
     "number" => "due_payments.number",

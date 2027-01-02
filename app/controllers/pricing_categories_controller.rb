@@ -3,6 +3,8 @@
 class PricingCategoriesController < ApplicationController
   include ListFiltering
 
+  before_action :authorize_admin!
+
   LIST_SORTS = %w[id name number_lessons is_a_pack].index_with(&:to_sym).freeze
 
   def index
