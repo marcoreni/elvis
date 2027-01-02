@@ -822,7 +822,8 @@ class User < ApplicationRecord
         self.levels.create!(l.permit(:activity_ref_id, :evaluation_level_ref_id, :can_continue, :season_id))
         # Update existing level
       elsif l[:isUpdated]
-        Level.find(l[:id]).update!(l.permit(:activity_ref_id, :evaluation_level_ref_id, :can_continue, :season_id))
+        attributes = l.permit(:activity_ref_id, :evaluation_level_ref_id, :can_continue, :season_id)
+        self.levels.find(l[:id]).update!(attributes)
       end
     end
   end

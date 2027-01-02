@@ -7,8 +7,7 @@ require "elvis/csv_responder"
 # Billing, pricing and user-export actions are admin-only. A refused request must not have read or
 # written anything it targets.
 RSpec.describe "Admin-only actions", type: :request do
-  include Devise::Test::IntegrationHelpers
-  include ActiveJob::TestHelper
+  include AuthorizationHelpers
 
   let(:protected_tables) do
     %w[payments due_payments payment_schedules students adhesions desired_activities coupons
@@ -32,11 +31,6 @@ RSpec.describe "Admin-only actions", type: :request do
     Season.create!(label: "Saison admin only", start: 1.month.ago, end: 6.months.from_now,
                    opening_date_for_applications: 2.months.ago, opening_date_for_new_applications: 2.months.ago,
                    closing_date_for_applications: 2.months.from_now, is_current: true)
-  end
-
-  def user(name, **attributes)
-    FactoryBot.create(:user, email: "admin-only-#{name}@example.com", first_name: name.capitalize,
-                             last_name: "AdminOnly", **attributes)
   end
 
   let!(:admin) { user("admin", is_admin: true) }
@@ -70,58 +64,6 @@ RSpec.describe "Admin-only actions", type: :request do
   let!(:ref_pricing) do
     ActivityRefPricing.create!(activity_ref: activity_ref, pricing_category: category, price: 200,
                                from_season_id: season.id, to_season_id: season.id)
-  end
-
-  def json_headers
-    { "Accept" => "application/json" }
-  end
-
-  def list_params
-    { filtered: [], sorted: { id: "id", desc: false }, page: 0, pageSize: 10 }
-  end
-
-  def sql_during(&block)
-    statements = []
-    subscriber = ->(*, payload) { statements << payload[:sql] unless payload[:name] == "SCHEMA" }
-    ActiveSupport::Notifications.subscribed(subscriber, "sql.active_record", &block)
-    statements
-  end
-
-  def expect_refused(who, status: :forbidden)
-    sign_in who
-    statements = sql_during { perform }
-
-    expect(response).to have_http_status(status)
-    expect(statements.grep(/\b(FROM|JOIN|INTO|UPDATE) "?(#{protected_tables.join('|')})\b/)).to be_empty
-    expect(enqueued_jobs.map { |job| job[:job] }).not_to include(ActionMailer::DeliveryJob)
-  end
-
-  # `perform` is the request under test. Refusals cover an unrelated user and the owner of the
-  # targeted records: owning them grants no billing action.
-  def self.admin_only(description, status: :forbidden, &example)
-    describe description do
-      it "refuses an unrelated user" do
-        expect_refused(outsider, status: status)
-      end
-
-      it "refuses the payer of the records" do
-        expect_refused(payer, status: status)
-      end
-
-      it "refuses a teacher" do
-        expect_refused(teacher, status: status)
-      end
-
-      it "allows an admin" do
-        sign_in admin
-        instance_exec(&example)
-      end
-    end
-  end
-
-  def perform_ok
-    perform
-    expect(response).to be_successful, -> { "#{response.status} #{response.body.first(300)}" }
   end
 
   describe "payments" do

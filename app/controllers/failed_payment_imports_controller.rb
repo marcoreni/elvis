@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class FailedPaymentImportsController < ApplicationController
+  before_action :authorize_admin!
+
   def index
     @failed_imports = FailedPaymentImport.all
     @reasons = FailedPaymentImportReason.all

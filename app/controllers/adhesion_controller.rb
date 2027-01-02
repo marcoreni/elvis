@@ -3,6 +3,8 @@
 class AdhesionController < ApplicationController
   include ListFiltering
 
+  before_action :authorize_admin!
+
   LIST_SORTS = {
     "users.adherent_number" => "users.adherent_number",
     "users.last_name" => "users.last_name",

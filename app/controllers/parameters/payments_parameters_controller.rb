@@ -4,6 +4,8 @@ module Parameters
   class PaymentsParametersController < ApplicationController
     include ListFiltering
 
+    before_action :authorize_admin!
+
     def index; end
 
     PAYMENT_STATUS_SORTS = { "id" => :id, "label" => :label, "color" => :color }.freeze
