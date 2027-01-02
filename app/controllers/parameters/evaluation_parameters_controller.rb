@@ -20,7 +20,7 @@ module Parameters
                 when "value"
                   query.where(value: filter[:value])
                 when "can_continue"
-                  query.where(can_continue: filter[:value] == "oui")
+                  query.where(can_continue: truthy_filter_value?(filter[:value]))
                 when "label"
                   where_prefix(query, filter[:id], filter[:value])
                 else

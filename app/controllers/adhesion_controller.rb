@@ -91,9 +91,10 @@ class AdhesionController < ApplicationController
     params[:filtered].each do |filter|
       case filter[:id]
       when "users.adherent_number"
-        next unless integer_string?(filter[:value])
+        number = filter[:value].to_s.strip
+        next unless integer_string?(number)
 
-        adhesions = adhesions.where("users.adherent_number = ?", filter[:value].to_i)
+        adhesions = adhesions.where("users.adherent_number = ?", number.to_i)
       when "validity_end_date"
         next unless filter[:value]
 

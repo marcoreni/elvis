@@ -160,7 +160,7 @@ module Parameters
                 when "id"
                   query.where(id: filter[:value])
                 when "enable"
-                  query.where(enable: filter[:value] == "oui")
+                  query.where(enable: truthy_filter_value?(filter[:value]))
                 when "nb_hour"
                   query.where(nb_hour: filter[:value])
                 when "solo_duo_rate"

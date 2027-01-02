@@ -441,7 +441,7 @@ RSpec.describe "List endpoint filtering and sorting", type: :request do
       it "neutralises hostile values and sort keys" do
         expect(dues([{ id: "payer_name", value: hostile }])).to be_empty
         expect(dues([{ id: "due_payment_status_id", value: "0 OR 1=1" }])).to be_empty
-        expect(dues([{ id: "location_id", value: "0 OR 1=1" }])).to eq([due_payment.id])
+        expect(dues([{ id: "location_id", value: "0 OR 1=1" }])).to eq([])
         expect(dues(sorted: { id: "(SELECT pg_sleep(5))" })).to eq([due_payment.id])
       end
 

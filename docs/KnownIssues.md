@@ -7,6 +7,11 @@ an entire investigation's blow-by-blow here once the fix lands, and don't leave 
 sitting around as history. General i18n extraction conventions/gotchas (not bugs) live in
 `docs/I18n-Extraction-Gotchas.md` instead of here.
 
+## Due payments: "total paid" is wrong when filtered by status or location
+
+`DuePaymentController` stores the status or location id in `payment_method_filter`, which the list
+then uses as a payment method id. Pre-existing; found in the PR #239 review, not fixed.
+
 ## Students and parents see no other applications on their own application page
 
 `ActivitiesApplicationsController#show` filters sibling applications by `current_user.activity_refs`

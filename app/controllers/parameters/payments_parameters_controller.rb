@@ -41,9 +41,9 @@ module Parameters
                 when "id"
                   query.where(id: filter[:value])
                 when "is_special"
-                  query.where(is_special: filter[:value].downcase == "oui")
+                  query.where(is_special: truthy_filter_value?(filter[:value]))
                 when "is_credit_note"
-                  query.where(is_credit_note: filter[:value].downcase == "oui")
+                  query.where(is_credit_note: truthy_filter_value?(filter[:value]))
                 when "show_payment_method_to_user"
                   query.where(show_payment_method_to_user: truthy_filter_value?(filter[:value]))
                 when "label"

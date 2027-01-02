@@ -264,7 +264,7 @@ class DuePaymentController < ApplicationController
                   else
                     query.where(payment_method_id: val)
                   end
-        elsif prop == "due_payment_status_id" || (prop == "location_id" && integer_string?(val))
+        elsif prop == "due_payment_status_id" || prop == "location_id"
           query = where_id_or_unset(query, prop, val)
         elsif prop == "previsional_date"
           if val[:start] && val[:end]
@@ -394,7 +394,7 @@ class DuePaymentController < ApplicationController
                 else
                   query.where(payment_method_id: val)
                 end
-      elsif prop == "due_payment_status_id" || (prop == "location_id" && integer_string?(val))
+      elsif prop == "due_payment_status_id" || prop == "location_id"
         payment_method_filter = val if integer_string?(val)
         query = where_id_or_unset(query, prop, val)
       elsif prop == "previsional_date"
