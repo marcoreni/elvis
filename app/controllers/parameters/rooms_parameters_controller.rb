@@ -2,19 +2,27 @@
 
 module Parameters
   class RoomsParametersController < ApplicationController
+    include ListFiltering
+
     def index
       @rooms = Room.all
     end
 
+    LOCATION_SORTS = { "id" => :id, "label" => :label }.freeze
+
     def list
+      authorize! :read, :all
+
       query = Location.all
 
       params[:filtered].each do |filter|
         query = case filter[:id]
                 when "id"
                   query.where(id: filter[:value])
+                when "label"
+                  where_prefix(query, filter[:id], filter[:value])
                 else
-                  query.where("#{filter[:id]} ILIKE ?", "#{filter[:value]}%")
+                  query
                 end
       end
 
@@ -26,18 +34,13 @@ module Parameters
     private
 
     def list_json(query, params)
-      sort_order = params[:sorted][:desc] ? :desc : :asc
-
       total = query.count
 
-      query = query.order(params[:sorted][:id].to_sym => sort_order)
-                   .page(params[:page] + 1)
-                   .per(params[:pageSize])
+      query = apply_sort(query, params[:sorted], LOCATION_SORTS).page(params[:page] + 1).per(params[:pageSize])
 
       pages = query.total_pages
 
       status = query.as_json
-      authorize! :read, status
 
       {
         status: status,

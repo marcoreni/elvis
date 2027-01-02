@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 
 class PricingCategoriesController < ApplicationController
+  include ListFiltering
+
+  LIST_SORTS = %w[id name number_lessons is_a_pack].index_with(&:to_sym).freeze
+
   def index
     @pricing_categories = PricingCategory.all
 
@@ -54,13 +58,7 @@ class PricingCategoriesController < ApplicationController
   def list
     query = get_query_from_params
 
-    if params[:sorted]
-      sort_order = params[:sorted][:desc] ? :desc : :asc
-      query = query
-              .order(params[:sorted][:id].to_sym => sort_order)
-    end
-
-    query = query
+    query = apply_sort(query, params[:sorted], LIST_SORTS)
             .page(params[:page] + 1)
             .per(params[:pageSize])
 
@@ -85,7 +83,7 @@ class PricingCategoriesController < ApplicationController
               when "id"
                 query.where(id: filter[:value])
               when "name"
-                query.where("name ILIKE ?", "%#{filter[:value]}%")
+                query.where("name ILIKE ?", contains_pattern(filter[:value]))
               else
                 query
               end

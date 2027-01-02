@@ -3,6 +3,10 @@
 require "rqrcode"
 
 class UsersController < ApplicationController
+  include ListFiltering
+
+  LIST_SORTS = %w[id adherent_number last_name first_name birthday].index_with(&:to_sym).freeze
+
   skip_before_action :authenticate_user!, only: %i[exist edit_password update_password]
   skip_before_action :verify_authenticity_token, only: [:exist]
   before_action :wrap_in_sign_in_token, only: :new_application
@@ -141,6 +145,8 @@ class UsersController < ApplicationController
   end
 
   def list
+    authorize! :read, :all
+
     query = User.includes(%i[planning adhesions activities])
     params[:filtered].each do |filter|
       case filter[:id]
@@ -152,8 +158,10 @@ class UsersController < ApplicationController
           query = query.students
         when "adherent"
           query = query.members.not_students
-        when "teacher", "admin"
-          query = query.where("is_#{filter[:value]} = true")
+        when "teacher"
+          query = query.where(is_teacher: true)
+        when "admin"
+          query = query.where(is_admin: true)
         else
           # type code here
         end
@@ -165,8 +173,8 @@ class UsersController < ApplicationController
         unless filter[:value].to_s.empty?
           query = filter[:value] == "true" ? query.where(attached_to_id: nil) : query.where.not(attached_to_id: nil)
         end
-      else
-        query = query.where("#{filter[:id]} ILIKE ?", "#{filter[:value]}%")
+      when "first_name", "last_name"
+        query = where_prefix(query, filter[:id], filter[:value])
       end
     end
 
@@ -185,6 +193,8 @@ class UsersController < ApplicationController
   end
 
   def list_schedules
+    authorize! :read, :all
+
     season_param = params[:filtered].select { |f| f[:id] == "season" }.first[:value].to_i
 
     query = User.includes(:payment_schedules)
@@ -239,7 +249,9 @@ class UsersController < ApplicationController
       prop = filter[:id]
       val = filter[:value]
 
-      query = query.where("first_name ILIKE :val OR last_name ILIKE :val", { val: "#{val}%" }) if prop == "name"
+      next unless prop == "name"
+
+      query = query.where("first_name ILIKE :val OR last_name ILIKE :val", { val: prefix_pattern(val) })
     end
 
     total = query.count
@@ -248,10 +260,8 @@ class UsersController < ApplicationController
             .page(params[:page] + 1)
             .per(params[:pageSize])
 
-    if params[:sorted]
-      sort_field = params[:sorted][:id]
-      sort_direction = params[:sorted][:desc] ? "desc" : "asc"
-      query = query.order(Arel.sql("(users.first_#{sort_field} || users.last_#{sort_field}) #{sort_direction}"))
+    if params[:sorted] && params[:sorted][:id] == "name"
+      query = query.order(Arel.sql("(users.first_name || users.last_name) #{sort_direction(params[:sorted])}"))
     end
 
     pages = query.total_pages
@@ -394,6 +404,8 @@ class UsersController < ApplicationController
 
   def list_abscences
     user = User.find(params[:id])
+    authorize! :read, user
+
     # @type Season
     @season = params[:sid].nil? ? Season.current_apps_season : Season.find(params[:sid])
 
@@ -430,12 +442,13 @@ class UsersController < ApplicationController
 
         absences = absences.where("Date(time_intervals.start) = :year", year: date)
       when "teacher"
-        term = filter[:value].downcase
         absences = absences.where(
-          "LOWER(teachers.last_name) like '%#{term}%' or LOWER(teachers.first_name) like '%#{term}%'"
+          "LOWER(teachers.last_name) like :term or LOWER(teachers.first_name) like :term",
+          term: contains_pattern(filter[:value].to_s.downcase)
         )
       when "activity"
-        absences = absences.where("LOWER(activity_refs.label) like '%#{filter[:value].downcase}%'")
+        absences = absences.where("LOWER(activity_refs.label) like ?",
+                                  contains_pattern(filter[:value].to_s.downcase))
       when "type"
         filter[:value] = nil if filter[:value] == -1
         absences = absences.where(attended: filter[:value]) unless filter[:value] == "all"
@@ -607,8 +620,10 @@ class UsersController < ApplicationController
   def hours_sheet_data
     user = User.find(params[:id])
 
-    year = params[:year]
-    month = params[:month]
+    year = params[:year].to_i
+    month = params[:month].to_i
+
+    return head :bad_request unless Date.valid_date?(year, month, 1)
 
     # existing_sheet = user.hours_sheets.find_by(year: year, month: month)
     existing_sheet = nil
@@ -628,8 +643,9 @@ class UsersController < ApplicationController
                                       }
                                     })
                           .where(
-                            "date_trunc('month', time_intervals.start) = '#{year}-#{month}-01'::date " \
-                            "AND time_intervals.kind IN ('c', 'p', 'o') AND time_intervals.is_validated"
+                            "date_trunc('month', time_intervals.start) = ?::date " \
+                            "AND time_intervals.kind IN ('c', 'p', 'o') AND time_intervals.is_validated",
+                            Date.new(year, month, 1)
                           )
                           .group_by { |ti| ti.start.to_date.to_s }
 
@@ -1919,13 +1935,9 @@ class UsersController < ApplicationController
   private
 
   def users_list_json(query, params)
-    sort_order = params[:sorted][:desc] ? :desc : :asc
-
     total = query.count
 
-    query = query.order(params[:sorted][:id].to_sym => sort_order)
-                 .page(params[:page] + 1)
-                 .per(params[:pageSize])
+    query = apply_sort(query, params[:sorted], LIST_SORTS).page(params[:page] + 1).per(params[:pageSize])
 
     pages = query.total_pages
 
@@ -1933,7 +1945,6 @@ class UsersController < ApplicationController
                              include: %i[planning adhesions activities],
                              methods: [:any_users_self_is_paying_for?]
                            })
-    authorize! :read, @users
 
     {
       users: @users,

@@ -2,9 +2,15 @@
 
 module Parameters
   class EvaluationParametersController < ApplicationController
+    include ListFiltering
+
     def index; end
 
+    LEVEL_SORTS = %w[id label value can_continue].index_with(&:to_sym).freeze
+
     def list_levels
+      authorize! :read, :all
+
       query = EvaluationLevelRef.all
 
       params[:filtered].each do |filter|
@@ -14,9 +20,11 @@ module Parameters
                 when "value"
                   query.where(value: filter[:value])
                 when "can_continue"
-                  query.where(can_continue: filter[:value] == "oui")
+                  query.where(can_continue: truthy_filter_value?(filter[:value]))
+                when "label"
+                  where_prefix(query, filter[:id], filter[:value])
                 else
-                  query.where("#{filter[:id]} ILIKE ?", "#{filter[:value]}%")
+                  query
                 end
       end
 
@@ -28,18 +36,13 @@ module Parameters
     private
 
     def list_json(query, params)
-      sort_order = params[:sorted][:desc] ? :desc : :asc
-
       total = query.count
 
-      query = query.order(params[:sorted][:id].to_sym => sort_order)
-                   .page(params[:page] + 1)
-                   .per(params[:pageSize])
+      query = apply_sort(query, params[:sorted], LEVEL_SORTS).page(params[:page] + 1).per(params[:pageSize])
 
       pages = query.total_pages
 
       status = query.as_json
-      authorize! :read, status
 
       {
         status: status,

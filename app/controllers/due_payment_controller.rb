@@ -1,6 +1,13 @@
 # frozen_string_literal: true
 
 class DuePaymentController < ApplicationController
+  include ListFiltering
+
+  LIST_SORTS = %w[id number due_payment_status_id previsional_date payment_method_id location_id amount]
+               .index_with { |column| ["due_payments.#{column}"] }
+               .merge("payer_name" => ["users.last_name", "users.first_name"])
+               .freeze
+
   def create
     authorize! :create, DuePayment.new
 
@@ -80,6 +87,8 @@ class DuePaymentController < ApplicationController
   end
 
   def list
+    authorize! :read, :all
+
     query_res = get_query_from_params
     query = query_res[0]
     payment_method_filter = query_res[1]
@@ -190,6 +199,8 @@ class DuePaymentController < ApplicationController
   end
 
   def export_selected
+    authorize! :read, :all
+
     query = DuePayment.all
                       .includes(:due_payment_status, :payments, payment_schedule: :user)
                       .joins(payment_schedule: :user)
@@ -210,7 +221,7 @@ class DuePaymentController < ApplicationController
 
         if prop == "payer_name"
           query = query.joins(payment_schedule: :user).where(
-            "users.first_name ILIKE '%#{val}%' or users.last_name ILIKE '%#{val}%'"
+            "users.first_name ILIKE :q or users.last_name ILIKE :q", q: contains_pattern(val)
           )
         elsif prop == "number"
           case val
@@ -253,12 +264,8 @@ class DuePaymentController < ApplicationController
                   else
                     query.where(payment_method_id: val)
                   end
-        elsif prop == "due_payment_status_id" || (prop == "location_id" && val.match?(/\d+/))
-          query = if val == "null"
-                    query.where("due_payments.#{prop} is null OR due_payments.#{prop} = 0")
-                  else
-                    query.where("due_payments.#{prop} = #{val}")
-                  end
+        elsif prop == "due_payment_status_id" || prop == "location_id"
+          query = where_id_or_unset(query, prop, val)
         elsif prop == "previsional_date"
           if val[:start] && val[:end]
             query = query.where("due_payments.previsional_date >= ?::date", val[:start])
@@ -319,6 +326,15 @@ class DuePaymentController < ApplicationController
 
   private
 
+  # `column` is "due_payment_status_id" or "location_id". A value that is neither an id nor "null"
+  # matches nothing, so that a bulk edit over the filtered list can't widen.
+  def where_id_or_unset(query, column, value)
+    return query.where(column => [nil, 0]) if value == "null"
+    return query.none unless integer_string?(value)
+
+    query.where(column => value.to_i)
+  end
+
   def get_query_from_params(json_query = params)
     query = DuePayment.all
                       .includes(:due_payment_status, :payments, payment_schedule: :user)
@@ -338,7 +354,7 @@ class DuePaymentController < ApplicationController
 
       if prop == "payer_name"
         query = query.joins(payment_schedule: :user).where(
-          "users.first_name ILIKE '%#{val}%' or users.last_name ILIKE '%#{val}%'"
+          "users.first_name ILIKE :q or users.last_name ILIKE :q", q: contains_pattern(val)
         )
       elsif prop == "number"
         case val
@@ -378,13 +394,9 @@ class DuePaymentController < ApplicationController
                 else
                   query.where(payment_method_id: val)
                 end
-      elsif prop == "due_payment_status_id" || (prop == "location_id" && val.match?(/\d+/))
-        if val == "null"
-          query = query.where("due_payments.#{prop} is null OR due_payments.#{prop} = 0")
-        else
-          payment_method_filter = val
-          query = query.where("due_payments.#{prop} = #{val}")
-        end
+      elsif prop == "due_payment_status_id" || prop == "location_id"
+        payment_method_filter = val if integer_string?(val)
+        query = where_id_or_unset(query, prop, val)
       elsif prop == "previsional_date"
         if val[:start] && val[:end]
           query = query.where("due_payments.previsional_date >= ?::date", val[:start])
@@ -436,14 +448,11 @@ class DuePaymentController < ApplicationController
 
     rows_count = query.count
 
-    sort_order = params[:sorted][:desc] ? :desc : :asc
-
-    query = (
-      if params[:sorted][:id] == "payer_name"
-        query.order("users.last_name #{sort_order}").order("users.first_name #{sort_order}")
-      else
-        query.order("#{params[:sorted][:id]} #{sort_order}")
-      end).joins(payment_schedule: :user)
+    direction = sort_direction(params[:sorted])
+    LIST_SORTS.fetch(params[:sorted][:id].to_s, []).each do |column|
+      query = query.order("#{column} #{direction}")
+    end
+    query = query.joins(payment_schedule: :user)
 
     query = query
             .page(params[:page] + 1)
@@ -460,7 +469,6 @@ class DuePaymentController < ApplicationController
                                  include: [:user]
                                }
                              })
-    authorize! :read, payments
 
     {
       payments: payments,

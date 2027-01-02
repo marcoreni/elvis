@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 
 class FormulesController < ApplicationController
+  include ListFiltering
+
+  LIST_SORTS = { "id" => :id, "name" => :name }.freeze
+
   def index
     @formules = Formule.all
 
@@ -151,25 +155,24 @@ class FormulesController < ApplicationController
   def list
     query = @formules
 
-    filtered = JSON.parse(params[:filtered]&.to_s || "[]") || []
+    # Parsed JSON has string keys.
+    filtered = JSON.parse(params[:filtered].presence || "[]") || []
 
-    filtered.each do |filter|
+    filtered.map(&:with_indifferent_access).each do |filter|
       query = case filter[:id]
               when "activities"
                 query.joins(:activity_refs).joins(:activity_ref_kinds).where(
                   "activity_refs.id = ? OR activity_ref_kinds.id = ?", filter[:value], filter[:value]
                 )
+              when "name", "description"
+                where_prefix(query, filter[:id], filter[:value])
               else
-                query.where("#{filter[:id]} ILIKE ?", "#{filter[:value]}%")
+                query
               end
     end
 
-    sorted = JSON.parse(params[:sorted]&.to_s || "{}") || nil
-
-    if sorted
-      sort_order = sorted[:desc] ? :desc : :asc
-      query = query.order(sorted[:id].to_sym => sort_order)
-    end
+    sorted = JSON.parse(params[:sorted].presence || "null")
+    query = apply_sort(query, sorted&.with_indifferent_access, LIST_SORTS)
 
     total = query.count
 

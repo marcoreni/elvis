@@ -4,6 +4,27 @@ require "csv"
 
 # Controller for actions related to payments
 class PaymentsController < ApplicationController
+  include ListFiltering
+
+  LIST_SORTS = {
+    "id" => "payments.id",
+    "number" => "due_payments.number",
+    "payment_status_id" => "payments.payment_status_id",
+    "payment_method_id" => "payments.payment_method_id",
+    "cashing_date" => "payments.cashing_date",
+    "location_id" => "payments.location_id",
+    "amount" => "payments.amount",
+    "users.last_name" => "users.last_name"
+  }.freeze
+  CHECKLIST_SORTS = {
+    "cashing_date" => "payments.cashing_date",
+    "check_number" => "payments.check_number",
+    "check_status" => "payments.check_status",
+    "payments.amount" => "payments.amount",
+    "users.last_name" => "users.last_name",
+    "users.adherent_number" => "users.adherent_number"
+  }.freeze
+
   def index
     @current_user = current_user
 
@@ -306,15 +327,17 @@ class PaymentsController < ApplicationController
   end
 
   def list
+    authorize! :read, :all
+
     query = Payment.includes(:payment_status, due_payment: {
                                payment_schedule: :user
                              })
                    .joins(:due_payment)
-                   .order("#{params[:sorted][:id]} #{params[:sorted][:desc] ? 'desc' : 'asc'}")
                    .where("(SELECT due_payments.id
                      FROM due_payments
                      WHERE due_payments.id = payments.due_payment_id
                    ) IS NOT NULL")
+    query = apply_qualified_sort(query, params[:sorted], LIST_SORTS)
 
     params[:filtered].each do |filter|
       prop = filter[:id]
@@ -322,7 +345,7 @@ class PaymentsController < ApplicationController
 
       if prop == "users.last_name"
         query = query.joins(due_payment: { payment_schedule: :user })
-                     .where("users.first_name ILIKE '%#{val}%' or users.last_name ILIKE '%#{val}%'")
+                     .where("users.first_name ILIKE :q or users.last_name ILIKE :q", q: contains_pattern(val))
 
       elsif prop == "number"
         case val
@@ -354,12 +377,8 @@ class PaymentsController < ApplicationController
                   query.where("payments.payment_method_id = ?", val)
                 end
 
-      elsif prop == "location_id" && val.match?(/\d+/)
-        query = if val == "null"
-                  query.where("payments.#{prop} is null OR payments.#{prop} = 0")
-                else
-                  query.where("payments.#{prop} = #{val}")
-                end
+      elsif prop == "location_id" && integer_string?(val)
+        query = query.where(location_id: val.to_i)
 
       elsif prop == "cashing_date"
         if val[:start] && val[:end]
@@ -376,7 +395,7 @@ class PaymentsController < ApplicationController
                      .where({ due_payments: { payment_schedules: { season: s } } })
 
       elsif prop == "amount"
-        query = query.where("payments.amount::TEXT ILIKE '%#{val}%'")
+        query = query.where("payments.amount::TEXT ILIKE ?", contains_pattern(val))
       end
     end
 
@@ -385,10 +404,7 @@ class PaymentsController < ApplicationController
         total_amount = query.where.not(amount: nil).sum(:amount)
         rows_count = query.count
 
-        sort_order = params[:sorted][:desc] ? :desc : :asc
-
         query = query
-                .order(params[:sorted][:id].to_sym => sort_order)
                 .page(params[:page] + 1)
                 .per(params[:pageSize])
 
@@ -405,14 +421,14 @@ class PaymentsController < ApplicationController
                                    payment_status: {}
                                  })
 
-        authorize! :read, payments
-
         render json: { payments: payments, pages: pages, rowsCount: rows_count, totalAmount: total_amount }
       end
     end
   end
 
   def export_selected
+    authorize! :read, :all
+
     query = Payment.includes(:payment_status, due_payment: {
                                payment_schedule: :user
                              })
@@ -433,7 +449,7 @@ class PaymentsController < ApplicationController
 
         if prop == "users.last_name"
           query = query.joins(due_payment: { payment_schedule: :user })
-                       .where("users.first_name ILIKE '%#{val}%' or users.last_name ILIKE '%#{val}%'")
+                       .where("users.first_name ILIKE :q or users.last_name ILIKE :q", q: contains_pattern(val))
         elsif prop == "number"
           case val
           when "t"
@@ -457,12 +473,8 @@ class PaymentsController < ApplicationController
                   else
                     query.where("payments.payment_method_id = ?", val)
                   end
-        elsif prop == "location_id" && val.match?(/\d+/)
-          query = if val == "null"
-                    query.where("payments.#{prop} is null OR payments.#{prop} = 0")
-                  else
-                    query.where("payments.#{prop} = #{val}")
-                  end
+        elsif prop == "location_id" && integer_string?(val)
+          query = query.where(location_id: val.to_i)
         elsif prop == "cashing_date"
           if val[:start] && val[:end]
             query = query.where("payments.cashing_date BETWEEN ?::date AND ?::date", val[:start], val[:end])
@@ -476,7 +488,7 @@ class PaymentsController < ApplicationController
           query = query.joins(due_payment: :payment_schedule)
                        .where({ due_payments: { payment_schedules: { season: s } } })
         elsif prop == "amount"
-          query = query.where("payments.amount::TEXT ILIKE '%#{val}%'")
+          query = query.where("payments.amount::TEXT ILIKE ?", contains_pattern(val))
         end
       end
       query = query.where.not(payment_method_id: PaymentMethod::BANK_TRANSFER_ID, payment_status_id: PaymentStatus::FAILED_ID)
@@ -511,6 +523,8 @@ class PaymentsController < ApplicationController
   end
 
   def checklist
+    authorize! :read, :all
+
     sum_amount_per_checknumber = Payment.group(:check_number, :payable_id)
                                         .where(payment_method_id: 2)
                                         .sum(:amount)
@@ -524,8 +538,8 @@ class PaymentsController < ApplicationController
                             payment_schedule: :user
                           })
                    .joins("LEFT OUTER JOIN payment_statuses ON payment_statuses.id = payments.payment_status_id")
-                   .order("#{params[:sorted][:id]} #{params[:sorted][:desc] ? 'desc' : 'asc'}")
                    .where(payment_method_id: 2)
+    query = apply_qualified_sort(query, params[:sorted], CHECKLIST_SORTS)
 
     params[:filtered].each do |filter|
       prop = filter[:id]
@@ -533,7 +547,7 @@ class PaymentsController < ApplicationController
 
       if prop == "users.last_name"
         query = query.joins(due_payment: { payment_schedule: :user })
-                     .where("users.first_name ILIKE '%#{val}%' or users.last_name ILIKE '%#{val}%'")
+                     .where("users.first_name ILIKE :q or users.last_name ILIKE :q", q: contains_pattern(val))
       elsif prop == "users.adherent_number"
         query = query.joins("LEFT OUTER JOIN family_member_users fmuInv ON fmuInv.member_id = users.id
                             AND fmuInv.season_id = payment_schedules.season_id
@@ -542,9 +556,10 @@ class PaymentsController < ApplicationController
                             LEFT OUTER JOIN users u3 ON fmuInv.user_id = u3.id
                             LEFT OUTER JOIN users u2 ON fmu.member_id = u2.id")
                      # users.adherent_number is check twice, to take into account users whose family is nil
-                     .where("fmu.is_paying_for or fmuInv.is_paying_for or users.adherent_number::TEXT ILIKE '%#{val}%'")
-                     .where("u2.adherent_number::TEXT ILIKE '%#{val}%' or u3.adherent_number::TEXT ILIKE '%#{val}%'
-                      or users.adherent_number::TEXT ILIKE '%#{val}%'")
+                     .where("fmu.is_paying_for or fmuInv.is_paying_for or users.adherent_number::TEXT ILIKE :q",
+                            q: contains_pattern(val))
+                     .where("u2.adherent_number::TEXT ILIKE :q or u3.adherent_number::TEXT ILIKE :q
+                      or users.adherent_number::TEXT ILIKE :q", q: contains_pattern(val))
       elsif prop == "reference_date"
         reference_date = Date.parse(val)
         query = query.where(
@@ -553,11 +568,9 @@ class PaymentsController < ApplicationController
       elsif prop == "check_status" && val != "all"
         query = query.where({ check_status: val })
       elsif prop == "check_number"
-        query = query.where(
-          "payments.check_number::TEXT ILIKE '%#{val}%'"
-        )
+        query = query.where("payments.check_number::TEXT ILIKE ?", contains_pattern(val))
       elsif prop == "payments.amount"
-        tmp = sum_amount_per_checknumber.select { |_key, value| value.to_s.include?(val) }.keys
+        tmp = sum_amount_per_checknumber.select { |_key, value| value.to_s.include?(val.to_s) }.keys
         query = query.where(
           check_number: tmp.map { |t| t[0] }, payable_id: tmp.map { |t| t[1] }
         )
@@ -593,8 +606,6 @@ class PaymentsController < ApplicationController
                              })
     payments = payments.each { |p| p["amount"] = sum_amount_per_checknumber[[p["check_number"], p["payable_id"]]] }
 
-    authorize! :read, payments
-
     render json: { payments: payments, pages: pages, rowsCount: rows_count, totalAmount: total_amount }
   end
 
@@ -611,8 +622,9 @@ class PaymentsController < ApplicationController
     @payments.update_all(operation: params[:operation]) if params.include? "operation"
     @payments.update_all(amount: params[:amount]) if params.include? "amount"
     @payments.update_all(payment_method_id: params[:payment_method_id]) if params.include? "payment_method_id"
-    @payments.update_all("reception_date = TIMESTAMP '#{params[:reception_date]}'") if params.include? "reception_date"
-    @payments.update_all("cashing_date = TIMESTAMP '#{params[:cashing_date]}'") if params.include? "cashing_date"
+    %w[reception_date cashing_date].each do |column|
+      @payments.update_all(["#{column} = ?::timestamp", params[column].to_s]) if params.include? column
+    end
     @payments.update_all(check_issuer_name: params[:emitter]) if params.include? "emitter"
     if params.include? "first_check_number"
       (0..(params["targets"].length - 1)).each do |i|
