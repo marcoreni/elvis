@@ -10,6 +10,11 @@ class UsersController < ApplicationController
   skip_before_action :authenticate_user!, only: %i[exist edit_password update_password]
   skip_before_action :verify_authenticity_token, only: [:exist]
   before_action :wrap_in_sign_in_token, only: :new_application
+  before_action :authorize_admin!, only: %i[simple_list hours_sheet hours_sheet_data upload_csv attach_users
+                                            create_student destroy change_address unlink_address]
+  before_action :authorize_own_account!, only: %i[create_account save_new_account]
+  before_action :authorize_level_change!, only: %i[set_level delete_level]
+  before_action :authorize_confirmation_resend!, only: :resend_confirmation
 
   def current_user_root
     #  We use a custom controller action to route based on ability,
@@ -874,8 +879,8 @@ class UsersController < ApplicationController
 
         up = user_params
 
-        # par sécurité on force la valeur à false si l'utilisateur actuel n'est pas un admin && qu'il modifie sa page
-        up[:is_admin] = false if !@user.is_admin && !current_user.is_admin && current_user.id == @user.id
+        # Only an admin can grant or revoke roles.
+        up = up.except(:is_admin, :is_teacher) unless current_user.is_admin
         up[:identification_number] = nil if up[:identification_number].to_s.empty?
         up[:email] = nil if @user.attached? && @user.attached_to.email == up[:email]
 
@@ -1256,6 +1261,7 @@ class UsersController < ApplicationController
 
   def upload_avatar
     user = User.find(params[:id])
+    authorize! :edit, user
     user.avatar.attach(params[:avatar])
     user.save!
   end
@@ -1308,6 +1314,7 @@ class UsersController < ApplicationController
     @hide_navigation = false
     # @type [User]
     user = User.includes(pre_applications: :pre_application_activities).find(params[:id])
+    authorize! :manage, user
 
     @season = Season.current_apps_season || Season.current
 
@@ -1370,7 +1377,6 @@ class UsersController < ApplicationController
     # user.pre_application.desired_activities = desired_activities
     # user.pre_application.save
 
-    authorize! :manage, user
     # @type [User]
     @current_user = current_user
 
@@ -1933,6 +1939,50 @@ class UsersController < ApplicationController
   end
 
   private
+
+  # First-login account setup signs the caller in as this account.
+  def authorize_own_account!
+    raise CanCan::AccessDenied unless current_user.admin? || current_user.id.to_s == params[:id]
+  end
+
+  # A level is an assessment of the student: admins, or a teacher who may edit one of the student's
+  # applications of that season asking for that activity.
+  def authorize_level_change!
+    return if current_user.admin?
+    raise CanCan::AccessDenied unless teacher_assesses_level?
+  end
+
+  def teacher_assesses_level?
+    return false unless current_user.teacher?
+    return false unless Parameter.get_value("activity_applications.authorize_teachers", default: false)
+    return false unless params.values_at(:season_id, :activity_ref_id).all? { |id| integer_string?(id) }
+    return false unless Abilities::ActivityApplicationAbilities.teacher_season_ids.include?(params[:season_id].to_i)
+
+    teacher_activity_ref_ids = current_user.activity_refs.pluck(:id)
+
+    ActivityApplication
+      .where(user_id: params[:id], season_id: params[:season_id])
+      .joins(:desired_activities)
+      .where(desired_activities: { activity_ref_id: params[:activity_ref_id] })
+      .any? do |application|
+        Abilities::ActivityApplicationAbilities.activity_application_concern_any_activity_ref?(
+          application, teacher_activity_ref_ids
+        )
+      end
+  end
+
+  # Mirrors who is shown the "resend" button on a profile; sending to everyone stays admin-only.
+  def authorize_confirmation_resend!
+    return if current_user.admin?
+
+    ids = params[:ids]
+    allowed = ids.is_a?(Array) && ids.any? && ids.all? { |id| integer_string?(id) } &&
+              User.where(id: ids).all? do |user|
+                current_user.paying_for?(user) || user.attached_to_id == current_user.id
+              end
+
+    raise CanCan::AccessDenied unless allowed
+  end
 
   def users_list_json(query, params)
     total = query.count

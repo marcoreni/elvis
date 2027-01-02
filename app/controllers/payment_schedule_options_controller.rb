@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class PaymentScheduleOptionsController < ApplicationController
+  # `index` also feeds the payment terms form on a user's own payment page.
+  before_action :authorize_admin!, except: :index
   before_action :set_current_user
   before_action :payment_schedule_option_indexes
   before_action -> { @pricing_categories = PricingCategory.all }, only: %i[new edit]

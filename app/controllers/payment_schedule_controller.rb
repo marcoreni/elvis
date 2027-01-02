@@ -1,7 +1,12 @@
 # frozen_string_literal: true
 
 class PaymentScheduleController < ApplicationController
+  # `show` is linked from the payment summary page, which a payer can open for their family.
+  before_action :authorize_admin!, except: :show
+
   def show
+    authorize! :read, PaymentSchedule.find(params[:id])
+
     @current_user = current_user
 
     @school = School.first

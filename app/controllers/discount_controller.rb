@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class DiscountController < ApplicationController
+  before_action :authorize_admin!
+
   def upsert
     discount = Discount.find_or_initialize_by(
       discountable_type: discount_params[:discountable_type],

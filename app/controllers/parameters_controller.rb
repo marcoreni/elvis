@@ -3,6 +3,7 @@
 require "mimemagic"
 
 class ParametersController < ApplicationController
+  before_action :authorize_admin!
   before_action :set_base_parameters, only: %i[index]
 
   # pour les plugins, il faudras faire append_before_action :method_name, only: %i[index]

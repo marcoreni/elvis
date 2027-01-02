@@ -3,6 +3,8 @@
 class CouponsController < ApplicationController
   include ListFiltering
 
+  before_action :authorize_admin!
+
   LIST_SORTS = %w[id label percent_off enabled].index_with(&:to_sym).freeze
 
   def index

@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class DesiredActivityController < ApplicationController
+  before_action :authorize_admin!, only: :set_pricing
+
   def update
     # @type [DesiredActivity]
     des = DesiredActivity.find(params[:id])
